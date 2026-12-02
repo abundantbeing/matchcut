@@ -107,6 +107,11 @@ Three ways to the sounds, all named by role (`click_1.wav`, `key_4.wav`, `whoosh
 - **From a sound-effect generator** (`sfx_prompts.py --style cinematic --tl film/src/tl.json --out kit-prompts.md`):
   one prompt per role in the film's style (`clean-tech`, `warm`, `cinematic`, `playful` or your own words), with
   the length, the number of takes and the file names. Works with any text-to-sound tool. Save into `kit/`.
+- **From `earshot` (`earshot kit`)**: when `earshot` is installed locally, initialize a launch kit tuned to the
+  track's key (`earshot kit init --preset launch -o audio/kit.json`, `earshot kit render`, `earshot kit check`).
+  Use `kit.bed_level`, `kit.gain_db`, and `kit.place` so every effect sits cleanly over the real music bed with
+  exact onset/peak alignment, plus deep musical stop-downs (-12 to -20 dB for 0.3 to 0.45 s) right before hero
+  reveals and a clean music-only ring-out under the end card (no jarring effects over the closing lockup).
 
 Whooshes peak where the cut is: `cues.py` lays a short one 0.18 s and a long one 0.9 s before it, so a whoosh you
 make or generate must be loudest at that point. Check the result against the picture before delivering.
@@ -122,7 +127,9 @@ make or generate must be loudest at that point. Check the result against the pic
   `ffmpeg -af ebur128=peak=true`.
 - You cannot hear it: measure. RMS per section, the level either side of every cut (a drop of several dB after the
   match cut means the band came in too thin), and the low end below 120 Hz against the mids. Say that you measured,
-  not listened. Use a listening tool if one is available.
+  not listened. Use a listening tool if one is available (`earshot critique out/film.mp4` checks realness `p_real`,
+  loudness, true peak, LRA, spectral balance, stop-downs, salient hit density, and onset sync against reference
+  launch films; `earshot sheet` renders an annotated timeline PNG).
 - **Measure the render** before it goes out, the way a reference is measured:
   `python assets/measure.py out/film.mp4 --tl src/tl.json` (or the soundtrack wav before a render). It prints the
   pace (cuts per 10 s; brand launch films mostly sit at 0.5 to 4), loudness and true peak, the headroom, each hero
