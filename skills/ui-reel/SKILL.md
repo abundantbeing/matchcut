@@ -10,7 +10,7 @@ with a virtual camera. The footage is the proof; the camera, cursor, captions an
 
 ```
 assets/rig/        launch.sh  take.mjs  takes.example.mjs  frames2cfr.py  storyboard.py  cdp.mjs
-../../templates/reel/   a Remotion project: Reel.tsx, tl.json, takes.ts
+../../templates/reel/   a Remotion project: Reel.tsx, Cover.tsx, MotionKit.tsx, tl.json, takes.ts, embed-cover.mjs
 ../../examples/demo/    a demo product, its takes, timeline and score, and the film they make
 ```
 
@@ -55,10 +55,9 @@ a host app, mount it in a harness page with the host's real CSS tokens and a sta
 Copy the template, `npm install`, list your takes in `src/takes.ts`, write `src/tl.json`, then
 `npm run still` for a frame and `npm run render`.
 
-- **Everything in `tl.json`, in seconds**: `intro` (below), `opening` (generated stills or clips before the product, each pushing in
-  about `ox, oy`), shots (`take`, `from`, `to`, `t0` = where in the take to start, `speed`, `cam` keys, `phone`),
-  captions, end card (`mark`, `wordmark` or `name`, `install`, `fact`), `bars`, `audio`, `look`, `sfx` (story
-  sounds for `cues.py`) and `heroes` (below).
+- **Everything in `tl.json`, in seconds**: `cover` (mandatory 1920 x 1080 Cover photo poster + optional brief Frame-0 `hold` in seconds), `intro` (below), `opening` (generated stills or clips before the product, each pushing in about `ox, oy`), shots (`take`, `from`, `to`, `t0` = where in the take to start, `speed`, `cam` keys, optional `stage` 3D tilt/whip pose, `phone`), optional `spotlights` (camera-tracked UI highlights in native footage pixels) and `kinetics` (high-contrast editorial punch-cards), captions, end card (`mark`, `wordmark` or `name`, `install`, `fact`), `bars`, `audio`, `look`, `sfx` (story sounds for `cues.py`) and `heroes` (below).
+- **Cover photo (`Cover.tsx` + `embed-cover.mjs`)**: every video ships with a bespoke 1920 x 1080 cover poster rendered by `npm run cover` (`out/cover-16x9.png`) and embedded into the master and 720p MP4s via `npm run embed` (`ffmpeg -disposition:v:1 attached_pic -movflags +faststart`). Set `cover.hold` (e.g. `0.28`) to briefly display the poster on Frame 0 before blooming smoothly into the intro.
+- **MotionKit (`MotionKit.tsx`)**: built-in studio motion primitives — `Stage3D` (perspective product plane with rim light, grid depth, and directional whip blur), `UiSpotlight` (camera-tracked glowing focus border + hardware-pin badge), `KineticCard` (editorial punch-cards with giant ghost numerals), `DepthCascade3D` (3D orbital showcase with depth-recede), and `OpticalBloom`. Keep visual velocity high (a crisp movement or state change every 3 to 5 seconds; zero dead holds; smooth exponential tails).
 - **Camera keys** `{T, s, fx, fy, sx, sy}`: zoom `s`, the footage point `(fx, fy)` (2560 x 1440 pixels) placed at
   screen `(sx, sy)`. Eased in and out, zoom in log space so a push reads as one move. One job per shot: push to what
   changes, hold, land. No drift.
@@ -93,9 +92,9 @@ Copy the template, `npm install`, list your takes in `src/takes.ts`, write `src/
 
 - A storyboard of every take before encoding (`storyboard.py`). It caught the `rAF` clock bug: a progress ring
   counting to negative percentages.
-- `npm run check` (types, cuts that travel, captions too short to read, heroes), a still at each caption, then a
-  contact sheet of the render at the caption times.
-- Measure the sound (`score`), and watch the 720p preview once end to end.
+- `npm run check` (types, cuts that travel, cover block, spotlights, kinetics, captions too short to read, heroes).
+- **Two-pass visual inspection**: render `npm run cover`, a preview contact sheet, and full-size stills at every key beat and join (inspecting spotlight alignment, card spacing, HUD separation, and crop margins — never ship from thumbnails alone). Fix every visual flaw, re-render, embed the cover (`npm run embed`), and re-verify on the final render.
+- Measure the sound (`score`), run `earshot critique` when available, and verify both MP4s carry `attached_pic=1` (`ffprobe`).
 
 ## Pitfalls
 
