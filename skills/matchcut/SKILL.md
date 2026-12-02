@@ -56,30 +56,26 @@ be posted, and whether there is a cast or a mascot.
    and trimmed in the edit.
 6. **Score** (`score`): written to the same timeline, a stop before the match cut, effects on clicks and cuts, the
    heroes on the beat with a hit and a tail each, everything else free to breathe.
-7. **Cut** in Remotion with the reel template (the cold open goes in `tl.json` `opening`, the bars in `bars`), or render the product section on its own and let the person join it
-   to their cold open in their editor (ask which before the last render).
-8. **Check**: a storyboard of every take, `npm run check`, a contact sheet of the render, the five questions in
-   `references/moves.md` asked again of what was rendered, the render measured with `measure.py` (in `score`: every
-   hero lands its hit, 12 to 16 dB of peak-to-loudness, a pace that suits the film), then deliver.
+7. **Cut** in Remotion with the reel template (the cold open goes in `tl.json` `opening`, the bars in `bars`, optional 3D staging, camera-tracked spotlights, and kinetic punch-cards via `MotionKit.tsx`), or render the product section on its own and let the person join it to their cold open in their editor (ask which before the last render). Build the bespoke 1920 x 1080 **Cover photo** (`Cover.tsx` / `npm run cover`) and embed it into every exported MP4 (`npm run embed`) so social feeds, chat apps, and file browsers show a crafted poster before play.
+8. **Check & polish (two passes minimum)**: a storyboard of every take, `npm run check`, a contact sheet of the render, and full-size stills at every key beat and join (catching cropped text, misaligned spotlights, overlapping HUDs, or dead holds). Fix every visual or sync flaw, re-render, and re-check on the final file. Ask the five questions in `references/moves.md` again of what was rendered, and measure the finished render with `measure.py` (in `score`: every hero lands its hit, 12 to 16 dB of peak-to-loudness, a pace that suits the film) and `earshot critique` when available, then deliver.
 
 ## Deliver
 
-- The master, 1920 x 1080 at 60 fps, and a 720p30 preview under 30 MB for phones and chat apps.
+- The master, 1920 x 1080 at 60 fps (`bt709`, `+faststart`) with the bespoke Cover photo embedded (`attached_pic`), and a 720p preview under 30 MB for phones and chat apps (also with embedded Cover photo).
+- The standalone 1920 x 1080 **Cover photo** PNG (`cover-16x9.png`) — mandatory for every video.
 - Square and vertical cuts for socials from the same timeline (move the camera targets; never squash).
-- A poster still and a short GIF for READMEs.
-- For a person finishing in their own editor: the letterbox spec. Canvas 1920 x 1080; a 2.39:1 picture is
-  1920 x 804 with 138 px bars top (y 0 to 138) and bottom (y 942 to 1080). Keep the bars through the cold open
-  and open them on the match cut; the reel template retracts its own bars from `tl.json` `bars`.
+- A short GIF or WebP preview for READMEs when requested.
+- For a person finishing in their own editor: the letterbox spec. Canvas 1920 x 1080; a 2.39:1 picture is 1920 x 804 with 138 px bars top (y 0 to 138) and bottom (y 942 to 1080). Keep the bars through the cold open and open them on the match cut; the reel template retracts its own bars from `tl.json` `bars`.
 - If they post it: a short post in their own voice, the film attached, the link last.
 
 ## Rules
 
-- **The product is real.** Every product frame is a recording of the real code. Never a mock-up, a redrawn UI or
-  someone's private account. Demo data comes from a throwaway profile the film seeds itself.
-- **People and characters.** A real person becomes a character only with their consent, from their own public
-  avatar. A licensed character (a famous mascot) becomes an original lookalike; say why.
+- **The product is real.** Every product frame is a recording of the real code. Never a mock-up, a redrawn UI or someone's private account. Demo data comes from a throwaway profile the film seeds itself.
+- **Every video ships with a Cover photo.** Build a bespoke 1920 x 1080 `Cover` composition (brand mark, title, capability pills, and 3D-layered real UI cards), export it as a standalone PNG, embed it in every MP4 via `attached_pic`, and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming into the intro.
+- **Keep visual velocity high (3 to 5 seconds).** Something meaningful moves, changes, or escalates every 3 to 5 seconds; never leave a dead static hold, and never stop moving between beats (continuous subtle camera drift, exponential landings with long tails, log-space zooms).
+- **Never waste screen time on obvious defaults.** Do not showcase assumed table-stakes behaviors (such as light/dark theme switching or basic theme matching) unless theming is the core product. Spend those seconds going deep on the flagship features that actually make viewers lean in.
+- **People and characters.** A real person becomes a character only with their consent, from their own public avatar. A licensed character (a famous mascot) becomes an original lookalike; say why.
 - **Every film gets its own music.** New key, tempo and instruments each time.
 - **Test browsers are isolated.** Headless, muted, a throwaway profile, never the person's own browser.
 - **Nothing goes public without a yes.** Posts, repos, uploads and forms are the person's call.
-- **Exists early, then improves.** The whole film renders end to end before any one shot is polished. When a
-  generated clip will not behave, hold its still with a slow push-in and move on.
+- **Exists early, then improves.** The whole film renders end to end before any one shot is polished. When a generated clip will not behave, hold its still with a slow push-in and move on.
