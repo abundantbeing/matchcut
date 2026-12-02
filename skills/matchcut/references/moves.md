@@ -21,6 +21,10 @@ Ask them of the beats before the person says yes, and again of the render before
 Then the heroes: the 3 to 5 moments (`tl.json` `heroes`) that land exactly on the music with the biggest sounds. If
 everything is a hero, nothing is.
 
+## Cover photo (mandatory for every film)
+
+- **Hero poster & Frame-0 bloom.** Every video opens from a bespoke 1920 x 1080 `Cover` composition (`Cover.tsx`): brand mark, bold lockup, 3 to 4 crisp capability pills on the left, and a 3D-perspective fan of real high-res UI cards with a floating status badge on the right. Export it standalone (`cover-16x9.png`), embed it directly in every exported MP4 via `attached_pic` (`embed-cover.mjs`), and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming smoothly into the intro.
+
 ## Cold open
 
 - **Grow into the frame.** The default. The subject grows across the clips until it fills the space the product
@@ -55,16 +59,22 @@ everything is a hero, nothing is.
 
 - **Cut into the action.** Every shot opens framed on what it is about, just before it moves (`check-tl.mjs`
   enforces it).
+- **3 to 5 second visual velocity.** Something meaningful moves, changes, or escalates every 3 to 5 seconds. Every landing uses an exponential tail (`outExpo`), zooms move in log space, and read holds keep gentle directional motion instead of freezing dead.
+- **3D stage & whip (`Stage3D`).** Lift real product takes onto a subtly tilted 3D perspective plane (`tiltY` +/-2 deg, `scale` 0.96, architectural grid and rim glow behind) with a directional whip-entry offset and blur that glides into focus. Never present flat static screenshots back to back.
+- **Camera-tracked UI spotlight (`UiSpotlight`).** Measure the exact pixel bounding box of a key UI control or result in native footage coordinates and render a glowing border + hardware-pin pill inside the virtual camera transform so it tracks zero-drift across zooms and pans.
+- **Kinetic punch-card (`KineticCard`).** Use 1 to 2 high-contrast full-frame editorial cards (0.9 to 1.4 s) on major musical drops — giant ghost watermark numeral + masked-rise bold statement — to launch a centerpiece feature act and break visual monotony.
 - **One thing alone.** Push in (`cam` `s` 1.8 to 2.2) until the one element that changes fills a third of the frame,
   then hold while it changes. Why: one idea per shot, and the footage is sharp enough at 2x to carry it.
 - **Same frame, new state.** Two takes framed by the same camera key, cut on the beat: empty, then full; before,
   then after. Only the content changes, so the change is all anyone sees.
+- **Go deep on the flagship, skip the obvious.** Give the centerpiece feature 25 to 35% of the runtime with escalating depth (macro zoom, interactive links/search, live generation or state transformation). Cut assumed table-stakes filler like light/dark mode toggles.
 - **In the hand.** A `phone` shot rises in for the mobile view. Use it once, where the phone is the point.
 - **Say the result.** Captions name what the viewer gets ("EVERY FRAME KEPT"), not the feature ("60 FPS CAPTURE
   ENGINE"). 2 to 6 words, voices rotating.
 
 ## The payoff
 
+- **3D orbital cascade (`DepthCascade3D`).** Fan out 5 to 7 real product artifacts in 3D z-depth space with the flagship hero card centered up front, then execute a smooth 0.8 s cinema depth-recede directly into the end card.
 - **All of it at once.** Every tier, every result, the full gallery, in one pull back on the finished state. A hero.
 - **The number moves.** One real count changing in the product, held until it can be read.
 - **Before and after on the bar.** The same framing as an earlier shot, now finished. The callback is the proof.
