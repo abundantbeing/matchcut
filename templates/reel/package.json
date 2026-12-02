@@ -1,12 +1,14 @@
 {
   "name": "matchcut-reel",
   "private": true,
-  "description": "A real-product reel: recorded takes under a virtual camera, captions, an end card, its own score.",
+  "description": "A real-product reel: recorded takes under a virtual camera, captions, a bespoke cover photo, MotionKit primitives, an end card, its own score.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Reel out/still.png --frame=120 --scale=0.5",
-    "render": "remotion render src/index.ts Reel out/reel.mp4 --crf=16",
-    "preview": "remotion render src/index.ts Reel out/reel.mp4 --crf=16 && ffmpeg -y -loglevel error -i out/reel.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 22 -preset slow -c:a aac -b:a 160k -map_metadata -1 -movflags +faststart out/reel-720.mp4",
+    "cover": "remotion still src/index.ts Cover out/cover-16x9.png --image-format=png",
+    "embed": "node embed-cover.mjs out/reel.mp4 out/cover-16x9.png",
+    "render": "remotion render src/index.ts Reel out/reel.mp4 --crf=16 --color-space=bt709",
+    "preview": "npm run cover && npm run render && npm run embed && ffmpeg -y -loglevel error -i out/reel.mp4 -i out/cover-16x9.png -map 0:v:0 -map 0:a? -map 1:v -filter:v:0 scale=1280:720:flags=lanczos -c:v:0 libx264 -crf 22 -preset slow -c:a aac -b:a 160k -c:v:1 png -disposition:v:1 attached_pic -map_metadata -1 -movflags +faststart out/reel-720.mp4",
     "check": "tsc --noEmit && node check-tl.mjs"
   },
   "dependencies": {
