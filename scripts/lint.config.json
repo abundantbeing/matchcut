@@ -135,5 +135,19 @@
       "packages/matchcut/fonts/*",
       "**/node_modules/**/*"
     ]
+  },
+  "no-restricted-scans": {
+    "include": [
+      "**/*.ply",
+      "**/*.obj",
+      "**/*.stl",
+      "**/*.glb",
+      "**/*.gltf",
+      "**/*.zip",
+      "**/*.gz"
+    ],
+    "exclude": [
+      "**/node_modules/**/*"
+    ]
   }
 }

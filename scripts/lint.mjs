@@ -226,6 +226,10 @@ const rules = {
   'no-committed-fonts': (file) => {
     report('no-committed-fonts', file, 1, 'load the font from a Fontsource npm package with fontsource() instead of committing the file');
   },
+  'no-restricted-scans': (file) => {
+    if (/buddha|happy_vrip|dragon|lucy|xyzrgb|statuette|thai|nefertiti/i.test(path.basename(file)))
+      report('no-restricted-scans', file, 1, 'this scan forbids commercial use, animation or morphing, or its licence is unclear: build the shape in code or use a CC0 scan');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
