@@ -108,7 +108,9 @@ individuals and companies of up to three people; check its licence before a larg
 
 ## In Node
 
-`matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `master`, `loudness`, `scanRepo` and `scanUrl`.
+`matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `frameSheet`, `master`, `loudness`, `scanRepo`,
+`scanUrl`, and `fontsource` and `useFonts`, which load an OFL font from a Fontsource npm package so no font file is
+committed.
 Rendering uses [`@napi-rs/canvas`](https://github.com/Brooooooklyn/canvas) (MIT); install it next to matchcut. The
 ASCII look ships [Space Mono](https://fonts.google.com/specimen/Space+Mono) under the SIL Open Font License, so its
 glyphs match the table they were measured from.
