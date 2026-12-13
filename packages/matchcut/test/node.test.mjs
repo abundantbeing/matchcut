@@ -85,6 +85,22 @@ test('qa leaves busy frames, dark frames and cut flashes alone for walls', { ski
   assert.ok(!r.findings.some((f) => f.check === 'walls'), JSON.stringify(r.findings));
 });
 
+test('qa finds a flash that washes a dark frame to grey', { skip: !hasFfmpeg }, () => {
+  const washed = path.join(dir, 'washed.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=0x080808:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=0x4a4a4a:size=320x180:rate=30:duration=0.067', '-f', 'lavfi', '-i', 'color=c=0x080808:size=320x180:rate=30:duration=1', '-filter_complex', '[0][1][2]concat=n=3:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', washed);
+  const r = node.qa({ file: washed });
+  const hit = r.findings.filter((f) => f.check === 'washes');
+  assert.equal(hit.length, 1, JSON.stringify(r.findings));
+  assert.ok(Math.abs(hit[0].at - 1) < 0.05, String(hit[0].at));
+});
+
+test('qa leaves white flashes and cuts to busy frames alone for washes', { skip: !hasFfmpeg }, () => {
+  const cuts = path.join(dir, 'cuts.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=0x080808:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=0xffffff:size=320x180:rate=30:duration=0.067', '-f', 'lavfi', '-i', 'color=c=0x080808:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=1', '-filter_complex', '[0][1][2][3]concat=n=4:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', cuts);
+  const r = node.qa({ file: cuts });
+  assert.ok(!r.findings.some((f) => f.check === 'washes'), JSON.stringify(r.findings));
+});
+
 test('contact sheet writes one image', { skip: !hasFfmpeg }, () => {
   const v = path.join(dir, 'sheet-src.mp4');
   ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=3', '-pix_fmt', 'yuv420p', v);
