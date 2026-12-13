@@ -122,9 +122,10 @@ make or generate must be loudest at that point. Check the result against the pic
 ## The mix
 
 - `score.py` levels to -18 dB RMS by default (`rms_db` in score.json) under a -1.5 dBFS ceiling, which lands near
-  -14 LUFS, then measures itself: integrated loudness, true peak, and the **peak-to-loudness ratio**. That ratio is
-  the room the hits have above the mix. Aim for 12 to 16 dB. Under 12 the ceiling is eating the hits: lower
-  `rms_db` (it says by how much) and they come back. Over 16 is a quiet, open mix, fine for a calm film. Louder is
+  -14 LUFS. A plan from `matchcut score` sets `rms_db` to -19, which keeps a hit-heavy film's hits clear of the
+  ceiling; `master` brings it back to -14 LUFS. It measures itself: integrated loudness, true peak, and the
+  **peak-to-loudness ratio**. That ratio is the room the hits have above the mix. Aim for 12 to 16 dB. Under 12
+  the ceiling is eating the hits: lower `rms_db` (it says by how much) and they come back. Over 16 is a quiet, open mix, fine for a calm film. Louder is
   not better: platforms turn a loud film down to their level anyway, and a squashed one stays squashed. -14 LUFS is
   the loud end of the range, not a target to push to. Check it independently with
   `ffmpeg -af ebur128=peak=true`.
