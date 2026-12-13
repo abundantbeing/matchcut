@@ -15,6 +15,7 @@ Usage: matchcut <command> [options]
   new <dir> [--remotion]     start a film project (a Node scene, or a Remotion project)
   brand <folder|url>         read a brand from a repo or a site  [--out brand.json]
   check <film.json|.mjs>     check a film spec: hook, brand, reading time, bars, platform
+  score <film.mjs|.json>     write a score.json for the score skill from the beats  [--out score.json --avoid used.json]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
@@ -130,6 +131,21 @@ const commands = {
     for (const f of findings) console.log(`${f.level === 'error' ? 'ERROR' : 'warn '}  ${f.rule.padEnd(16)} ${f.beat ? `[${f.beat}] ` : ''}${f.message}`);
     if (!findings.length) console.log('All film checks pass.');
     process.exit(mc.passes(findings) ? 0 : 1);
+  },
+
+  async score() {
+    const file = positional();
+    if (!file) fail('give a film spec: matchcut score film.mjs');
+    const mc = await load('index.js');
+    const { spec } = await loadUser(file);
+    if (!spec) fail(`${file} exports no spec`);
+    const avoidFile = opt('avoid');
+    const avoid = avoidFile && existsSync(avoidFile) ? JSON.parse(readFileSync(avoidFile, 'utf8')) : [];
+    const plan = mc.scoreFromFilm(spec, { avoid });
+    const out = opt('out', 'score.json');
+    writeFileSync(out, JSON.stringify(plan, null, 2) + '\n');
+    if (avoidFile) writeFileSync(avoidFile, JSON.stringify([...avoid, { key: plan.key, mode: plan.mode, palette: plan.palette, bpm: plan.bpm, film: spec.title }], null, 2) + '\n');
+    console.log(`${out}: ${plan.key} ${plan.mode}, ${plan.bpm} BPM, ${plan.palette}, ${plan.hits.length} hits, end card at ${plan.end} s`);
   },
 
   async render() {
