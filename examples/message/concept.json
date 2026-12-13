@@ -1,0 +1,55 @@
+{
+  "title": "Anywhere. Instantly.",
+  "claim": "Anywhere. Instantly.",
+  "prompt": "a message crosses the world in an instant",
+  "look": "ascii",
+  "duration": 11,
+  "format": "landscape",
+  "platforms": [
+    "site"
+  ],
+  "beats": [
+    {
+      "id": "type",
+      "action": "calm",
+      "idea": "three words typed into the dark",
+      "copy": "see you soon",
+      "kind": "cover",
+      "showsBrand": true,
+      "subject": "message"
+    },
+    {
+      "id": "send",
+      "action": "impact",
+      "idea": "the words collapse into one bright point and fire",
+      "subject": "message"
+    },
+    {
+      "id": "arc",
+      "action": "travel",
+      "idea": "the point arcs over the curve of the world, faster than the light around it",
+      "subject": "globe"
+    },
+    {
+      "id": "land",
+      "action": "release",
+      "idea": "it lands on the far side and rings the ground like a bell",
+      "subject": "globe"
+    },
+    {
+      "id": "read",
+      "action": "reveal",
+      "idea": "the point opens back into the words, in another language",
+      "copy": "à bientôt",
+      "subject": "words"
+    },
+    {
+      "id": "line",
+      "action": "lockup",
+      "idea": "the line",
+      "copy": "Anywhere. Instantly.",
+      "kind": "end",
+      "subject": "words"
+    }
+  ]
+}
