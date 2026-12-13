@@ -85,12 +85,13 @@ list of past films can steer away from.
 | `matchcut new <dir> [--remotion]` | starts a film from the starter: `film.json`, `brand.json` and `shots.mjs` |
 | `matchcut brand <folder\|url>` | reads colours, fonts and a mark from a repo or a site into `brand.json` |
 | `matchcut check <film.json\|film.mjs>` | runs the film and brand checks |
-| `matchcut score <film> [--avoid used.json]` | writes `score.json` for the score skill and remembers it |
+| `matchcut cues <film>` | writes `cues.json`: the acts, a whoosh on each moving transition, a hit on every hero, the riser into the drop and the lockup bell, for the sound designer and `earshot timeline --cues` |
+| `matchcut score <film> [--avoid used.json]` | plans a temp score for the code band, to time the cut; `master` refuses the result unless `--allow-temp-score` |
 | `matchcut render <scene.mjs>` | renders to H.264 with BT.709 colour, with `--from`, `--to` and `--stills` |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
 | `matchcut qa <video>` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
-| `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below |
+| `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
 
 ## In Remotion
 
