@@ -177,7 +177,7 @@ const rules = {
     for (const at of hits) report('no-comments', file, lineOf(text, at), 'code explains itself: remove the comment');
   },
   'no-assistant-attribution': (file, text) => {
-    const re = /co-authored-by:\s*claude|generated with \[?claude/gi;
+    const re = /co-authored-by:\s*claude|generated (?:with|by) \[?claude|claude\.ai\/code|claude\.com\/claude-code/gi;
     for (const m of text.matchAll(re)) report('no-assistant-attribution', file, lineOf(text, m.index), 'work is credited to its author only');
   },
   'no-private-names': (file, text) => {
