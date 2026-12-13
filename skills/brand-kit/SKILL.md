@@ -20,11 +20,16 @@ most. It prints what it found and every issue `checkBrand` raises.
 
 | Issue | What to do |
 |---|---|
-| ink on bg below 4.5:1 | the copy will not read: use the brand's own light or dark text colour, or ask |
-| primary too close to bg | the subject will vanish in pattern looks: use the accent for the subject, or ask |
-| primary and accent the same hue | the turn will not show: pick a second brand colour from the scan, or ask |
+| ink on bg under 7:1 | captions will not read on a phone: use the brand's own lightest text colour, or ask |
+| primary on bg under 3:1 | the subject will not glow in pattern looks: use the lighter tint the check suggests, or the accent |
+| a light ground | light-field looks glow on dark grounds: use the brand's darkest colour, or a near-black tinted by primary |
+| accent within 40 degrees of primary | the turn will not stand out: pick another brand colour from the scan, or ask |
+| danger close to primary | a break will not read as a break: use a red the brand already uses, or ask |
+| no name | ask for the product's name as it is written |
 | no mark or wordmark | the lockup sets the name in the display face; ask for the logo file before inventing one |
-| fonts not installed | Node renders fall back to Space Mono; register the brand's font files in the scene's `fonts` |
+
+Fonts that are not installed fall back to Space Mono in Node renders; register the brand's own font files in the
+scene's `fonts`.
 
 ## Rules
 
