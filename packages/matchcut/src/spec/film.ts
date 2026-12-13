@@ -4,6 +4,10 @@ import { FORMATS, PLATFORMS, type FormatName, type PlatformName } from './platfo
 
 export type BeatKind = 'cover' | 'hook' | 'problem' | 'reveal' | 'feature' | 'proof' | 'brand' | 'cta' | 'end' | 'transition';
 
+export const TRANSITION_KINDS = ['cut', 'iris', 'shape', 'zoom', 'glyph', 'wipe', 'whip', 'dissolve'] as const;
+
+export type TransitionKind = (typeof TRANSITION_KINDS)[number];
+
 export type Beat = {
   id: string;
   kind: BeatKind;
@@ -15,6 +19,8 @@ export type Beat = {
   still?: boolean;
   look?: LookSpec | string;
   camera?: string;
+  out?: TransitionKind;
+  carries?: string;
   notes?: string;
 };
 
