@@ -35,3 +35,13 @@ test('text masks have ink inside and none at the border', () => {
   assert.ok(ink > 50);
   for (let x = 0; x < m.width; x += 1) assert.equal(m.alpha[x], 0);
 });
+
+test('a text mask with two lines is taller than one, and rules add ink between them', () => {
+  if (GlobalFonts.families.length === 0) return;
+  const one = mc.maskFromText('MC', { size: 60 });
+  const two = mc.maskFromText('MC\nMC', { size: 60 });
+  const ruled = mc.maskFromText('MC\nMC', { size: 60, rules: 4 });
+  const ink = (m) => m.alpha.reduce((s, a) => s + a, 0);
+  assert.ok(two.height > one.height * 1.6);
+  assert.ok(ink(ruled) > ink(two));
+});

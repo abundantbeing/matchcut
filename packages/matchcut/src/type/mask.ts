@@ -11,6 +11,7 @@ type Ctx = {
   drawImage(img: unknown, x: number, y: number, w: number, h: number): void;
   getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> };
   clearRect(x: number, y: number, w: number, h: number): void;
+  fillRect(x: number, y: number, w: number, h: number): void;
 };
 
 const context = (w: number, h: number): Ctx => createCanvas(w, h).getContext('2d') as unknown as Ctx;
@@ -24,23 +25,31 @@ export const maskFromImageData = (data: ArrayLike<number>, width: number, height
   return { width, height, alpha };
 };
 
-export type TextMaskOptions = { font?: string; size?: number; weight?: number | string; padding?: number };
+export type TextMaskOptions = { font?: string; size?: number; weight?: number | string; padding?: number; lineHeight?: number; align?: 'left' | 'center'; rules?: number };
 
 export const maskFromText = (text: string, opts: TextMaskOptions = {}): Mask => {
   const size = opts.size ?? 200;
   const pad = opts.padding ?? Math.round(size * 0.15);
   const font = `${opts.weight ?? 700} ${size}px ${opts.font ?? 'sans-serif'}`;
+  const lines = text.split('\n');
+  const lead = size * (opts.lineHeight ?? 1.3);
   const probe = context(8, 8);
   probe.font = font;
-  const w = Math.ceil(probe.measureText(text).width + pad * 2);
-  const h = Math.ceil(size * 1.3 + pad * 2);
+  const widths = lines.map((l) => probe.measureText(l).width);
+  const inner = Math.max(...widths);
+  const w = Math.ceil(inner + pad * 2);
+  const h = Math.ceil(lead * lines.length + pad * 2);
   const ctx = context(w, h);
   ctx.clearRect(0, 0, w, h);
   ctx.font = font;
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, pad, h / 2);
+  lines.forEach((l, k) => {
+    const x = opts.align === 'center' ? pad + (inner - widths[k]) / 2 : pad;
+    ctx.fillText(l, x, pad + lead * (k + 0.5));
+    if (opts.rules && k > 0) ctx.fillRect(pad, pad + lead * k - opts.rules / 2, inner, opts.rules);
+  });
   return maskFromImageData(ctx.getImageData(0, 0, w, h).data, w, h);
 };
 
