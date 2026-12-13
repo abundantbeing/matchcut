@@ -88,6 +88,8 @@ list of past films can steer away from.
 | `matchcut cues <film>` | writes `cues.json`: the acts, a whoosh on each moving transition, a hit on every hero, the riser into the drop and the lockup bell, for the sound designer and `earshot timeline --cues` |
 | `matchcut score <film> [--avoid used.json]` | plans a temp score for the code band, to time the cut; `master` refuses the result unless `--allow-temp-score` |
 | `matchcut render <scene.mjs>` | renders to H.264 with BT.709 colour, with `--from`, `--to` and `--stills` |
+| `matchcut direct <concept.json> [--seed N]` | plans an original film from a prompt and its beats: two cards that change how the subject is seen, timings, a camera move per beat and a join per beat, different on every seed |
+| `matchcut joins <scene.mjs>` | stills across every join, hard cuts included, and how hard each one lands (`strong`, `soft`, `flat`, `washed`); fails on flat or washed |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
 | `matchcut qa <video>` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
