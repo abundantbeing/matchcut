@@ -17,6 +17,7 @@ export type SceneModule = {
   brand?: Brand;
   post?: PostOptions | false | ((frame: number) => PostOptions | false);
   draw: Draw;
+  paint?: (ctx: CanvasRenderingContext2D, frame: number) => void;
   overlay?: (ctx: CanvasRenderingContext2D, frame: number) => void;
   fonts?: { path: string; family: string }[];
 };
@@ -87,7 +88,8 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   const stills = new Set(o.stills ?? []);
   const t0 = Date.now();
   for (let frame = from; frame < to; frame += 1) {
-    renderFrame(ctx, stageFor(frame), frame, scene.draw, postAt(frame));
+    if (scene.paint) scene.paint(ctx, frame);
+    else renderFrame(ctx, stageFor(frame), frame, scene.draw, postAt(frame));
     scene.overlay?.(ctx, frame);
     if (stills.has(frame)) {
       const dir = o.stillDir ?? path.dirname(o.out);
