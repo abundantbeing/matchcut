@@ -223,6 +223,9 @@ const rules = {
     for (const d of present) if (!linked.includes(d)) report('readme-skills', file, 1, `skills/${d} is not in the README's skills table`);
     for (const m of text.matchAll(/\(skills\/([^/)]+)\/SKILL\.md\)/g)) if (!present.includes(m[1])) report('readme-skills', file, lineOf(text, m.index), `the README links skills/${m[1]}, which has no SKILL.md`);
   },
+  'no-committed-fonts': (file) => {
+    report('no-committed-fonts', file, 1, 'load the font from a Fontsource npm package with fontsource() instead of committing the file');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
