@@ -99,6 +99,11 @@
       "packages/**/dist/**"
     ]
   },
+  "readme-skills": {
+    "include": [
+      "README.md"
+    ]
+  },
   "plugin-manifest": {
     "include": [
       ".claude-plugin/marketplace.json"
