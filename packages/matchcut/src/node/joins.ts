@@ -25,6 +25,7 @@ export const JOIN_WASH = 0.72;
 export const JOIN_EMPTY = 0.02;
 export const JOIN_WASH_FRAMES = 1;
 export const JOIN_WASH_OVER = 0.1;
+export const JOIN_BLANK = 0.82;
 
 const THUMB_W = 96;
 const THUMB_H = 54;
@@ -92,6 +93,8 @@ export const joinReport = async (scene: Edit, opts: { pad?: number } = {}): Prom
     let washed = 0;
     const own = Math.max(bright(Math.max(0, w.from - 1)), bright(Math.min(scene.frames - 1, w.to + pad)));
     for (let f = w.from; f <= w.to; f += 1) if (bright(f) > JOIN_WASH && bright(f) > own + JOIN_WASH_OVER) washed += 1;
+    let blank = 0;
+    for (let f = w.from; f <= w.to; f += 1) if (bright(f) > JOIN_BLANK && bright(f) > own + JOIN_WASH_OVER) blank += 1;
     let verdict: JoinReading['verdict'] = 'strong';
     let note = 'the join is the most active moment around it';
     if (w.kind === 'continue') {
@@ -100,7 +103,10 @@ export const joinReport = async (scene: Edit, opts: { pad?: number } = {}): Prom
       note = jump ? 'this is meant to be one unbroken take, but the picture jumps here: end the first shot on the camera and subject the next one starts from' : 'one unbroken take: the camera carries on with no jump';
       return { from: w.out, to: w.in, kind: w.kind, start: w.from, end: w.to, peak, mean, around: base, verdict, washed, note };
     }
-    if (washed > JOIN_WASH_FRAMES) {
+    if (blank > 0) {
+      verdict = 'washed';
+      note = 'a frame goes almost fully white, so the picture disappears instead of landing an impact; light the flash from the subject so the frame keeps its edges';
+    } else if (washed > JOIN_WASH_FRAMES) {
       verdict = 'washed';
       note = `${washed} frames are nearly white, so the join reads as a blown-out flash instead of an impact; keep a flash to one frame`;
     } else if (peak < JOIN_FLAT && (peak < JOIN_MIN || peak < base * JOIN_STANDOUT)) {

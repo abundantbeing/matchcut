@@ -104,3 +104,10 @@ test('the smash flash lights from the subject and keeps the corners of the frame
   }
   assert.ok(worst < 0.8, `corner reached ${worst.toFixed(2)}`);
 });
+
+test('a join that blows out to white for even one frame is washed', async () => {
+  const blown = (f, frame) => (frame === 40 ? level(1.6)(f) : level(0.1)(f));
+  const [r] = await node.joinReport(film(level(0.1), blown, { a: { kind: 'cut' }, b: { kind: 'cut' } }));
+  assert.equal(r.verdict, 'washed', r.note);
+  assert.match(r.note, /from the subject/);
+});
