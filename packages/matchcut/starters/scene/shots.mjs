@@ -17,9 +17,13 @@ export const createFilm = (film, brandInput) => {
     return () => (value ??= make());
   };
 
+  const layout = {
+    name: { center: [0, 1.1, -0.6], width: 7.5 },
+    planet: { center: [0, -11, 12], radius: 6 },
+  };
   const nameMask = once(() => mc.maskFromText(brand.name.toUpperCase(), { font: '"Space Mono"', size: 200, padding: 8 }));
   const nameParticles = once(() =>
-    mc.pair(mc.scatterPoints(2600, 9, [0, 1, 2]), mc.pointsFromMask(nameMask(), 2600, { width: 7.5, center: [0, 1.1, -0.6], depth: 0.25 }), { spread: 0.45, mat: mc.MAT.brand }),
+    mc.pair(mc.scatterPoints(2600, 9, [0, 1, 2]), mc.pointsFromMask(nameMask(), 2600, { width: layout.name.width, center: layout.name.center, depth: 0.25 }), { spread: 0.45, mat: mc.MAT.brand }),
   );
   const hero = mc.scene([
     { sdf: mc.torus(1.25, 0.34), mat: mc.MAT.brand, bounds: { center: [0, 0, 0], radius: 1.7 } },
@@ -54,7 +58,7 @@ export const createFilm = (film, brandInput) => {
     },
     reveal(f, b, frame, at) {
       mc.stars(f, b, frame, { gain: 0.4 });
-      mc.planet(f, b, { center: [0, -5.2, 9], radius: 6, spin: frame * 0.004, landFraction: 0.32 });
+      mc.planet(f, b, { center: layout.planet.center, radius: layout.planet.radius, spin: frame * 0.004, landFraction: 0.32 });
       mc.swarm(f, b, nameParticles(), { progress: mc.ease.out(mc.clamp01(at.local / 70)), frame });
       line(f, copyOf('reveal'), lowerThird, 40, mc.MAT.ink, mc.clamp01((at.local - 60) / 12));
     },
@@ -100,5 +104,5 @@ export const createFilm = (film, brandInput) => {
       shot(f, b, frame, at);
     },
   };
-  return { spec, scene };
+  return { spec, scene, camera, layout, nameMask };
 };
