@@ -16,7 +16,7 @@ export type Material = (typeof MAT)[MaterialName];
 
 export type FieldGeometry = { sampleW: number; sampleH: number };
 
-export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number };
+export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number; knockout: number };
 
 export type Field = {
   width: number;
@@ -156,7 +156,7 @@ export const gain = (f: Field, k: number): void => {
 };
 
 export const label = (f: Field, x: number, y: number, text: string, opts: Partial<Omit<Label, 'x' | 'y' | 'text'>> = {}): void => {
-  f.labels.push({ x, y, text, mat: opts.mat ?? MAT.ink, size: opts.size ?? 16, align: opts.align ?? 'left', alpha: opts.alpha ?? 1 });
+  f.labels.push({ x, y, text, mat: opts.mat ?? MAT.ink, size: opts.size ?? 16, align: opts.align ?? 'left', alpha: opts.alpha ?? 1, knockout: opts.knockout ?? 0.6 });
 };
 
 export type Mask = { width: number; height: number; alpha: Float32Array };
@@ -219,4 +219,32 @@ export const disperse = (f: Field, amount: number, opts: DisperseOptions = {}): 
   f.lum.set(lum);
   f.mat.set(mat);
   f.z.set(z);
+};
+
+export const knockoutLabels = (f: Field, measure: (l: Label) => number): void => {
+  for (const l of f.labels) {
+    if (l.knockout <= 0 || l.alpha <= 0) continue;
+    const w = measure(l);
+    const left = l.align === 'center' ? l.x - w / 2 : l.align === 'right' ? l.x - w : l.x;
+    const pad = l.knockout * l.size;
+    const x0 = left - pad;
+    const x1 = left + w + pad;
+    const y0 = l.y - l.size * 0.6 - pad;
+    const y1 = l.y + l.size * 0.6 + pad;
+    const c0 = Math.max(0, Math.floor(x0 / f.sampleW));
+    const c1 = Math.min(f.cols - 1, Math.floor(x1 / f.sampleW));
+    const r0 = Math.max(0, Math.floor(y0 / f.sampleH));
+    const r1 = Math.min(f.rows - 1, Math.floor(y1 / f.sampleH));
+    for (let r = r0; r <= r1; r += 1) {
+      const cy = (r + 0.5) * f.sampleH;
+      const dy = Math.max(0, Math.max(l.y - l.size * 0.6 - cy, cy - (l.y + l.size * 0.6)));
+      for (let c = c0; c <= c1; c += 1) {
+        const cx = (c + 0.5) * f.sampleW;
+        const dx = Math.max(0, Math.max(left - cx, cx - (left + w)));
+        const edge = pad > 0 ? Math.min(1, Math.hypot(dx, dy) / pad) : 1;
+        const keep = 1 - l.alpha * (1 - edge * edge);
+        f.lum[r * f.cols + c] *= keep;
+      }
+    }
+  }
 };
