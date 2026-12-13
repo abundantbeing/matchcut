@@ -40,3 +40,6 @@ cd film && npm install && npm run check && npm run render
 Fonts are not included (they carry their own licences): put `JetBrainsMono-Bold.woff2` and
 `JetBrainsMono-Regular.woff2` ([JetBrains Mono](https://www.jetbrains.com/lp/mono/), OFL) in `film/public/fonts`,
 or change `look.fonts` in `film/src/tl.json`. A missing font falls back to the system face.
+
+The globe's land mask (`site/land.js`) is the Earth at 1 degree from [Natural Earth](https://www.naturalearthdata.com/)
+(public domain): 360 x 180 bits, row 0 at 90N, and bit k of a byte is longitude -180 + x + k.
