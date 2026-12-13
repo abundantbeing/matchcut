@@ -79,7 +79,10 @@ npx matchcut joins film.mjs           # stills across every join and how hard ea
 ```
 
 [examples/moon](examples/moon), [examples/seed-city](examples/seed-city) and [examples/message](examples/message)
-are three prompts built this way in three looks.
+are three prompts built this way in three looks. The subject can be anything:
+[examples/hieroglyphs](examples/hieroglyphs) carves an eye into stone and flies down a corridor of glyphs, and
+[examples/kings-and-queens](examples/kings-and-queens) lights colossal chess pieces against an eclipse until the
+king falls. Both are lit meshes with depth of field and one type system, built from shapes made in code.
 
 The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
 
