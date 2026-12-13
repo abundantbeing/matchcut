@@ -8,7 +8,9 @@ export const createFilm = (film, brandInput) => {
   const H = format.height;
   const safe = mc.safeRect(format, spec.platforms);
   const copyOf = (id) => spec.beats.find((b) => b.id === id)?.copy ?? '';
-  const startOf = (id) => mc.toFrames(spec, spec.beats.find((b) => b.id === id).start);
+  const beatOf = (id) => spec.beats.find((b) => b.id === id);
+  const startOf = (id) => mc.toFrames(spec, beatOf(id).start);
+  const framesOf = (id) => mc.toFrames(spec, beatOf(id).duration);
 
   const once = (make) => {
     let value;
@@ -30,10 +32,11 @@ export const createFilm = (film, brandInput) => {
   const shardPoints = once(() => mc.scatterPoints(420, 0.6, [0, 0, 0], 4));
 
   const camera = mc.sequence([
-    { from: startOf('cover'), move: mc.push({ cam: mc.aim([0, 1.3, -8], [0, 1, 0]), start: startOf('cover'), duration: 30, distance: 0.8 }) },
+    { from: startOf('cover'), move: mc.push({ cam: mc.aim([0, 1.3, -8], [0, 1, 0]), start: startOf('cover'), duration: framesOf('cover'), distance: 0.8 }) },
     { from: startOf('reveal'), move: mc.orbitAround({ target: [0, 1, 0], start: startOf('reveal'), speed: 0.006, radius: [10, 7.5], height: 1.6, phase: -0.35 }), blend: 0 },
-    { from: startOf('feature'), move: mc.dolly({ from: mc.aim([-1.8, 1.2, -6.5], [0, 0, 0]), to: mc.aim([1.4, 0.4, -4.2], [0, 0, 0]), start: startOf('feature'), duration: 102 }), blend: 0 },
-    { from: startOf('cta'), move: mc.dolly({ from: mc.aim([0, 0.8, -5.5], [0, 1, 0]), to: mc.aim([0, 2.4, -9.5], [0, 1, 0]), start: startOf('cta'), duration: 102 }), blend: 0 },
+    { from: startOf('feature'), move: mc.dolly({ from: mc.aim([-1.8, 1.2, -6.5], [0, 0, 0]), to: mc.aim([1.4, 0.4, -4.2], [0, 0, 0]), start: startOf('feature'), duration: framesOf('feature') }), blend: 0 },
+    { from: startOf('proof'), move: mc.fall({ target: [0, 1, 14], start: startOf('proof'), duration: framesOf('proof'), high: 26, low: 9, back: 12 }), blend: 0 },
+    { from: startOf('cta'), move: mc.dolly({ from: mc.aim([0, 0.8, -5.5], [0, 1, 0]), to: mc.aim([0, 2.4, -9.5], [0, 1, 0]), start: startOf('cta'), duration: framesOf('cta') }), blend: 0 },
   ]);
 
   const line = (f, text, y, size, mat = mc.MAT.ink, alpha = 1) => mc.label(f, W / 2, y, text, { size, mat, align: 'center', alpha });
@@ -61,6 +64,10 @@ export const createFilm = (film, brandInput) => {
       mc.shards(f, b, shardPoints(), { progress: mc.clamp01(at.local / 40), force: 5, mat: mc.MAT.accent });
       line(f, copyOf('feature'), lowerThird, 40, mc.MAT.ink, mc.clamp01((at.local - 8) / 10));
       mc.disperse(f, mc.clamp01((at.local - (at.frames - 14)) / 14), { swirl: 0.8 });
+    },
+    proof(f, b, frame, at) {
+      mc.city(f, b, { seed: 7, maxHeight: 5, windows: 0.5 });
+      line(f, copyOf('proof'), safe.y + 120, 40, mc.MAT.ink, mc.clamp01((at.local - 20) / 10));
     },
     cta(f, b, frame, at) {
       mc.stars(f, b, frame, { gain: 0.6 });
