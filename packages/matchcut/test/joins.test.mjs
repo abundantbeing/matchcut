@@ -82,13 +82,11 @@ test('a tiled smear leaves no hard seam where the picture wraps', () => {
   assert.ok(brightness(out) > 0.8);
 });
 
-test('a continue join with no jump reads seamless, and a jump in one take reads jump', async () => {
-  const steady = (f) => level(0.3)(f);
-  const [s] = await node.joinReport(film(steady, steady, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
-  assert.equal(s.verdict, 'seamless', s.note);
-  const half = (f) => mc.fill(f, { x: 0, y: 0, w: f.width / 2, h: f.height }, 0.9, mc.MAT.ink, 1);
-  const [j] = await node.joinReport(film(steady, half, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
-  assert.equal(j.verdict, 'jump', j.note);
+test('a join that blows out to white for even one frame is washed', async () => {
+  const blown = (f, frame) => (frame === 40 ? level(1.6)(f) : level(0.1)(f));
+  const [r] = await node.joinReport(film(level(0.1), blown, { a: { kind: 'cut' }, b: { kind: 'cut' } }));
+  assert.equal(r.verdict, 'washed', r.note);
+  assert.match(r.note, /from the subject/);
 });
 
 test('the smash flash lights from the subject and keeps the corners of the frame dark', () => {
@@ -105,9 +103,22 @@ test('the smash flash lights from the subject and keeps the corners of the frame
   assert.ok(worst < 0.8, `corner reached ${worst.toFixed(2)}`);
 });
 
-test('a join that blows out to white for even one frame is washed', async () => {
-  const blown = (f, frame) => (frame === 40 ? level(1.6)(f) : level(0.1)(f));
-  const [r] = await node.joinReport(film(level(0.1), blown, { a: { kind: 'cut' }, b: { kind: 'cut' } }));
-  assert.equal(r.verdict, 'washed', r.note);
-  assert.match(r.note, /from the subject/);
+test('a continue join with no jump reads seamless, and a jump in one take reads jump', async () => {
+  const steady = (f) => level(0.3)(f);
+  const [s] = await node.joinReport(film(steady, steady, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
+  assert.equal(s.verdict, 'seamless', s.note);
+  const half = (f) => mc.fill(f, { x: 0, y: 0, w: f.width / 2, h: f.height }, 0.9, mc.MAT.ink, 1);
+  const [j] = await node.joinReport(film(steady, half, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
+  assert.equal(j.verdict, 'jump', j.note);
+});
+
+test('a match cut keeps the frame alike, so it needs to stand out less than other joins', async () => {
+  const shape = (w, h) => (f, frame) => {
+    mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 0.1 + 0.01 * (frame % 2), mc.MAT.deep, 1);
+    mc.fill(f, { x: 80 - w / 2, y: 45 - h / 2, w, h }, 0.5, mc.MAT.ink, 0.5);
+  };
+  const [r] = await node.joinReport(film(shape(20, 20), shape(30, 12), { a: { kind: 'match' }, b: { kind: 'cut' } }));
+  const ratio = r.peak / r.around;
+  assert.ok(ratio > node.JOIN_MATCH_STANDOUT && ratio < node.JOIN_STANDOUT, `ratio ${ratio}`);
+  assert.equal(r.verdict, 'strong', r.note);
 });

@@ -20,6 +20,7 @@ export type JoinReading = {
 export const JOIN_FLAT = 0.035;
 export const JOIN_SOFT_RATIO = 2.2;
 export const JOIN_STANDOUT = 8;
+export const JOIN_MATCH_STANDOUT = 4;
 export const JOIN_MIN = 0.012;
 export const JOIN_WASH = 0.72;
 export const JOIN_EMPTY = 0.02;
@@ -109,7 +110,7 @@ export const joinReport = async (scene: Edit, opts: { pad?: number } = {}): Prom
     } else if (washed > JOIN_WASH_FRAMES) {
       verdict = 'washed';
       note = `${washed} frames are nearly white, so the join reads as a blown-out flash instead of an impact; keep a flash to one frame`;
-    } else if (peak < JOIN_FLAT && (peak < JOIN_MIN || peak < base * JOIN_STANDOUT)) {
+    } else if (peak < JOIN_FLAT && (peak < JOIN_MIN || peak < base * (w.kind === 'match' ? JOIN_MATCH_STANDOUT : JOIN_STANDOUT))) {
       verdict = 'flat';
       note = 'almost nothing changes from frame to frame across this join';
     } else if (peak < base * JOIN_SOFT_RATIO) {
