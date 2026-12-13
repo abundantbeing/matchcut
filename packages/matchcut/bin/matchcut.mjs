@@ -19,7 +19,7 @@ Usage: matchcut <command> [options]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
-  qa <video>                 frame QA: cover, black, holds, flashing, edges, loudness  [--json]
+  qa <video>                 frame QA: cover, black, holds, flashing, edges, walls, loudness  [--json]
   master --video v.mp4       cover first, -14 LUFS, H.264 and a phone copy
          [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28]
 
