@@ -47,3 +47,29 @@ test('a timecode and a counter read as a viewer expects', () => {
   assert.equal(mc.counter(0, 100, 0), '0');
   assert.equal(mc.counter(0, 100, 1), '100');
 });
+
+test('a type system sets one entrance for every caption and staggers the words', () => {
+  const type = mc.typeSystem({ fps: 30, entrance: 'rise', duration: 0.5, stagger: 0.1 });
+  const f = mc.createField(320, 180, { sampleW: 4, sampleH: 4 });
+  type.caption(f, 10, 160, 90, 'one two three', { at: 0 });
+  type.caption(f, 10, 160, 120, 'four', { at: 0, role: 'body' });
+  assert.deepEqual(f.labels.map((l) => l.entrance), ['rise', 'rise']);
+  const [r] = f.labels;
+  assert.ok(r.reveal[0] > r.reveal[1] && r.reveal[1] > r.reveal[2]);
+  assert.equal(r.knockout, 0);
+});
+
+test('a type system draws nothing before its cue and fades words out after until', () => {
+  const type = mc.typeSystem({ fps: 30, duration: 0.5, exit: 0.6 });
+  const f = mc.createField(320, 180, { sampleW: 4, sampleH: 4 });
+  type.caption(f, 4, 160, 90, 'later', { at: 5 });
+  assert.equal(f.labels.length, 0);
+  type.caption(f, 60, 160, 90, 'gone', { at: 0, until: 30 });
+  assert.equal(f.labels.length, 0);
+});
+
+test('settled and holdFrames grow with the number of words', () => {
+  const type = mc.typeSystem({ fps: 30, duration: 0.5, stagger: 0.1 });
+  assert.ok(type.settled('a b c d', 0) > type.settled('a', 0));
+  assert.ok(type.holdFrames('a b c d') > type.holdFrames('a'));
+});
