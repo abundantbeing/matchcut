@@ -60,3 +60,20 @@ test('disperse spreads light outward and fades it', () => {
   assert.ok(f.lum.reduce((a, b) => a + b, 0) < before);
   mc.disperse(f, 0);
 });
+
+test('a label darkens the light under it so copy always reads', () => {
+  const f = make();
+  mc.shade(f, () => [1, mc.MAT.brand]);
+  mc.label(f, 50, 30, 'copy', { size: 10, align: 'center' });
+  mc.knockoutLabels(f, () => 30);
+  assert.equal(f.lum[mc.indexAt(f, 50, 30)], 0);
+  assert.equal(f.lum[mc.indexAt(f, 5, 5)], 1);
+});
+
+test('knockout 0 leaves the light under a label alone', () => {
+  const f = make();
+  mc.shade(f, () => [1, mc.MAT.brand]);
+  mc.label(f, 50, 30, 'copy', { size: 10, align: 'center', knockout: 0 });
+  mc.knockoutLabels(f, () => 30);
+  assert.ok(f.lum.every((v) => v === 1));
+});
