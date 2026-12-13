@@ -210,7 +210,7 @@ export const createFilm = (film, brandInput, assets = {}) => {
       headline(f, frame, copyOf('write'), s0 + 6);
       shotHud(f, frame, 'SHOT 03  WRITE');
     },
-    out: { angle: WIPE, frames: 14 },
+    out: { angle: WIPE, at: [0.66, 0.5], frames: 14 },
   };
 
   const looks = Object.fromEntries(
@@ -225,7 +225,7 @@ export const createFilm = (film, brandInput, assets = {}) => {
           mc.text(f, margin, H - margin * 1.9, l.name, { role: 'display', mat: mc.MAT.brand });
           shotHud(f, frame, `SHOT 04  LOOK ${k + 1}/4`);
         },
-        out: { angle: WIPE, frames: 12 },
+        out: { angle: WIPE, at: [0.66, 0.5], seed: k + 3 },
       },
     ]),
   );
@@ -243,7 +243,7 @@ export const createFilm = (film, brandInput, assets = {}) => {
           mc.text(f, margin, H - margin * 1.9, b.name, { role: 'display', mat: mc.MAT.brand });
           shotHud(f, frame, `SHOT 05  BRAND ${k + 1}/3`);
         },
-        out: { angle: WIPE, frames: 12 },
+        out: { angle: WIPE, at: [0.66, 0.5], seed: k + 9 },
       },
     ]),
   );

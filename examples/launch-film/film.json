@@ -33,8 +33,8 @@
       "start": 4.4,
       "duration": 3.4,
       "copy": "Write the film in code.",
-      "out": "wipe",
-      "carries": "the cut mark's slash, on one camera move"
+      "out": "smash",
+      "carries": "the cut mark snaps shut on a flash and the ASCII pass lands with a jolt"
     },
     {
       "id": "ascii",
@@ -43,24 +43,24 @@
       "duration": 1.6,
       "copy": "Any look.",
       "hero": true,
-      "out": "wipe",
-      "carries": "the same object and camera; only the look changes"
+      "out": "glitch",
+      "carries": "the signal tears and rebuilds the same object as dither"
     },
     {
       "id": "dither",
       "kind": "feature",
       "start": 9.4,
       "duration": 1.3,
-      "out": "wipe",
-      "carries": "the same object and camera; only the look changes"
+      "out": "shatter",
+      "carries": "the dithered frame breaks from the mark and falls away to halftone"
     },
     {
       "id": "halftone",
       "kind": "feature",
       "start": 10.7,
       "duration": 1.3,
-      "out": "wipe",
-      "carries": "the same object and camera; only the look changes"
+      "out": "burn",
+      "carries": "light floods the dots and the clean 3D pass burns in"
     },
     {
       "id": "solid",
@@ -68,7 +68,7 @@
       "start": 12.0,
       "duration": 1.6,
       "out": "wipe",
-      "carries": "the same object and camera; the palette changes"
+      "carries": "the mark's diagonal slash sweeps the first brand in"
     },
     {
       "id": "brand-a",
@@ -76,24 +76,24 @@
       "start": 13.6,
       "duration": 1.2,
       "copy": "Any brand.",
-      "out": "wipe",
-      "carries": "the same object and camera; the palette changes"
+      "out": "glitch",
+      "carries": "the palette tears and the next brand rebuilds behind it"
     },
     {
       "id": "brand-b",
       "kind": "brand",
       "start": 14.8,
       "duration": 1.1,
-      "out": "wipe",
-      "carries": "the same object and camera; the palette changes"
+      "out": "shockwave",
+      "carries": "a blast front from the mark leaves the last brand behind it"
     },
     {
       "id": "brand-c",
       "kind": "brand",
       "start": 15.9,
       "duration": 1.3,
-      "out": "wipe",
-      "carries": "the same diagonal cut wipes the last brand away to the check report"
+      "out": "warp",
+      "carries": "speed stretches the last brand into the check report"
     },
     {
       "id": "proof",
