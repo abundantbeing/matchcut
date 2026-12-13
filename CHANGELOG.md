@@ -23,7 +23,7 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   heroes, a stop before the first reveal and an end, in a key and palette steered away from past films.
 - **Node (`matchcut/node`):** render a scene straight to H.264 with BT.709 colour through `@napi-rs/canvas`, contact
   sheets and stills, a brand scan of a repo or a URL, frame QA (a cover frame first, black, long holds, flashing,
-  content on the edges, a camera inside a wall, loudness and true peak), and `master`: cover first, two-pass -14 LUFS
+  a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak), and `master`: cover first, two-pass -14 LUFS
   and -1.5 dBTP, H.264 High and a phone copy at 720p or below that is never bigger than the master.
 - **Remotion (`matchcut/remotion`, optional):** `LightCanvas`, `SafeArea` and `keepInside`, `GlassPanel`, `Pin3D`,
   `DecodeText`, `KineticLine`, `BeatSequence` and `useBeat`.
