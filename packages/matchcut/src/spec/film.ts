@@ -4,7 +4,7 @@ import { FORMATS, PLATFORMS, type FormatName, type PlatformName } from './platfo
 
 export type BeatKind = 'cover' | 'hook' | 'problem' | 'reveal' | 'feature' | 'proof' | 'brand' | 'cta' | 'end' | 'transition';
 
-export const TRANSITION_KINDS = ['cut', 'iris', 'shape', 'zoom', 'glyph', 'wipe', 'whip', 'dissolve'] as const;
+export const TRANSITION_KINDS = ['cut', 'iris', 'shape', 'zoom', 'glyph', 'wipe', 'whip', 'dissolve', 'smash', 'shockwave', 'shatter', 'warp', 'match', 'glitch', 'burn'] as const;
 
 export type TransitionKind = (typeof TRANSITION_KINDS)[number];
 
@@ -22,6 +22,8 @@ export type Beat = {
   out?: TransitionKind;
   carries?: string;
   notes?: string;
+  action?: string;
+  energy?: number;
 };
 
 export type FilmSpec = {
@@ -36,6 +38,7 @@ export type FilmSpec = {
   brand?: Brand;
   url?: string;
   coverHold?: number;
+  seed?: number;
 };
 
 export const filmLength = (spec: FilmSpec): number => spec.beats.reduce((m, b) => Math.max(m, b.start + b.duration), 0);
