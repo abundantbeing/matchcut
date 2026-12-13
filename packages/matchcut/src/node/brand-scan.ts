@@ -9,7 +9,8 @@ const HEX = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
 const ROLE = /--(?:color-)?(background|bg|foreground|fg|primary|brand|accent|secondary|destructive|danger|error|text|ink)(?:-[a-z0-9]+)?\s*:\s*(#[0-9a-fA-F]{3,6})\b/g;
 const FONT = /font-family\s*:\s*([^;}{]+)/g;
 const NEXT_FONT = /import\s*\{([^}]+)\}\s*from\s*['"]next\/font\/google['"]/g;
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'out', 'coverage', '.turbo', '.vercel']);
+const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'out', 'coverage', '.turbo', '.vercel', 'test', 'tests', '__tests__', 'fixtures', '__fixtures__', 'e2e', 'examples', 'example']);
+const ROOT_SUFFIX = /[-_.](?:mono)?(?:repo|root|workspace)$/i;
 const TEXT = /\.(css|scss|sass|less|html|tsx|jsx|ts|js|mjs|cjs|json|svg|vue|svelte|astro|md)$/i;
 const LOGO = /(logo|mark|wordmark|brand|icon|favicon|og)[^/]*\.(svg|png|webp|jpg|jpeg)$/i;
 
@@ -127,7 +128,7 @@ export const scanRepo = (dir: string): ScanResult => {
   const pkg = path.join(root, 'package.json');
   if (existsSync(pkg)) {
     const p = JSON.parse(readFileSync(pkg, 'utf8')) as { name?: string; description?: string; homepage?: string };
-    name = p.name?.replace(/^@[^/]+\//, '');
+    name = p.name?.replace(/^@[^/]+\//, '').replace(ROOT_SUFFIX, '');
     tagline = p.description;
     url = p.homepage;
   }
