@@ -112,6 +112,25 @@ test('brand scan reads names, roles, fonts and logos from a repo', () => {
   assert.equal(r.brand.assets.mark, path.join('public', 'logo.svg'));
 });
 
+test('brand scan names a monorepo by its product, not its root package', () => {
+  const repo = path.join(dir, 'mono');
+  mkdirSync(repo, { recursive: true });
+  writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'rocket-monorepo', private: true, workspaces: ['packages/*'] }));
+  assert.equal(node.scanRepo(repo).brand.name, 'rocket');
+  writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: 'rocket-repo', private: true }));
+  assert.equal(node.scanRepo(repo).brand.name, 'rocket');
+});
+
+test('brand scan ignores colours in tests, fixtures and examples', () => {
+  const repo = path.join(dir, 'tested');
+  for (const d of ['app', 'test', '__fixtures__', 'examples/other']) mkdirSync(path.join(repo, d), { recursive: true });
+  writeFileSync(path.join(repo, 'app', 'globals.css'), ':root{--background:#0b0d12;--primary:#5b8cff}');
+  for (const d of ['test', '__fixtures__', 'examples/other']) writeFileSync(path.join(repo, d, 'theme.css'), ':root{--background:#ffffff;--primary:#ff7a1a;--primary-2:#ff7a1a;--primary-3:#ff7a1a}');
+  const r = node.scanRepo(repo);
+  assert.equal(r.brand.colors.primary, '#5b8cff');
+  assert.ok(!r.found.colors.some((c) => c.hex === '#ff7a1a'));
+});
+
 test('brand scan falls back to a dark ground when the site is light', () => {
   const votes = new Map();
   node.vote(votes, '--background:#ffffff; --primary:#1a73e8; color:#202124');
