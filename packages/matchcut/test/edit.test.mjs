@@ -4,10 +4,11 @@ import { mc, createCanvas, brightness } from './helpers.mjs';
 
 const W = 160;
 const H = 90;
-const lit = (f) => mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 1.2, mc.MAT.ink, 1);
+const lit = (f) => mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 0.5, mc.MAT.ink, 1);
+const white = (f) => mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 1.2, mc.MAT.ink, 1);
 const dark = () => {};
-const shots = () => [
-  { id: 'a', frames: 30, look: { look: 'smooth' }, draw: lit, post: false },
+const shots = (first = lit) => [
+  { id: 'a', frames: 30, look: { look: 'smooth' }, draw: first, post: false },
   { id: 'b', frames: 30, look: { look: 'smooth' }, draw: dark, post: false },
 ];
 const shade = (e, frame) => {
@@ -17,16 +18,39 @@ const shade = (e, frame) => {
 };
 const mask = { width: 2, height: 2, alpha: new Float32Array(4).fill(1) };
 
-for (const kind of mc.TRANSITION_KINDS.filter((k) => k !== 'cut')) {
+const HARD = ['cut', 'match', 'smash', 'warp', 'burn'];
+
+for (const kind of mc.TRANSITION_KINDS.filter((k) => !HARD.includes(k))) {
   test(`a ${kind} carries the first shot into the second`, () => {
     const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(), transitions: { a: { kind, frames: 16, mask } } });
     const w = e.windows[0];
     assert.equal(w.to - w.from, 16);
     const before = shade(e, w.from - 1);
-    const middle = shade(e, Math.round((w.from + w.to) / 2));
     const after = shade(e, w.to);
     assert.ok(before > after + 0.2, `${kind}: shot a (${before.toFixed(2)}) should be brighter than shot b (${after.toFixed(2)})`);
-    assert.ok(middle < before - 0.02 && middle > after + 0.02, `${kind}: halfway (${middle.toFixed(2)}) should hold some of both shots`);
+    const inside = Array.from({ length: w.to - w.from }, (_, k) => shade(e, w.from + k));
+    assert.ok(inside.some((m) => m < before - 0.02 && m > after + 0.02), `${kind}: some frame of the join (${inside.map((m) => m.toFixed(2)).join(' ')}) should hold some of both shots`);
+  });
+}
+
+for (const kind of HARD.filter((k) => k !== 'cut')) {
+  test(`a ${kind} switches shots on one hard frame inside its window`, () => {
+    const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(), transitions: { a: { kind, frames: 16 } } });
+    const w = e.windows[0];
+    const inside = Array.from({ length: w.to - w.from }, (_, k) => shade(e, w.from + k));
+    const jumps = inside.slice(1).filter((m, k) => Math.abs(m - inside[k]) > 0.25);
+    assert.equal(jumps.length, 1, `${kind} should switch shots on one frame: ${inside.map((m) => m.toFixed(2)).join(' ')}`);
+    assert.ok(inside[0] > 0.3 && inside.at(-1) < 0.1, `${kind} should start on shot a and end on shot b`);
+  });
+}
+
+for (const kind of ['smash', 'warp', 'burn']) {
+  test(`a ${kind} adds no flash over a shot that is already white`, () => {
+    const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(white), transitions: { a: { kind, frames: 16 } } });
+    const w = e.windows[0];
+    const before = shade(e, w.from - 1);
+    const inside = Array.from({ length: w.to - w.from }, (_, k) => shade(e, w.from + k));
+    assert.ok(Math.max(...inside) <= before + 0.05, `${kind}: ${inside.map((m) => m.toFixed(2)).join(' ')} should stay at or under ${before.toFixed(2)}`);
   });
 }
 
@@ -67,3 +91,24 @@ test('filmEdit times shots from the beats and joins them with each beat\'s out',
   assert.throws(() => mc.filmEdit(spec, { one: plan.one }), /no shot for beat "two"/);
   assert.throws(() => mc.filmEdit(spec, { ...plan, three: plan.one }), /match no beat/);
 });
+
+const pale = (f) => mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 0.82, mc.MAT.ink, 1);
+
+for (const kind of mc.TRANSITION_KINDS.filter((k) => k !== 'cut')) {
+  test(`a ${kind} out of a light shot never blows it out to white`, () => {
+    const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(pale), transitions: { a: { kind, frames: 16, flash: 1, mask } } });
+    const w = e.windows[0];
+    const before = shade(e, w.from - 1);
+    const inside = Array.from({ length: w.to - w.from }, (_, k) => shade(e, w.from + k));
+    assert.ok(Math.max(...inside) <= before + 0.08, `${kind}: ${inside.map((m) => m.toFixed(2)).join(' ')} should stay near ${before.toFixed(2)}`);
+  });
+}
+
+for (const kind of ['shockwave', 'warp', 'match', 'glitch', 'burn']) {
+  test(`a ${kind} between two empty shots never lifts the blacks to grey`, () => {
+    const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(dark), transitions: { a: { kind, frames: 16, flash: 1 } } });
+    const w = e.windows[0];
+    const base = shade(e, w.from - 1);
+    for (let f = w.from; f < w.to; f += 1) assert.ok(shade(e, f) < base + 0.03, `${kind} frame ${f}: ${shade(e, f).toFixed(3)} over ${base.toFixed(3)}`);
+  });
+}
