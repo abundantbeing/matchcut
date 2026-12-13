@@ -55,7 +55,7 @@ export type EditOptions = {
 
 export type Window = { from: number; to: number; out: Shot; in: Shot; transition: Transition };
 
-export type Cut = { at: number; out: Shot; in: Shot };
+export type Cut = { at: number; out: Shot; in: Shot; kind: 'cut' | 'continue' };
 
 export type Edit = {
   width: number;
@@ -74,7 +74,7 @@ export type Edit = {
   cuts: Cut[];
 };
 
-export const DEFAULT_FRAMES: Record<TransitionKind, number> = { cut: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12, smash: 12, shockwave: 20, shatter: 26, warp: 16, match: 14, glitch: 10, burn: 16 };
+export const DEFAULT_FRAMES: Record<TransitionKind, number> = { cut: 0, continue: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12, smash: 12, shockwave: 20, shatter: 26, warp: 16, match: 14, glitch: 10, burn: 16 };
 
 export const DEFAULT_RAMP: Partial<Record<TransitionKind, number>> = { smash: 2.4, warp: 2.6, whip: 2, shatter: 1.4, shockwave: 1.3 };
 
@@ -143,7 +143,8 @@ export const composite = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: Transition
   const imgB = b as CanvasImageSource;
   ctx.save();
   switch (tr.kind) {
-    case 'cut': {
+    case 'cut':
+    case 'continue': {
       ctx.drawImage(k < 0.5 ? imgA : imgB, 0, 0);
       break;
     }
@@ -307,8 +308,8 @@ export const edit = (o: EditOptions): Edit => {
   for (let k = 0; k < o.shots.length - 1; k += 1) {
     const out = o.shots[k];
     const tr = transitions[out.id];
-    if (!tr || tr.kind === 'cut') {
-      cuts.push({ at: starts[o.shots[k + 1].id], out, in: o.shots[k + 1] });
+    if (!tr || tr.kind === 'cut' || tr.kind === 'continue') {
+      cuts.push({ at: starts[o.shots[k + 1].id], out, in: o.shots[k + 1], kind: tr?.kind === 'continue' ? 'continue' : 'cut' });
       continue;
     }
     const len = Math.max(2, Math.round(tr.frames ?? DEFAULT_FRAMES[tr.kind]));

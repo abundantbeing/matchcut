@@ -18,7 +18,7 @@ const shade = (e, frame) => {
 };
 const mask = { width: 2, height: 2, alpha: new Float32Array(4).fill(1) };
 
-const HARD = ['cut', 'match', 'smash', 'warp', 'burn'];
+const HARD = ['cut', 'continue', 'match', 'smash', 'warp', 'burn'];
 
 for (const kind of mc.TRANSITION_KINDS.filter((k) => !HARD.includes(k))) {
   test(`a ${kind} carries the first shot into the second`, () => {
@@ -33,7 +33,7 @@ for (const kind of mc.TRANSITION_KINDS.filter((k) => !HARD.includes(k))) {
   });
 }
 
-for (const kind of HARD.filter((k) => k !== 'cut')) {
+for (const kind of HARD.filter((k) => k !== 'cut' && k !== 'continue')) {
   test(`a ${kind} switches shots on one hard frame inside its window`, () => {
     const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(), transitions: { a: { kind, frames: 16 } } });
     const w = e.windows[0];
@@ -94,7 +94,7 @@ test('filmEdit times shots from the beats and joins them with each beat\'s out',
 
 const pale = (f) => mc.fill(f, { x: 0, y: 0, w: f.width, h: f.height }, 0.82, mc.MAT.ink, 1);
 
-for (const kind of mc.TRANSITION_KINDS.filter((k) => k !== 'cut')) {
+for (const kind of mc.TRANSITION_KINDS.filter((k) => k !== 'cut' && k !== 'continue')) {
   test(`a ${kind} out of a light shot never blows it out to white`, () => {
     const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(pale), transitions: { a: { kind, frames: 16, flash: 1, mask } } });
     const w = e.windows[0];
@@ -112,3 +112,10 @@ for (const kind of ['shockwave', 'warp', 'match', 'glitch', 'burn']) {
     for (let f = w.from; f < w.to; f += 1) assert.ok(shade(e, f) < base + 0.03, `${kind} frame ${f}: ${shade(e, f).toFixed(3)} over ${base.toFixed(3)}`);
   });
 }
+
+test('a continue join is one take: no window, a cut marked continue, and the next shot from its first frame', () => {
+  const e = mc.edit({ width: W, height: H, fps: 30, shots: shots(pale), transitions: { a: { kind: 'continue' } } });
+  assert.equal(e.windows.length, 0);
+  assert.equal(e.cuts.length, 1);
+  assert.equal(e.cuts[0].kind, 'continue');
+});

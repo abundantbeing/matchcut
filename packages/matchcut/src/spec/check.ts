@@ -146,7 +146,7 @@ export const RULES: Record<string, Rule> = {
     const kinds = sorted(s.beats)
       .slice(0, -1)
       .map((b) => b.out)
-      .filter((k): k is NonNullable<Beat['out']> => !!k && k !== 'cut');
+      .filter((k): k is NonNullable<Beat['out']> => !!k && k !== 'cut' && k !== 'continue');
     if (kinds.length < 3) return [];
     const out: Finding[] = [];
     const counts = new Map<string, number>();
@@ -156,7 +156,7 @@ export const RULES: Record<string, Rule> = {
         out.push({ rule: 'transition-variety', level: 'error', message: `${n} of ${kinds.length} joins are ${k}. A film that repeats one transition reads as a template; let each join come from what happens across it.` });
     const list = sorted(s.beats);
     for (let k = 1; k < list.length - 1; k += 1)
-      if (list[k].out && list[k].out !== 'cut' && list[k].out === list[k - 1].out)
+      if (list[k].out && list[k].out !== 'cut' && list[k].out !== 'continue' && list[k].out === list[k - 1].out)
         out.push({ rule: 'transition-variety', level: 'warn', message: `Two ${list[k].out} joins in a row. Change one, or make the second a match on what the first set up.`, beat: list[k].id });
     if (kinds.length >= 5 && counts.size < 3) out.push({ rule: 'transition-variety', level: 'warn', message: `${kinds.length} joins use only ${counts.size} kinds of transition.` });
     return out;

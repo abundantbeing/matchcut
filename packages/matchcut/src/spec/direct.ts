@@ -52,6 +52,7 @@ const INTO: Record<Action, Weights> = {
 
 export const WHY: Record<TransitionKind, string> = {
   cut: 'a hard cut on the action, so the hit lands on the frame',
+  continue: 'one unbroken take: the camera carries straight on into the next beat, so nothing needs covering',
   iris: 'the next shot opens from the subject',
   shape: 'the next shot opens through the subject\'s own outline',
   zoom: 'the camera dives into the subject and comes out in the next shot',
@@ -146,7 +147,7 @@ export const HOOK_LEAD = 2.8;
 
 const KIND_FOR: Record<Action, BeatKind> = { calm: 'hook', tension: 'problem', impact: 'reveal', release: 'reveal', travel: 'feature', transform: 'feature', reveal: 'reveal', settle: 'proof', lockup: 'brand' };
 
-const BASE_FRAMES: Partial<Record<TransitionKind, number>> = { cut: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12, smash: 12, shockwave: 20, shatter: 26, warp: 16, match: 14, glitch: 10, burn: 16 };
+const BASE_FRAMES: Partial<Record<TransitionKind, number>> = { cut: 0, continue: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12, smash: 12, shockwave: 20, shatter: 26, warp: 16, match: 14, glitch: 10, burn: 16 };
 
 const pickWeighted = <T extends string>(r: () => number, weights: Partial<Record<T, number>>): T => {
   const list = Object.entries(weights).filter(([, w]) => (w as number) > 0) as [T, number][];
