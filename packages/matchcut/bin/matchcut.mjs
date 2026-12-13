@@ -86,16 +86,26 @@ const commands = {
   async new() {
     const dir = positional();
     if (!dir) fail('name a folder: matchcut new my-film');
-    const starter = path.join(root, 'starters', flag('remotion') ? 'remotion' : 'scene');
     if (existsSync(dir) && readdirSync(dir).length && !flag('force')) fail(`${dir} is not empty (use --force to write into it)`);
     mkdirSync(dir, { recursive: true });
-    cpSync(starter, dir, { recursive: true, filter: (src) => !['node_modules', 'out'].includes(path.basename(src)) });
+    const skip = (src) => !['node_modules', 'out', 'package.remotion.json'].includes(path.basename(src));
+    cpSync(path.join(root, 'starters', 'scene'), dir, { recursive: true, filter: skip });
     const p = path.join(dir, 'package.json');
     const project = JSON.parse(readFileSync(p, 'utf8'));
-    project.name = path.basename(path.resolve(dir)).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-    project.dependencies = { ...project.dependencies, matchcut: pkg.version };
+    project.name = path.basename(path.resolve(dir)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'film';
+    project.dependencies = { ...project.dependencies, matchcut: `^${pkg.version}` };
+    if (flag('remotion')) {
+      const layer = path.join(root, 'starters', 'remotion');
+      cpSync(layer, dir, { recursive: true, filter: skip });
+      const extra = JSON.parse(readFileSync(path.join(layer, 'package.remotion.json'), 'utf8'));
+      project.scripts = { ...project.scripts, ...extra.scripts };
+      project.dependencies = { ...project.dependencies, ...extra.dependencies };
+      project.devDependencies = { ...project.devDependencies, ...extra.devDependencies };
+      mkdirSync(path.join(dir, 'public'), { recursive: true });
+      cpSync(path.join(root, 'fonts'), path.join(dir, 'public'), { recursive: true });
+    }
     writeFileSync(p, JSON.stringify(project, null, 2) + '\n');
-    console.log(`Made ${dir}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render`);
+    console.log(`Made ${dir}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
   },
 
   async brand() {
