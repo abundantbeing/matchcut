@@ -15,7 +15,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'ma
 test('help lists every command', () => {
   const r = cli('--help');
   assert.equal(r.status, 0);
-  for (const c of ['doctor', 'new', 'brand', 'check', 'score', 'render', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
+  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
 });
 
 test('an unknown command fails with a hint', () => {
@@ -29,6 +29,17 @@ test('check passes the starter film spec', () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(r.stdout.includes(`${starterLength.toFixed(1)} s, ${starter.beats.length} beats`), r.stdout);
   assert.match(r.stdout, /All film checks pass/);
+});
+
+test('cues writes the sound designer a cue sheet from the beats', () => {
+  const out = path.join(mkdtempSync(path.join(tmpdir(), 'mc-')), 'cues.json');
+  const r = cli('cues', starterFilm, '--out', out);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const cues = JSON.parse(readFileSync(out, 'utf8'));
+  assert.equal(cues.total, Math.round(starterLength * starter.fps));
+  assert.ok(cues.events.length > 0);
+  assert.ok(Number.isFinite(cues.cue.lockup));
+  for (const b of starter.beats) assert.ok(cues.acts[b.id], b.id);
 });
 
 test('new copies the starter and names the project after its folder', () => {
