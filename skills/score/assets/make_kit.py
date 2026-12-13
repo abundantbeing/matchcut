@@ -1,20 +1,4 @@
 #!/usr/bin/env python3
-"""make_kit.py: write a film's sound-effect kit in code, nothing to download or license.
-
-    python make_kit.py kit/ [--seed 7] [--roles click,key,whoosh-short]
-
-Writes WAVs named by role, several takes each, in the shape cues.py places them:
-  click_N        a crisp UI click (a press)           key_N         a soft laptop key, press and release
-  key-return_N   a heavier enter key                   tick_N        a tiny bright interface tick
-  tick-crisp_N   a caption tick, glassy                 whoosh-short_N  air into a cut; its peak sits 0.18 s in
-  whoosh-long_N  a long rise into a big cut; peak 0.9 s in      hit_N   a cinematic boom: sub drop, body, air
-  land_N         a soft deep thud as something settles  tail_N  the ring of a hero hit: air and a glassy chord, ~1.5 s
-cues.py lays a whoosh 0.18 s (short) or 0.9 s (long) before the cut, so each whoosh peaks on the cut itself, and a
-tail under the hit or land on every hero moment (tl.json "heroes"): the hit is the punch, the tail is the bloom.
-The bundled kit (assets/kit) mixes public-domain recordings with the whooshes and hits from this script.
-
-Needs numpy, scipy, soundfile.
-"""
 import argparse
 import os
 
@@ -48,7 +32,6 @@ def hp(x, fc, order=2):
 
 
 def room(x, secs=0.35, wet=0.12):
-    """a small room: a short decaying noise tail, so dry synthesis does not sound like a test tone"""
     n = int(secs * SR)
     ir = R.normal(0, 1, n) * np.exp(-np.arange(n) / SR * (9 / secs))
     ir = lp(hp(ir, 300), 7000)
@@ -78,7 +61,7 @@ def click(v):
     t = t_(0.09)
     body_f = 2300 + 500 * v
     x = transient(0.09, 1800, 9000, 380) * 0.9 + np.sin(2 * np.pi * body_f * t) * np.exp(-t * 160) * 0.35
-    x += transient(0.09, 300, 1500, 220) * 0.25  # the plastic underneath
+    x += transient(0.09, 300, 1500, 220) * 0.25
     return norm(fade_tail(room(x, 0.2, 0.06)), -4)
 
 
@@ -101,7 +84,6 @@ def tick(v, crisp=False):
 
 
 def whoosh(peak, total, v):
-    """air rushing past: pink-ish noise through a band that sweeps up into the peak and falls after it (stereo pass)"""
     t = t_(total)
     n = len(t)
     noise = np.cumsum(R.normal(0, 1, (n, 2)), axis=0)
@@ -133,12 +115,11 @@ def hit(v):
 
 
 def tail(v):
-    """the sound of the bloom: an airy ring that rises out of a hero hit and hangs ~1.5 s (no attack of its own)"""
     t = t_(1.8)
     n = len(t)
     air = bp(R.normal(0, 1, (n, 2)), 1800, 9000) * 0.5 + bp(R.normal(0, 1, (n, 2)), 500, 1800) * 0.35
     ring = np.zeros((n, 2))
-    for k, f in enumerate((880, 1318, 1975, 2637)):  # a soft glassy chord, detuned per side so it widens
+    for k, f in enumerate((880, 1318, 1975, 2637)):
         for c in (0, 1):
             ring[:, c] += np.sin(2 * np.pi * f * (1 + 0.003 * v + 0.0015 * (c * 2 - 1)) * t) * 0.18 / (k + 1)
     shape = np.minimum(1, t / 0.012) * np.exp(-t * 3.2) * (0.6 + 0.4 * np.exp(-t * 9))
@@ -168,7 +149,7 @@ for role in ROLES:
     if role not in want:
         continue
     for i in range(TAKES[role]):
-        v = (i - (TAKES[role] - 1) / 2) / max(1, TAKES[role] - 1) * 2  # -1..1 across the takes
+        v = (i - (TAKES[role] - 1) / 2) / max(1, TAKES[role] - 1) * 2
         sf.write(os.path.join(args.out, f'{role}_{i + 1}.wav'), ROLES[role](v), SR, subtype='PCM_16')
         made += 1
 print(f'{made} sounds in {args.out}')
