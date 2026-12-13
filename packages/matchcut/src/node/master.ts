@@ -1,4 +1,4 @@
-import { existsSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ffmpeg, LAUNCH_LOUDNESS, lagSeconds, loudness, loudnormFilter, pcm, probe, ToolError, videoInfo, type LoudnormTarget } from './ffmpeg.js';
 
@@ -33,6 +33,7 @@ export const master = (o: MasterOptions): MasterReport => {
   const v = videoInfo(o.video);
   const fps = v.fps;
   const work = path.dirname(path.resolve(o.out));
+  mkdirSync(work, { recursive: true });
   const audioSrc = o.audio ?? (v.audio ? o.video : undefined);
   let audioMaster: string | null = null;
   if (audioSrc) {
