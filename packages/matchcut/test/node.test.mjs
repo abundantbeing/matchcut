@@ -154,3 +154,12 @@ test('brand scan falls back to a dark ground when the site is light', () => {
   assert.ok(mc.luminance(mc.parseHex(c.bg)) < 0.08);
   assert.equal(c.primary, '#1a73e8');
 });
+
+test('sheet and still write into folders that do not exist yet', { skip: !hasFfmpeg }, () => {
+  const v = path.join(dir, 'nested-src.mp4');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-pix_fmt', 'yuv420p', v);
+  const sheet = node.contactSheet({ file: v, out: path.join(dir, 'new-a', 'sheet.png') });
+  const still = node.still(v, 1, path.join(dir, 'new-b', 'still.png'));
+  assert.ok(existsSync(sheet.out));
+  assert.ok(existsSync(still));
+});
