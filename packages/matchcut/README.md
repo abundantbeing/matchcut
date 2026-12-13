@@ -18,7 +18,10 @@ Every frame is three small steps, so any look works with any world:
 
 1. **A light field.** Worlds write luminance, a material id and depth into a grid of cells: `stars`, `planet`,
    `city`, `tunnel`, `floorGrid`, `swarm`, `shards`, `extrude` (a word or logo pushed into 3D) and `march` (any
-   signed-distance object you build from `sphere`, `box`, `torus`, `union`, `twist` and friends).
+   signed-distance object you build from `sphere`, `box`, `torus`, `union`, `twist` and friends). Meshes draw in
+   with a depth buffer: `lathe` (a profile turned into a solid), `relief` (a mask carved into a slab) or an OBJ,
+   STL or PLY file through `parseMesh`, lit with a key and a back light, or broken into points that scatter and
+   morph. `haze`, `defocus` and `graduate` give the field air, a focal plane and a dark side for copy.
 2. **A look** paints that field: `ascii`, `dither`, `pixel`, `halftone`, `lines` or `smooth`. Materials take the
    brand's colours (`MAT.brand`, `MAT.accent`, `MAT.ink`, `MAT.danger`, `MAT.deep`, `MAT.glass`, `MAT.grid`).
 3. **Post** adds bloom, vignette, grain, scan lines and a flash on a cut. Labels are drawn last and the light under
