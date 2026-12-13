@@ -4,11 +4,24 @@
   ],
   "no-comments": {
     "include": [
-      "scripts/lint.mjs",
+      "scripts/**/*.mjs",
       "packages/**/*.ts",
       "packages/**/*.tsx",
       "packages/**/*.mjs",
-      "packages/**/*.js"
+      "packages/**/*.js",
+      "templates/**/*.ts",
+      "templates/**/*.tsx",
+      "templates/**/*.mjs",
+      "examples/**/*.ts",
+      "examples/**/*.tsx",
+      "examples/**/*.mjs",
+      "examples/**/*.js",
+      "skills/**/*.mjs",
+      "skills/**/*.js",
+      "skills/**/*.py",
+      "skills/**/*.sh",
+      "install.sh",
+      "install.ps1"
     ],
     "exclude": [
       "packages/**/dist/**"
