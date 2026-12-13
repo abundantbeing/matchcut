@@ -23,4 +23,5 @@ for (const file of films) test(`the code band leaves ${path.basename(path.dirnam
   assert.equal(r.status, 0, r.stderr);
   const plr = Number(r.stdout.match(/peak-to-loudness ([\d.]+) dB/)?.[1]);
   assert.ok(plr >= 12, r.stdout);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'score.wav.matchcut.json'), 'utf8')), { source: 'code-band', use: 'temp' });
 });

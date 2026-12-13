@@ -288,6 +288,9 @@ ceil = 10 ** (-1.5 / 20)
 out = np.clip(np.tanh(out / ceil * 0.9) * ceil / np.tanh(0.9), -ceil, ceil)
 os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
 sf.write(args.out, out, SR, subtype='PCM_24')
+with open(args.out + '.matchcut.json', 'w') as side:
+    json.dump({'source': 'code-band', 'use': 'temp'}, side)
+    side.write('\n')
 print(args.out, round(len(out) / SR, 2), 's, peak', round(20 * np.log10(np.abs(out).max()), 2), 'dBFS, rms', round(10 * np.log10((out ** 2).mean()), 2), 'dB')
 
 
