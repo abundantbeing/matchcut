@@ -47,7 +47,10 @@ export const cuesFromFilm = (spec: FilmSpec, o: CueOptions = {}): CueFile => {
     const at = toFrames(spec, b.start);
     if (k === 0) cue.drop = at;
     events.push({ f: at, kind: 'hit', weight: k === 0 ? 1.5 : 1, id: `hero:${b.id}` });
-    if (b.start >= 2) events.push({ f: at, kind: 'riser', weight: 1, dur: Math.min(RISER_FRAMES_MAX, at), id: `build:${b.id}` });
+    if (b.start >= 2) {
+      const dur = Math.min(RISER_FRAMES_MAX, at);
+      events.push({ f: at - dur, kind: 'riser', weight: 1, dur, apexFrac: 1, id: `build:${b.id}` });
+    }
   });
   const lock = [...beats].reverse().find((b) => (b.kind === 'cta' || b.kind === 'end') && b.showsBrand);
   if (lock) {
