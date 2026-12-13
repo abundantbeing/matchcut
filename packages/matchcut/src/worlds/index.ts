@@ -6,3 +6,4 @@ export * from './city.js';
 export * from './swarm.js';
 export * from './extrude.js';
 export * from './shards.js';
+export * from './fracture.js';
