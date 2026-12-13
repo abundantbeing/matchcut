@@ -117,7 +117,7 @@ export const createFilm = (film, brandInput, assets = {}) => {
   });
 
   const cameraAt = (frame) => {
-    const aside = mc.ease.inOut(mc.clamp01((frame - startOf('write')) / 30)) * (1 - mc.ease.inOut(mc.clamp01((frame - (startOf('ascii') - 20)) / 34)));
+    const aside = mc.ease.inOut(mc.clamp01((frame - startOf('write') + 8) / 22)) * (1 - mc.ease.inOut(mc.clamp01((frame - (startOf('ascii') - 20)) / 34)));
     const target = [-2.8 * aside, 0.15 * aside, 0];
     const push = mc.clamp01((frame - startOf('write')) / (total - startOf('write')));
     const sway = Math.sin(frame * 0.012) * 0.6;
@@ -202,7 +202,7 @@ export const createFilm = (film, brandInput, assets = {}) => {
     draw(f, frame) {
       const s0 = startOf('write');
       const local = frame - s0;
-      world(f, frame, { particles: mc.ease.inOut(mc.clamp01(local / 62)), solid: mc.clamp01((local - 40) / 26) });
+      world(f, frame, { particles: mc.ease.inOut(mc.clamp01(local / 30)), solid: mc.ease.out(mc.clamp01((local + 6) / 22)) });
       const box = { x: margin, y: H * 0.27, w: W * 0.52, h: H * 0.66 };
       const open = rise(frame, s0, 16);
       const inner = mc.panel(f, { ...box, h: box.h * open }, { title: 'shots.mjs', draw: open, mat: mc.MAT.brand });
