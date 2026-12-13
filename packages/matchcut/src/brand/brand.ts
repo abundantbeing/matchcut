@@ -90,10 +90,19 @@ export const checkBrand = (brand: Brand): BrandIssue[] => {
   return issues;
 };
 
-export const mergeBrand = (partial: Partial<Brand> & { colors?: Partial<BrandColors> }): Brand => ({
+export type BrandInput = Omit<Partial<Brand>, 'colors' | 'fonts' | 'assets'> & {
+  colors?: Partial<BrandColors>;
+  fonts?: Partial<Brand['fonts']>;
+  assets?: Partial<Brand['assets']>;
+};
+
+const defined = <T extends object>(o: T | undefined): Partial<T> => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v !== undefined)) as Partial<T>;
+
+export const mergeBrand = (partial: BrandInput): Brand => ({
   ...neutralBrand,
   ...partial,
-  colors: { ...neutralBrand.colors, ...(partial.colors ?? {}) },
-  fonts: { ...neutralBrand.fonts, ...(partial.fonts ?? {}) },
-  assets: { ...neutralBrand.assets, ...(partial.assets ?? {}) },
+  name: partial.name ?? neutralBrand.name,
+  colors: { ...neutralBrand.colors, ...defined(partial.colors) },
+  fonts: { ...neutralBrand.fonts, ...defined(partial.fonts) },
+  assets: { ...neutralBrand.assets, ...defined(partial.assets) },
 });
