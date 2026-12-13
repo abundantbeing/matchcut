@@ -32,8 +32,10 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
 - **Films made in code, in any look.** The [`matchcut`](packages/matchcut) package lights a 3D world (stars, a
   planet, a city, tunnels, particle swarms that fly into your name, your logo extruded, any shape you can write as a
   distance field) and paints it as ASCII, dither, pixel, halftone, scan lines or clean shaded 3D. A real camera moves
-  through it with film grammar: push, dolly, orbit, crane back, rush through, fall. A film is a short spec of beats,
-  and the same package checks it against launch-film rules, writes its score, renders it with ffmpeg, checks every
+  through it with film grammar: push, dolly, orbit, crane back, rush through, fall. Shots join through
+  transitions that carry something across: an iris, the wordmark opening onto the next shot, a fly into the next
+  frame, the picture breaking into glyphs. A film is a short spec of beats, and the same package checks it against
+  launch-film rules, writes the cue sheet for its sound, renders it with ffmpeg, checks every
   frame and masters it for X, LinkedIn, YouTube, Shorts, Reels and TikTok. Free, MIT, no account.
 - **The real product, filmed properly.** A headless recorder slows the page's clocks while it records, so every
   frame of every animation lands: 60 fps footage at twice the resolution, the cursor redrawn crisp, demo data that
@@ -43,11 +45,13 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
 - **A story, if you want one.** Stills from any image model with a cast that stays the same shot after shot, clips
   from any video model with prompts that carry the whole story, and the match cut: an object from the story lands
   flat to camera and the next frame is the same object alive in your app.
-- **Its own music & Earshot workflow.** An original score written in code to the film's timeline, nothing to sign up for. Or, if you
+- **Sound that sounds made.** Real licensed music and recorded sound design, cut to a cue sheet the film writes
+  (`matchcut cues`: whooshes on the moves, hits on the heroes, a riser into the drop, the lockup bell). Or, if you
   have a music generator (ElevenLabs Music, Suno, Udio, Stable Audio and others), a prompt written from your film's
-  own timeline and mood, then the film's three to five hero moments landed on its beats with musical stop-down breaths before major drops. Effects on every click and
-  cut, included (a public-domain kit, sounds made in code, prompts for any sound-effect tool, or a local `earshot` 0.4 launch kit with bed-relative leveling and `earshot critique` scoring), never the same twice,
-  with a layered hit on each hero; a mix measured for loudness and headroom, every sound starting on its frame, a render measured before delivery (pace, loudness, heroes on their hits), and a trailer voiceover if you want one.
+  own timeline and mood, then the film's three to five hero moments landed on its beats. Choices checked with a
+  local `earshot` (realness, sync against the cues, a critique against launch films); a mix measured for loudness
+  and headroom, every sound starting on its frame, and a trailer voiceover if you want one. A code-made band exists
+  to time a rough cut, and `master` refuses to ship it.
 
 ## Start a film in code
 
@@ -120,7 +124,7 @@ Brief your agent like a director:
 | [`keyframes`](skills/keyframes/SKILL.md) | Image prompts for film stills: style blocks that read as a real medium, a cast line-up first, composition rules, the hero object, three-frame moves for video models. Notes for GPT Image, Midjourney, Flux, Gemini and Seedream |
 | [`clip-prompts`](skills/clip-prompts/SKILL.md) | Video prompts that carry the whole story, first and last frames, lengths, and a table of fixes for extra limbs, duplicate characters, morphs and warped text. Guides for MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma and LTX |
 | [`ui-reel`](skills/ui-reel/SKILL.md) | The recorder (slow-motion capture, 60 fps, redrawn cursor, phone takes, storyboards, rehearsal runs) and a Remotion template with `Cover.tsx` + `embed-cover.mjs`, `MotionKit.tsx` (`Stage3D`, `UiSpotlight`, `KineticCard`, `DepthCascade3D`), a title intro made in code, the virtual camera, captions, cut blooms, a phone frame, an end card and a timeline check |
-| [`score`](skills/score/SKILL.md) | An original soundtrack written in code, or a song prompt for any music generator written from the film's timeline and mood plus a fitter that lands the hero moments on its beats; effects on every click and cut (bundled kit, generated prompts, or `earshot` 0.4 launch kits with stop-down breaths and listening critique); a mix measured for headroom, a measure of the finished render, a voiceover |
+| [`score`](skills/score/SKILL.md) | Real licensed music and recorded sound on the film's cue sheet, or a song prompt for any music generator written from the film's timeline and mood plus a fitter that lands the hero moments on its beats; a code band only as a temp track; effects on every click and cut (bundled kit, generated prompts, or `earshot` 0.4 launch kits with stop-down breaths and listening critique); a mix measured for headroom, a measure of the finished render, a voiceover |
 
 ## Why films go wrong, and what catches it
 
@@ -129,11 +133,12 @@ Brief your agent like a director:
 | Choppy screen recording, animations skipped | The capture cannot keep up with the page | The slow-motion recorder (`ui-reel`) |
 | Soft, blurry zooms | Recording at screen resolution | Device scale 2 footage (`ui-reel`) |
 | A floating, drifting camera | Keyframes without a job | One push per shot, eased, zoom in log space (`ui-reel`) |
-| Cuts that jolt | Hard cuts between unrelated frames | Blur and bloom over every cut, the match cut (`ui-reel`) |
+| Cuts that jolt | Hard cuts between unrelated frames | Transitions that carry something across, `checkFilm`'s `motivated-cuts` (`motion`); blur and bloom over every cut, the match cut (`ui-reel`) |
 | Characters change between shots | Each image prompt starts from scratch | One master prompt, a line-up first (`keyframes`) |
 | Generic AI-illustration look | No medium named | Style blocks with named works and rules (`keyframes`) |
 | Extra arms, duplicate people, melting bodies | Video models inventing what the still never showed | Single-image clips, LOCKED lines, cuts on motion (`clip-prompts`) |
-| Stock music that fights the cut | A track written for something else | A score written to the timeline, or a song prompted from it with the hero moments moved onto its beats (`score`) |
+| Music that sounds generated or fights the cut | Synthesized beds, or a track written for something else | Real music fitted to the cut, the hero moments moved onto its beats, a temp score refused at master (`score`, `deliver`) |
+| Copy too small to read on a phone | Body text sizes in a film | The type scale, at least `head` size for copy, held by a test (`motion`) |
 | A transition that leads to nothing | Cutting wide, then panning to the subject | Cut into the action; `check-tl.mjs` fails the edit (`ui-reel`) |
 
 ## What it needs
