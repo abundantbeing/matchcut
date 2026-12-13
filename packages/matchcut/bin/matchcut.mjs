@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+const HELP = `matchcut ${pkg.version}: launch, feature and brand films made in code
+
+Usage: matchcut <command> [options]
+
+  doctor                     check node, ffmpeg and the canvas renderer
+  new <dir> [--remotion]     start a film project (a Node scene, or a Remotion project)
+  brand <folder|url>         read a brand from a repo or a site  [--out brand.json]
+  check <film.json|.mjs>     check a film spec: hook, brand, reading time, bars, platform
+  render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
+  looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
+  sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
+  qa <video>                 frame QA: cover, black, holds, flashing, edges, loudness  [--json]
+  master --video v.mp4       cover first, -14 LUFS, H.264 and a phone copy
+         [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28]
+
+Docs: ${pkg.homepage}`;
+
+const argv = process.argv.slice(2);
+const command = argv[0];
+const rest = argv.slice(1);
+const opt = (name, fallback) => {
+  const i = rest.indexOf(`--${name}`);
+  return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
+};
+const flag = (name) => rest.includes(`--${name}`);
+const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone']);
+const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
+const fail = (message) => {
+  console.error(`matchcut: ${message}`);
+  process.exit(1);
+};
+const load = async (entry) => import(pathToFileURL(path.join(root, 'dist', entry)).href);
+const loadUser = async (file) => {
+  const abs = path.resolve(file);
+  if (!existsSync(abs)) fail(`${file}: no such file`);
+  if (abs.endsWith('.json')) return { spec: JSON.parse(readFileSync(abs, 'utf8')) };
+  return import(pathToFileURL(abs).href);
+};
+const printChecks = (checks) => {
+  for (const c of checks) console.log(`${c.pass ? 'pass' : 'FAIL'}  ${c.name.padEnd(12)} ${c.detail}`);
+  return checks.every((c) => c.pass);
+};
+
+const commands = {
+  async doctor() {
+    const node = await load('node/index.js');
+    const rows = [
+      ['node', Number(process.versions.node.split('.')[0]) >= 20, process.versions.node, 'install Node 20 or newer'],
+      ['ffmpeg', node.has('ffmpeg'), 'on PATH', 'install ffmpeg (https://ffmpeg.org/download.html)'],
+      ['ffprobe', node.has('ffprobe'), 'on PATH', 'ships with ffmpeg'],
+    ];
+    let canvas = false;
+    try {
+      await node.nodeCanvas();
+      canvas = true;
+    } catch {
+      canvas = false;
+    }
+    rows.push(['canvas', canvas, '@napi-rs/canvas', 'npm i -D @napi-rs/canvas (needed to render in Node)']);
+    let remotion = false;
+    try {
+      await import('remotion');
+      remotion = true;
+    } catch {
+      remotion = false;
+    }
+    rows.push(['remotion', remotion, 'optional', 'only for the Remotion adapter: npm i remotion @remotion/cli']);
+    let ok = true;
+    for (const [name, pass, detail, fix] of rows) {
+      const optional = name === 'remotion';
+      console.log(`${pass ? 'ok  ' : optional ? 'skip' : 'MISS'}  ${name.padEnd(9)} ${pass ? detail : fix}`);
+      if (!pass && !optional) ok = false;
+    }
+    process.exit(ok ? 0 : 1);
+  },
+
+  async new() {
+    const dir = positional();
+    if (!dir) fail('name a folder: matchcut new my-film');
+    const starter = path.join(root, 'starters', flag('remotion') ? 'remotion' : 'scene');
+    if (existsSync(dir) && readdirSync(dir).length && !flag('force')) fail(`${dir} is not empty (use --force to write into it)`);
+    mkdirSync(dir, { recursive: true });
+    cpSync(starter, dir, { recursive: true, filter: (src) => !['node_modules', 'out'].includes(path.basename(src)) });
+    const p = path.join(dir, 'package.json');
+    const project = JSON.parse(readFileSync(p, 'utf8'));
+    project.name = path.basename(path.resolve(dir)).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+    project.dependencies = { ...project.dependencies, matchcut: pkg.version };
+    writeFileSync(p, JSON.stringify(project, null, 2) + '\n');
+    console.log(`Made ${dir}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render`);
+  },
+
+  async brand() {
+    const target = positional();
+    if (!target) fail('give a folder or a URL: matchcut brand . or matchcut brand https://example.com');
+    const node = await load('node/index.js');
+    const r = /^https?:\/\//.test(target) ? await node.scanUrl(target) : node.scanRepo(target);
+    const out = opt('out');
+    if (out) writeFileSync(out, JSON.stringify(r.brand, null, 2) + '\n');
+    console.log(JSON.stringify(out ? { wrote: out, found: r.found } : r.brand, null, 2));
+    for (const i of r.issues) console.log(`${i.level}  ${i.field}: ${i.message}`);
+  },
+
+  async check() {
+    const file = positional();
+    if (!file) fail('give a film spec: matchcut check film.json');
+    const mc = await load('index.js');
+    const { spec } = await loadUser(file);
+    if (!spec) fail(`${file} exports no spec. Export one: export const spec = { title, fps, beats, ... }`);
+    const findings = mc.checkFilm(spec);
+    console.log(`${spec.title}: ${mc.filmLength(spec).toFixed(1)} s, ${spec.beats.length} beats`);
+    for (const f of findings) console.log(`${f.level === 'error' ? 'ERROR' : 'warn '}  ${f.rule.padEnd(16)} ${f.beat ? `[${f.beat}] ` : ''}${f.message}`);
+    if (!findings.length) console.log('All film checks pass.');
+    process.exit(mc.passes(findings) ? 0 : 1);
+  },
+
+  async render() {
+    const file = positional();
+    if (!file) fail('give a scene module: matchcut render scene.mjs');
+    const node = await load('node/index.js');
+    const scene = (await loadUser(file)).default;
+    if (!scene?.draw) fail(`${file} has no default export with a draw function`);
+    const stills = (opt('stills') ?? '').split(',').filter(Boolean).map(Number);
+    const out = opt('out', 'out/film.mp4');
+    const from = Number(opt('from', 0));
+    const to = Math.min(Number(opt('to', scene.frames)), scene.frames);
+    let last = 0;
+    const r = await node.renderScene(scene, {
+      out,
+      from,
+      to,
+      stills,
+      onFrame: (f) => {
+        const pct = Math.floor(((f - from + 1) / Math.max(1, to - from)) * 10);
+        if (pct > last) {
+          last = pct;
+          process.stdout.write(`${pct * 10}% `);
+        }
+      },
+    });
+    console.log(`\n${r.out}: ${r.frames} frames in ${(r.ms / 1000).toFixed(1)} s`);
+  },
+
+  async looks() {
+    const file = positional() ?? path.join(root, 'starters', 'scene', 'film.mjs');
+    const mc = await load('index.js');
+    const node = await load('node/index.js');
+    const napi = await node.nodeCanvas();
+    const scene = (await loadUser(file)).default;
+    if (!scene?.draw) fail(`${file} has no default export with a draw function`);
+    const W = scene.width ?? 1920;
+    const H = scene.height ?? 1080;
+    const frame = Number(opt('frame', Math.floor(scene.frames / 2)));
+    const out = opt('out', 'looks.png');
+    const cols = 3;
+    const tw = Math.round(W / 2);
+    const th = Math.round(H / 2);
+    const sheet = napi.createCanvas(tw * cols, th * Math.ceil(mc.LOOK_NAMES.length / cols));
+    const sctx = sheet.getContext('2d');
+    mc.LOOK_NAMES.forEach((look, k) => {
+      const canvas = napi.createCanvas(W, H);
+      const ctx = canvas.getContext('2d');
+      const stage = mc.createStage({ width: W, height: H, look: { look }, brand: scene.brand });
+      const post = typeof scene.post === 'function' ? scene.post(frame) : (scene.post ?? {});
+      mc.renderFrame(ctx, stage, frame, scene.draw, post);
+      scene.overlay?.(ctx, frame);
+      sctx.drawImage(canvas, (k % cols) * tw, Math.floor(k / cols) * th, tw, th);
+      sctx.font = '22px "Space Mono"';
+      sctx.fillStyle = '#ffffff';
+      sctx.fillText(look, (k % cols) * tw + 20, Math.floor(k / cols) * th + 36);
+    });
+    writeFileSync(out, sheet.toBuffer('image/png'));
+    console.log(`${out}: frame ${frame} in ${mc.LOOK_NAMES.join(', ')}`);
+  },
+
+  async sheet() {
+    const file = positional();
+    if (!file) fail('give a video: matchcut sheet film.mp4');
+    const node = await load('node/index.js');
+    const r = node.contactSheet({ file, out: opt('out', file.replace(/\.[^.]+$/, '') + '-sheet.png'), every: Number(opt('every', 1)), columns: opt('columns') ? Number(opt('columns')) : undefined });
+    console.log(`${r.out}: ${r.frames} frames`);
+  },
+
+  async qa() {
+    const file = positional();
+    if (!file) fail('give a video: matchcut qa film.mp4');
+    const node = await load('node/index.js');
+    const r = node.qa({ file });
+    if (flag('json')) console.log(JSON.stringify(r, null, 2));
+    else console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
+    process.exit(printChecks(r.checks) ? 0 : 1);
+  },
+
+  async master() {
+    const node = await load('node/index.js');
+    const video = opt('video');
+    if (!video) fail('give --video');
+    const r = node.master({
+      video,
+      audio: opt('audio'),
+      cover: opt('cover'),
+      out: opt('out', video.replace(/\.[^.]+$/, '') + '-x.mp4'),
+      hold: Number(opt('hold', 0.5)),
+      fade: Number(opt('fade', 0.2)),
+      phoneMb: Number(opt('phone-mb', 28)),
+      phone: flag('no-phone') ? false : undefined,
+    });
+    console.log(`${r.out}: ${r.mb} MB, ${r.duration.toFixed(2)} s${r.phone ? `; phone copy ${r.phone.file} ${r.phone.mb} MB` : ''}`);
+    process.exit(printChecks(r.checks) ? 0 : 1);
+  },
+};
+
+if (!command || command === 'help' || command === '--help' || command === '-h') console.log(HELP);
+else if (command === '--version' || command === '-v') console.log(pkg.version);
+else if (!commands[command]) fail(`unknown command "${command}". Run matchcut --help.`);
+else
+  await commands[command]().catch((e) => {
+    fail(e instanceof Error ? e.message : String(e));
+  });

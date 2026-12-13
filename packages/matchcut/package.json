@@ -36,6 +36,7 @@
     "dist",
     "bin",
     "fonts",
+    "starters",
     "README.md"
   ],
   "engines": {
