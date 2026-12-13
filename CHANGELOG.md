@@ -41,7 +41,23 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **The `matchcut` command:** `doctor`, `new` (a starter driven by `film.json` and `brand.json`, with `--remotion` for
   the same shots in Remotion), `brand`, `check`, `cues`, `score` (a temp track plan that remembers past ones), `render`, `looks` (one frame in every
   look), `sheet`, `qa` and `master`.
-- **Skills:** `motion` (looks, camera and worlds, launch rules with their sources, and the free tools and their
+- **From a prompt to an original film (`direct`, `matchcut direct`):** a concept names a prompt and beats as actions
+  (calm, tension, impact, release, travel, transform, reveal, settle, lockup), each with a subject. The director
+  draws two cards from a deck of ways to see a subject, times the beats, picks a named camera move per beat
+  (`shotMove`: drift, orbit, crash-zoom, dutch, crane-back, rush-through, fly-by, shake and more) and a join per beat
+  from the transitions that fit the two actions around it. The seed is mixed with the prompt, so every run and every
+  prompt gives a different plan; the same seed gives the same plan back. Two beats of one subject join through a
+  match, a zoom or a smash, never a reveal that needs a new picture. `onScreen` tells a join where the subject is.
+- **Kinetic joins:** `smash`, `shockwave`, `shatter`, `warp`, `match`, `glitch` and `burn`, with speed ramps, zoom
+  blur, a seamless whip smear and camera jolts. Every flash is scaled by the headroom the two shots leave, so a
+  bright shot never blows out. `iris` and `wipe` snap open with a lit edge, and the iris pushes the next shot in.
+- **Fracture world:** `rock` (a lit, cratered body whose cracks glow as they open), `fragments` and `debris` (the
+  body breaks into cells that fly out, spin and cool), `shockRing` and a `flare` held to the frame.
+- **`matchcut joins`:** stills across every join and a reading of each from the frames: flat, soft, washed or strong,
+  with a hint when the next shot is still empty where a join reveals it. It fails a flat or washed join.
+- **Examples from prompts:** `examples/moon` ("a moon exploding", smooth 3D), `examples/seed-city` ("a city grows
+  from a single seed", dither) and `examples/message` ("a message crosses the world in an instant", ASCII).
+- **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
 - **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
