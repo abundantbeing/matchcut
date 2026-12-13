@@ -7,6 +7,7 @@
     "render": "matchcut render film.mjs --out out/film.mp4 --stills 15",
     "sheet": "matchcut sheet out/film.mp4 --every 0.5",
     "qa": "matchcut qa out/film.mp4",
+    "cues": "matchcut cues film.mjs --out out/cues.json",
     "master": "matchcut master --video out/film.mp4 --cover out/frame-00015.png --out out/film-x.mp4"
   },
   "dependencies": {
