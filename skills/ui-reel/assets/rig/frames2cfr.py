@@ -1,10 +1,3 @@
-"""Turn a rec capture (JPEG frames + frames.json timestamps) into a constant-60fps clip whose frame i is
-exactly what the page showed at i/60 s: output frame i is the last captured frame at or before i/60.
-The frames are hard-linked into a numbered sequence (no copies) and encoded as an image sequence, so no
-demuxer timing is involved (tools/frames2mp4.py's concat durations drifted by up to 1.3 s).
-
-    python tools/frames2cfr.py <captureDir> <out.mp4> [crf]
-"""
 import json
 import os
 import shutil
@@ -17,7 +10,6 @@ FPS = 60
 frames = json.load(open(os.path.join(cap, 'frames.json')))
 if not frames:
     sys.exit('no frames')
-# A screencast can deliver a stale frame from before the viewport override; keep the majority size only.
 from collections import Counter
 from PIL import Image
 size = lambda fr: Image.open(os.path.join(cap, fr['file'])).size
