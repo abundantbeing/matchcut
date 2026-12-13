@@ -1,0 +1,35 @@
+---
+name: deliver
+description: Use when a film is rendered and has to go out - mastering with a cover frame first, -14 LUFS audio, H.264 for every platform, a phone copy, frame QA (black openings, frozen holds, flashing, content on the edges, loudness) and contact sheets - or when an upload looks washed out, plays out of sync, is too loud or quiet, or shows the wrong poster.
+---
+
+# deliver
+
+```sh
+npx matchcut sheet out/film.mp4 --every 0.5                       # every half second on one image
+npx matchcut qa out/film.mp4                                      # the frame checks
+npx matchcut master --video out/film.mp4 --audio score.wav --cover out/frame-00015.png --out out/film-x.mp4
+npx matchcut qa out/film-x.mp4                                    # again, on what ships
+```
+
+`master` puts the cover first (a 0.5 s hold and a 0.2 s fade into the film, the sound moved by the same hold),
+normalises the sound in two passes to -14 LUFS with a true peak under -1 dBTP, encodes H.264 High in BT.709, and
+makes a phone copy at 720p or below that is smaller than the master and under `--phone-mb` (28 by default).
+Every step is measured and printed as a check: duration, codec, sound sync by cross-correlation, loudness, peak,
+phone size. A failed check exits with an error.
+
+## Per platform
+
+| Platform | Ship |
+|---|---|
+| X | the master; 16:9 or 1:1; 140 s or less for non-Premium posts |
+| LinkedIn | the master; captions on screen; 30 to 90 s |
+| YouTube | the master; a separate 1280 x 720 thumbnail from the cover |
+| Instagram, TikTok, Shorts | a vertical film (`format: 'vertical'`), not a crop: copy inside `safeRect(FORMATS.vertical, [...])` |
+| A README or a chat | the phone copy; a GIF or WebP loop only when asked |
+
+## Before saying it is done
+
+- Watch the contact sheet of the shipped file, and the cover, every hero frame and the end at full size.
+- `qa` passes on the shipped file, not only on the render.
+- The person decides where it goes. Posting, uploading and publishing need their yes.
