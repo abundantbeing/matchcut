@@ -21,13 +21,14 @@ outgoing shot speeds up into the join and the incoming one slows out of it; 1 is
 | `wipe` | a lit edge snaps across | a strong diagonal in the picture | (sparingly) |
 | `dissolve` | one image fades into the next | stillness on both sides | settle |
 | `cut` | a hard cut | a match in shape, position or music on the frame | impact |
+| `continue` | no join at all: one unbroken take carries straight on into the next beat | the next shot starts on exactly the camera, subject and light the last one ended on | calm, reveal (the director never picks it; pin it with `out`) |
 
 ## Rules the checks hold
 
 - `transition-variety`: no kind takes more than half the joins; no kind twice in a row.
 - `motivated-cuts`: at most a third of joins are hard cuts, and every join says in `carries` what crosses it.
-- `npx matchcut joins` reads every join, hard cuts included, from the rendered frames and fails on `flat` or
-  `washed`:
+- `npx matchcut joins` reads every join, hard cuts included, from the rendered frames and fails on `flat`,
+  `washed` or `jump`:
   - `flat`: almost nothing changes across the join. Give it a stronger event at `at`, a shorter `frames`, or a
     different kind. On a mostly empty frame (type on black), a join that changes far more than the frames around
     it still counts as an event.
@@ -36,6 +37,8 @@ outgoing shot speeds up into the join and the incoming one slows out of it; 1 is
     landing, so an action that the join sets off (a burst, a swell) counts as part of the join.
   - `washed`: more than one frame is nearly white. Keep a flash to one frame; bright shots get less flash by
     themselves, because every flash is scaled by how much headroom the two shots leave.
+  - `jump` (only for `continue`): the picture jumps where it should flow. End the first shot on the camera and
+    subject that the next one starts from. A `continue` that flows reads `seamless`.
   - When the incoming shot is nearly empty at the join (a swarm still a single point, type not yet drawn), the note
     says so. A reveal can only land on something: start the shot with its subject already on screen.
 - Two shots of the same subject: mark both beats with the same `subject` in the concept, and the director leans
