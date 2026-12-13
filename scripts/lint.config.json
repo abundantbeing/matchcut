@@ -98,5 +98,11 @@
       "**/node_modules/**",
       "packages/**/dist/**"
     ]
+  },
+  "plugin-manifest": {
+    "include": [
+      ".claude-plugin/marketplace.json"
+    ],
+    "exclude": []
   }
 }

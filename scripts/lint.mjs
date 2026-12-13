@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -197,6 +197,15 @@ const rules = {
   },
   'shebang-executable': (file, text) => {
     if (text.startsWith('#!') && !executable(file)) report('shebang-executable', file, 1, 'a script with a shebang must be executable: git update-index --chmod=+x');
+  },
+  'plugin-manifest': (file, text) => {
+    const plugin = JSON.parse(text).plugins?.[0] ?? {};
+    const listed = (plugin.skills ?? []).map((p) => p.replace(/^\.\//, ''));
+    const present = readdirSync(path.join(root, 'skills')).filter((d) => existsSync(path.join(root, 'skills', d, 'SKILL.md'))).map((d) => `skills/${d}`);
+    for (const p of present) if (!listed.includes(p)) report('plugin-manifest', file, 1, `${p} has a SKILL.md but the plugin does not list it`);
+    for (const p of listed) if (!present.includes(p)) report('plugin-manifest', file, 1, `the plugin lists ${p}, which has no SKILL.md`);
+    const version = JSON.parse(readFileSync(path.join(root, 'packages', 'matchcut', 'package.json'), 'utf8')).version;
+    if (plugin.version !== version) report('plugin-manifest', file, 1, `plugin version ${plugin.version} differs from the package's ${version}`);
   },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
