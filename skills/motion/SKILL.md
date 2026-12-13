@@ -33,11 +33,15 @@ npm run check && npm run render && npm run sheet && npm run qa
 3. **Pick the style** from `references/looks.md`: what the product is, what the brand looks like, where the film
    runs. One look carries the film; at most two others appear as a turn. State the choice in one line with the
    reason.
-4. **Write the beats** in `film.json` and get a yes on them before building: cover, hook by 3 s, brand by 5 s,
+4. **From a prompt, direct before you build.** When the ask is an idea ("a moon exploding") rather than a product
+   walkthrough, follow `references/concept-to-film.md`: draw cards with `npx matchcut direct concept.json`, write
+   beats as actions with a subject each, let the director plan the camera and the joins, and score every join with
+   `npx matchcut joins` (`references/joins.md`) across a few seeds before the full render.
+5. **Write the beats** in `film.json` and get a yes on them before building: cover, hook by 3 s, brand by 5 s,
    the reveal (a hero), the feature doing its job, proof if there is any, the end on a URL or a command. Copy is
    nine words or fewer per line and gets 1 s per 3 words plus half a second. Run `npx matchcut check film.json`
    until it has no errors.
-5. **Build each shot** in `shots.mjs` from `references/camera-and-worlds.md`: a world for the place, a move for the
+6. **Build each shot** in `shots.mjs` from `references/camera-and-worlds.md`: a world for the place, a move for the
    camera, the product's own shape or name for the subject. Use what the person has:
 
    | They have | Build with |
@@ -48,15 +52,16 @@ npm run check && npm run render && npm run sheet && npm run qa
    | an image or video model | the `keyframes` and `clip-prompts` skills for a generated cold open; `maskFromImage` a still |
    | music | fit the cut to it with the `score` skill; `npx matchcut cues film.mjs` writes the cue sheet for the sound |
 
-6. **Look before rendering it all.** `npx matchcut looks film.mjs --frame N` shows one frame in every look;
+7. **Look before rendering it all.** `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
-7. **Render, sheet, QA.** `npm run render`, `npm run sheet`, `npm run qa`. QA fails a film that opens black, holds
-   still past 2.5 s, flashes more than 3 times a second, or puts content on the frame's edge.
-8. **Sound and master** (`score`, then `deliver`): `npx matchcut cues film.mjs --out out/cues.json` is the brief;
+8. **Joins, render, sheet, QA.** `npx matchcut joins film.mjs`, `npm run render`, `npm run sheet`, `npm run qa`.
+   `joins` fails a flat or washed join. QA fails a film that opens black, holds still past 2.5 s, flashes more than
+   3 times a second, or puts content on the frame's edge.
+9. **Sound and master** (`score`, then `deliver`): `npx matchcut cues film.mjs --out out/cues.json` is the brief;
    real licensed music and recorded sound go on it (the `score` skill, part A), then `npx matchcut master --video
    out/film.mp4 --audio mix.wav --cover out/frame-00015.png`. The code band is a temp track for timing only, and
    `master` refuses it.
-9. **Review twice.** The contact sheet and every hero frame at full size, then the finished file. Every problem
+10. **Review twice.** The contact sheet and every hero frame at full size, then the finished file. Every problem
    becomes a check, a test or a lint rule before it is fixed, so no later film repeats it.
 
 ## Rules
