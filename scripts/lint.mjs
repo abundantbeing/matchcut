@@ -207,6 +207,13 @@ const rules = {
     const version = JSON.parse(readFileSync(path.join(root, 'packages', 'matchcut', 'package.json'), 'utf8')).version;
     if (plugin.version !== version) report('plugin-manifest', file, 1, `plugin version ${plugin.version} differs from the package's ${version}`);
   },
+  'write-makes-folder': (file, text) => {
+    const lines = text.split('\n');
+    lines.forEach((line, k) => {
+      if (!/\bwriteFileSync\(/.test(line)) return;
+      if (!lines.slice(Math.max(0, k - 3), k + 1).some((l) => /\bmkdirSync\(/.test(l))) report('write-makes-folder', file, k + 1, 'make the folder first (mkdirSync with recursive) or use the write helper, or a new output path fails');
+    });
+  },
   'readme-skills': (file, text) => {
     const present = readdirSync(path.join(root, 'skills')).filter((d) => existsSync(path.join(root, 'skills', d, 'SKILL.md')));
     const linked = [...text.matchAll(/\(skills\/([^/)]+)\/SKILL\.md\)/g)].map((m) => m[1]);

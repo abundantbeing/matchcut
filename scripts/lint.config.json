@@ -99,6 +99,12 @@
       "packages/**/dist/**"
     ]
   },
+  "write-makes-folder": {
+    "include": [
+      "packages/matchcut/bin/**/*.mjs",
+      "packages/matchcut/src/node/**/*.ts"
+    ]
+  },
   "readme-skills": {
     "include": [
       "README.md"
