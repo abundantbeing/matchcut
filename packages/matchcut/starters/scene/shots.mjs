@@ -44,8 +44,9 @@ export const createFilm = (film, brandInput) => {
   };
 
   const rise = (frame, start, len = 12) => mc.ease.out(mc.clamp01((frame - start) / len));
+  const fits = (value, role) => value.length * T[role] * 0.56 <= safe.w;
   const headline = (f, frame, id, y = safe.y + T.title) =>
-    mc.text(f, safe.x, y + (1 - rise(frame, startOf(id) + 4)) * H * 0.02, copyOf(id), { role: 'title', alpha: rise(frame, startOf(id) + 4) });
+    mc.text(f, safe.x, y + (1 - rise(frame, startOf(id) + 4)) * H * 0.02, copyOf(id), { role: fits(copyOf(id), 'title') ? 'title' : 'head', alpha: rise(frame, startOf(id) + 4) });
   const name = (f, b, o = {}) => mc.extrude(f, b, nameMask(), { width: 7, depth: 0.6, center: [0, 0.4, 0], gain: 1.3, ...o });
 
   const heroAt = once(() => {
@@ -87,7 +88,7 @@ export const createFilm = (film, brandInput) => {
         mc.march(f, b, spinning(frame), { rim: 1, specular: 1 });
         const box = { x: safe.x, y: safe.y + T.title * 1.8, w: safe.w * 0.42, h: safe.h * 0.5 };
         const inner = mc.panel(f, box, { title: brand.name, mat: mc.MAT.brand });
-        mc.terminal(f, inner.x, inner.y + T.small, [{ text: 'Show the feature here', prompt: true }], { frame, start: startOf('feature') + 8, role: 'small' });
+        mc.terminal(f, inner.x, inner.y + T.small, [{ text: 'Show the feature here', prompt: true }], { frame, start: startOf('feature') + 8, role: 'body' });
         headline(f, frame, 'feature');
       },
     },
