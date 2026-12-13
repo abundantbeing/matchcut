@@ -66,3 +66,17 @@ test('score writes a plan and records it so the next film sounds different', () 
   assert.ok(!(first.key === second.key && first.mode === second.mode));
   assert.equal(JSON.parse(readFileSync(used, 'utf8')).length, 2);
 });
+
+test('score, brand and looks write into folders that do not exist yet', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-'));
+  const scene = path.join(root, 'starters', 'scene');
+  const score = path.join(dir, 'a', 'score.json');
+  const used = path.join(dir, 'b', 'used.json');
+  const brand = path.join(dir, 'c', 'brand.json');
+  const looks = path.join(dir, 'd', 'looks.png');
+  assert.equal(cli('score', starterFilm, '--out', score, '--avoid', used).status, 0);
+  assert.equal(cli('brand', scene, '--out', brand).status, 0);
+  const r = cli('looks', path.join(scene, 'film.mjs'), '--frame', '40', '--out', looks);
+  assert.equal(r.status, 0, r.stderr);
+  for (const f of [score, used, brand, looks]) assert.ok(existsSync(f), f);
+});
