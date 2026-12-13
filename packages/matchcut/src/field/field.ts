@@ -1,3 +1,5 @@
+import { hash } from '../math/hash.js';
+
 export const MAT = {
   none: 0,
   brand: 1,
@@ -184,4 +186,37 @@ export const stamp = (
     },
     box,
   );
+};
+
+export type DisperseOptions = { cx?: number; cy?: number; spread?: number; seed?: number; fade?: number; swirl?: number };
+
+export const disperse = (f: Field, amount: number, opts: DisperseOptions = {}): void => {
+  if (amount <= 0) return;
+  const cx = opts.cx ?? f.width / 2;
+  const cy = opts.cy ?? f.height / 2;
+  const spread = (opts.spread ?? 0.35) * Math.hypot(f.width, f.height);
+  const seed = opts.seed ?? 3;
+  const fade = opts.fade ?? 0.8;
+  const swirl = opts.swirl ?? 0.6;
+  const lum = new Float32Array(f.lum.length);
+  const mat = new Uint8Array(f.mat.length);
+  const z = new Float32Array(f.z.length).fill(Infinity);
+  for (let i = 0; i < f.lum.length; i += 1) {
+    if (f.lum[i] <= 0) continue;
+    const [x, y] = sampleCenter(f, i);
+    const r = hash(i, seed, 1);
+    const k = Math.min(1, amount * (0.6 + 0.8 * r));
+    const a = Math.atan2(y - cy, x - cx) + swirl * (hash(i, seed, 2) - 0.5) + swirl * k;
+    const d = spread * k * k * (0.3 + r);
+    const j = indexAt(f, x + Math.cos(a) * d, y + Math.sin(a) * d);
+    if (j < 0) continue;
+    const v = f.lum[i] * (1 - fade * k);
+    if (v <= 0) continue;
+    if (v >= lum[j]) mat[j] = f.mat[i];
+    lum[j] += v;
+    z[j] = Math.min(z[j], f.z[i]);
+  }
+  f.lum.set(lum);
+  f.mat.set(mat);
+  f.z.set(z);
 };
