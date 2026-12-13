@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GlobalFonts } from '@napi-rs/canvas';
+import { mc } from './helpers.mjs';
+
+test('decode resolves to the text by the end and is empty before it starts', () => {
+  const text = 'Ship the film';
+  assert.equal(mc.decode(text, { frame: 0, start: 10, duration: 20 }), '');
+  assert.equal(mc.decode(text, { frame: 30, start: 10, duration: 20 }), text);
+  const mid = mc.decode(text, { frame: 18, start: 10, duration: 20 });
+  assert.ok(mid.length > 0 && mid.length <= text.length);
+});
+
+test('decode is deterministic per frame', () => {
+  const o = { frame: 14, start: 10, duration: 20 };
+  assert.equal(mc.decode('deterministic', o), mc.decode('deterministic', o));
+});
+
+test('reading time grows with words', () => {
+  assert.ok(mc.readingFrames('one two three four five six seven eight') > mc.readingFrames('one'));
+  assert.equal(mc.readingFrames('a', 30, 180, 1.2), 36);
+});
+
+test('stagger staggers', () => {
+  const s = mc.stagger(4, 8, 0, 4, 8);
+  assert.ok(s[0].t > s[1].t && s[1].t > s[2].t);
+  assert.equal(s[3].t, 0);
+});
+
+test('text masks have ink inside and none at the border', () => {
+  if (GlobalFonts.families.length === 0) return;
+  const m = mc.maskFromText('MC', { size: 80 });
+  let ink = 0;
+  for (const a of m.alpha) ink += a;
+  assert.ok(ink > 50);
+  for (let x = 0; x < m.width; x += 1) assert.equal(m.alpha[x], 0);
+});
