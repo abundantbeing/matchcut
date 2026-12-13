@@ -1,0 +1,242 @@
+#!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const config = JSON.parse(readFileSync(path.join(root, 'scripts', 'lint.config.json'), 'utf8'));
+const args = process.argv.slice(2);
+const findings = [];
+const report = (rule, file, line, message) => findings.push({ rule, file, line, message });
+
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+const tracked = () =>
+  [...new Set([...git('ls-files').split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')])]
+    .filter(Boolean)
+    .filter((f) => existsSync(path.join(root, f)));
+
+const glob = (pattern) => {
+  const re = pattern
+    .split('**/')
+    .map((part) => part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]'))
+    .join('(?:.*/)?');
+  return new RegExp(`^${re}$`);
+};
+const matches = (file, patterns) => patterns.some((p) => glob(p).test(file));
+const inScope = (rule, file) => matches(file, config[rule].include) && !matches(file, config[rule].exclude ?? []);
+
+const lineOf = (text, index) => text.slice(0, index).split('\n').length;
+
+const scanCLike = (text) => {
+  const hits = [];
+  const stack = [];
+  let i = 0;
+  let quote = null;
+  while (i < text.length) {
+    const c = text[i];
+    const n = text[i + 1];
+    if (quote) {
+      if (c === '\\') {
+        i += 2;
+        continue;
+      }
+      if (quote === '`' && c === '$' && n === '{') {
+        stack.push('`');
+        quote = null;
+        i += 2;
+        continue;
+      }
+      if (c === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (c === '}' && stack.length && stack[stack.length - 1] === '`') {
+      stack.pop();
+      quote = '`';
+      i += 1;
+      continue;
+    }
+    if (c === '{') stack.push('{');
+    if (c === '}' && stack.length) stack.pop();
+    if (c === '"' || c === "'" || c === '`') {
+      quote = c;
+      i += 1;
+      continue;
+    }
+    if (c === '/' && n === '/') {
+      if (!(i === 0 && text.startsWith('#!'))) hits.push(i);
+      const end = text.indexOf('\n', i);
+      i = end < 0 ? text.length : end;
+      continue;
+    }
+    if (c === '/' && n === '*') {
+      hits.push(i);
+      const end = text.indexOf('*/', i + 2);
+      i = end < 0 ? text.length : end + 2;
+      continue;
+    }
+    if (c === '/' && isRegexStart(text, i)) {
+      i = skipRegex(text, i);
+      continue;
+    }
+    i += 1;
+  }
+  return hits;
+};
+
+const isRegexStart = (text, i) => {
+  let j = i - 1;
+  while (j >= 0 && /\s/.test(text[j])) j -= 1;
+  if (j < 0) return true;
+  const prev = text[j];
+  if ('(,=:[!&|?{};+-*%<>~^'.includes(prev)) return true;
+  const word = text.slice(Math.max(0, j - 6), j + 1);
+  return /(?:return|typeof|case|in|of|delete|void|throw|new)$/.test(word);
+};
+
+const skipRegex = (text, i) => {
+  let j = i + 1;
+  let klass = false;
+  while (j < text.length && text[j] !== '\n') {
+    const c = text[j];
+    if (c === '\\') {
+      j += 2;
+      continue;
+    }
+    if (c === '[') klass = true;
+    else if (c === ']') klass = false;
+    else if (c === '/' && !klass) return j + 1;
+    j += 1;
+  }
+  return i + 1;
+};
+
+const scanHash = (text, python) => {
+  const hits = [];
+  let i = 0;
+  let quote = null;
+  let atStatementStart = true;
+  while (i < text.length) {
+    const c = text[i];
+    if (quote) {
+      if (c === '\\') {
+        i += 2;
+        continue;
+      }
+      if (text.startsWith(quote, i)) {
+        i += quote.length;
+        quote = null;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (python && (text.startsWith('"""', i) || text.startsWith("'''", i))) {
+      if (atStatementStart && isDocstring(text, i)) hits.push(i);
+      quote = text.slice(i, i + 3);
+      i += 3;
+      atStatementStart = false;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      i += 1;
+      atStatementStart = false;
+      continue;
+    }
+    if (c === '#') {
+      const shebang = i === 0 && text[1] === '!';
+      const shellVar = !python && i > 0 && (text[i - 1] === '$' || text[i - 1] === '{');
+      if (!shebang && !shellVar) hits.push(i);
+      const end = text.indexOf('\n', i);
+      i = end < 0 ? text.length : end;
+      continue;
+    }
+    if (c === '\n') atStatementStart = true;
+    else if (!/\s/.test(c)) atStatementStart = false;
+    i += 1;
+  }
+  return hits;
+};
+
+const isDocstring = (text, i) => {
+  const before = text.slice(0, i).replace(/\s+$/, '');
+  const body = before.split('\n').filter((l) => !l.startsWith('#!')).join('').trim();
+  return body === '' || before.endsWith(':');
+};
+
+const rules = {
+  'no-comments': (file, text) => {
+    const ext = path.extname(file);
+    const hits = ['.py'].includes(ext)
+      ? scanHash(text, true)
+      : ['.sh', '.ps1', '.toml', '.yml', '.yaml'].includes(ext)
+        ? scanHash(text, false)
+        : scanCLike(text);
+    for (const at of hits) report('no-comments', file, lineOf(text, at), 'code explains itself: remove the comment');
+  },
+  'no-assistant-attribution': (file, text) => {
+    const re = /co-authored-by:\s*claude|generated with \[?claude/gi;
+    for (const m of text.matchAll(re)) report('no-assistant-attribution', file, lineOf(text, m.index), 'work is credited to its author only');
+  },
+  'no-private-names': (file, text) => {
+    for (const name of privateNames) {
+      const re = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      for (const m of text.matchAll(re)) report('no-private-names', file, lineOf(text, m.index), 'a private product or brand name in a public file');
+    }
+  },
+  'no-fixed-loudnorm': (file, text) => {
+    for (const m of text.matchAll(/loudnorm/g)) {
+      if (!/I=/.test(text.slice(m.index, m.index + 200))) report('no-fixed-loudnorm', file, lineOf(text, m.index), 'set loudnorm I, TP and LRA explicitly (its defaults are -24 LUFS)');
+    }
+  },
+  'no-unpinned-remotion': (file, text) => {
+    if (!file.endsWith('package.json')) return;
+    const pkg = JSON.parse(text);
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
+      for (const [name, range] of Object.entries(pkg[field] ?? {})) {
+        if ((name === 'remotion' || name.startsWith('@remotion/')) && field !== 'peerDependencies' && /^[~^]/.test(range))
+          report('no-unpinned-remotion', file, 1, `${name} must be pinned to one exact version (every @remotion package must match)`);
+      }
+    }
+  },
+};
+
+const privateNames = (() => {
+  const local = path.join(root, '.lint-private.json');
+  const fromFile = existsSync(local) ? JSON.parse(readFileSync(local, 'utf8')).names ?? [] : [];
+  const fromEnv = (process.env.MATCHCUT_PRIVATE_NAMES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return [...fromFile, ...fromEnv];
+})();
+
+const lintFiles = () => {
+  for (const file of tracked()) {
+    const active = Object.keys(rules).filter((r) => config[r] && inScope(r, file));
+    if (!active.length) continue;
+    const text = readFileSync(path.join(root, file), 'utf8');
+    for (const r of active) rules[r](file, text);
+  }
+};
+
+const lintCommits = (range) => {
+  const log = git('log', '--format=%H%x1f%an%x1f%ae%x1f%B%x1e', range);
+  for (const entry of log.split('\x1e').map((s) => s.trim()).filter(Boolean)) {
+    const [sha, name, email, body] = entry.split('\x1f');
+    const short = sha.slice(0, 7);
+    if (!config.authors.includes(email)) report('commit-author', short, 0, `authored by ${name} <${email}>, expected one of ${config.authors.join(', ')}`);
+    if (/co-authored-by:/i.test(body)) report('commit-author', short, 0, 'commits carry no co-author lines');
+    if (/claude|anthropic/i.test(body)) report('commit-author', short, 0, 'commit messages name no assistant');
+  }
+};
+
+const commitsAt = args.indexOf('--commits');
+if (commitsAt >= 0) lintCommits(args[commitsAt + 1] ?? 'origin/main..HEAD');
+else lintFiles();
+
+for (const f of findings) console.log(`${f.file}${f.line ? `:${f.line}` : ''}  ${f.rule}  ${f.message}`);
+if (findings.length) {
+  console.log(`\n${findings.length} finding${findings.length === 1 ? '' : 's'}`);
+  process.exit(1);
+}
+console.log('lint: clean');
