@@ -48,3 +48,15 @@ test('a 2D shader only brightens and a 3D shader depth tests', () => {
   mc.shade(f, () => [0.2, mc.MAT.danger, 0.5]);
   assert.equal(f.mat[0], mc.MAT.danger);
 });
+
+test('disperse spreads light outward and fades it', () => {
+  const f = mc.createField(200, 200, { sampleW: 4, sampleH: 4 });
+  mc.line(f, 60, 100, 140, 100, 1, mc.MAT.brand, 2);
+  const before = f.lum.reduce((a, b) => a + b, 0);
+  const rows = (g) => new Set([...g.lum].flatMap((v, i) => (v > 0 ? [Math.floor(i / g.cols)] : []))).size;
+  const rowsBefore = rows(f);
+  mc.disperse(f, 0.6, { cx: 100, cy: 140 });
+  assert.ok(rows(f) > rowsBefore * 3);
+  assert.ok(f.lum.reduce((a, b) => a + b, 0) < before);
+  mc.disperse(f, 0);
+});
