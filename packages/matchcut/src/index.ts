@@ -6,6 +6,7 @@ export * from './math/color.js';
 export * from './camera/camera.js';
 export * from './camera/moves.js';
 export * from './field/field.js';
+export * from './field/depth.js';
 export * from './brand/brand.js';
 export * from './looks/index.js';
 export * from './post/post.js';
