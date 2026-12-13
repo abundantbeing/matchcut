@@ -1,6 +1,6 @@
 {
-  "title": "matchcut 0.3",
-  "claim": "Launch films for any brand, written in code",
+  "title": "matchcut launch film",
+  "claim": "matchcut turns code into launch films in any look, for any brand, checked before they ship.",
   "fps": 30,
   "format": "landscape",
   "platforms": [
@@ -12,58 +12,105 @@
       "id": "cover",
       "kind": "cover",
       "start": 0,
-      "duration": 1.2,
+      "duration": 2.2,
+      "copy": "Launch films, written in code.",
       "showsBrand": true,
-      "look": "ascii",
-      "camera": "push"
+      "out": "zoom",
+      "carries": "the camera flies into the screen of the frame, where the terminal is"
     },
     {
       "id": "hook",
       "kind": "hook",
-      "start": 1.2,
-      "duration": 2.4,
-      "copy": "Launch films, written in code.",
-      "look": "dither",
-      "camera": "rush"
+      "start": 2.2,
+      "duration": 2.2,
+      "copy": "npx matchcut new launch",
+      "out": "iris",
+      "carries": "the cursor opens into the code that writes the film"
     },
     {
-      "id": "reveal",
-      "kind": "reveal",
-      "start": 3.6,
-      "duration": 4.4,
-      "copy": "Any brand. Any product. No footage needed.",
-      "hero": true,
-      "look": "ascii",
-      "camera": "orbit"
-    },
-    {
-      "id": "feature",
+      "id": "write",
       "kind": "feature",
-      "start": 8,
-      "duration": 4.8,
-      "copy": "ASCII, dither, halftone, pixel, lines, 3D.",
-      "look": "ascii",
-      "camera": "dolly"
+      "start": 4.4,
+      "duration": 3.4,
+      "copy": "Write the film in code.",
+      "out": "wipe",
+      "carries": "the cut mark's slash, on one camera move"
+    },
+    {
+      "id": "ascii",
+      "kind": "feature",
+      "start": 7.8,
+      "duration": 1.6,
+      "copy": "Any look.",
+      "hero": true,
+      "out": "wipe",
+      "carries": "the same object and camera; only the look changes"
+    },
+    {
+      "id": "dither",
+      "kind": "feature",
+      "start": 9.4,
+      "duration": 1.3,
+      "out": "wipe",
+      "carries": "the same object and camera; only the look changes"
+    },
+    {
+      "id": "halftone",
+      "kind": "feature",
+      "start": 10.7,
+      "duration": 1.3,
+      "out": "wipe",
+      "carries": "the same object and camera; only the look changes"
+    },
+    {
+      "id": "solid",
+      "kind": "feature",
+      "start": 12.0,
+      "duration": 1.6,
+      "out": "wipe",
+      "carries": "the same object and camera; the palette changes"
+    },
+    {
+      "id": "brand-a",
+      "kind": "brand",
+      "start": 13.6,
+      "duration": 1.2,
+      "copy": "Any brand.",
+      "out": "wipe",
+      "carries": "the same object and camera; the palette changes"
+    },
+    {
+      "id": "brand-b",
+      "kind": "brand",
+      "start": 14.8,
+      "duration": 1.1,
+      "out": "wipe",
+      "carries": "the same object and camera; the palette changes"
+    },
+    {
+      "id": "brand-c",
+      "kind": "brand",
+      "start": 15.9,
+      "duration": 1.3,
+      "out": "wipe",
+      "carries": "the same diagonal cut wipes the last brand away to the check report"
     },
     {
       "id": "proof",
       "kind": "proof",
-      "start": 12.8,
-      "duration": 4,
-      "copy": "Every frame checked before it ships.",
-      "look": "lines",
-      "camera": "fall"
+      "start": 17.2,
+      "duration": 3.6,
+      "copy": "Checked before it ships.",
+      "out": "iris",
+      "carries": "the ring around the pass count opens on the end card"
     },
     {
       "id": "cta",
       "kind": "cta",
-      "start": 16.8,
-      "duration": 4.2,
+      "start": 20.8,
+      "duration": 3.6,
       "copy": "npx matchcut new",
-      "showsBrand": true,
-      "hero": true,
-      "look": "smooth",
-      "camera": "crane"
+      "showsBrand": true
     }
   ]
 }
