@@ -117,5 +117,8 @@ test('a cue sheet marks the moves, the first hero hit and the lockup for real so
   const kinds = c.events.map((e) => e.kind);
   assert.deepEqual(kinds.filter((k) => k === 'whoosh').length, 2);
   assert.ok(kinds.includes('riser') && kinds.includes('hit') && kinds.includes('bell'));
+  const riser = c.events.find((e) => e.kind === 'riser');
+  assert.equal(riser.f + riser.dur, c.cue.drop, 'the riser starts early and peaks on the drop');
+  assert.equal(riser.apexFrac, 1);
   assert.ok(c.events.every((e, k, all) => k === 0 || all[k - 1].f <= e.f), 'events are in time order');
 });
