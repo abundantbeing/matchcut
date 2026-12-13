@@ -1,23 +1,66 @@
 {
-  "authors": ["222723615+abundantbeing@users.noreply.github.com"],
+  "authors": [
+    "222723615+abundantbeing@users.noreply.github.com"
+  ],
   "no-comments": {
-    "include": ["scripts/lint.mjs"],
-    "exclude": []
+    "include": [
+      "scripts/lint.mjs",
+      "packages/**/*.ts",
+      "packages/**/*.tsx",
+      "packages/**/*.mjs",
+      "packages/**/*.js"
+    ],
+    "exclude": [
+      "packages/**/dist/**"
+    ]
   },
   "no-assistant-attribution": {
-    "include": ["**/*.md", "**/*.mjs", "**/*.js", "**/*.ts", "**/*.tsx", "**/*.py", "**/*.json", "**/*.sh", "**/*.ps1", "**/*.yml"],
-    "exclude": ["scripts/lint.mjs"]
+    "include": [
+      "**/*.md",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.py",
+      "**/*.json",
+      "**/*.sh",
+      "**/*.ps1",
+      "**/*.yml"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
   },
   "no-private-names": {
-    "include": ["**/*"],
-    "exclude": ["**/*.png", "**/*.webp", "**/*.jpg", "**/*.wav", "**/*.mp4", "**/*.woff2", "**/*.ttf"]
+    "include": [
+      "**/*"
+    ],
+    "exclude": [
+      "**/*.png",
+      "**/*.webp",
+      "**/*.jpg",
+      "**/*.wav",
+      "**/*.mp4",
+      "**/*.woff2",
+      "**/*.ttf"
+    ]
   },
   "no-fixed-loudnorm": {
-    "include": ["**/*.mjs", "**/*.js", "**/*.ts", "**/*.py", "**/*.sh"],
-    "exclude": ["scripts/lint.mjs"]
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.py",
+      "**/*.sh"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
   },
   "no-unpinned-remotion": {
-    "include": ["**/package.json"],
+    "include": [
+      "**/package.json"
+    ],
     "exclude": []
   }
 }
