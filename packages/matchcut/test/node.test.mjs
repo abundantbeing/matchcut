@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mc } from './helpers.mjs';
+import * as node from '../dist/node/index.js';
+
+const hasFfmpeg = node.has('ffmpeg') && node.has('ffprobe');
+const dir = mkdtempSync(path.join(tmpdir(), 'matchcut-'));
+
+const ff = (...a) => spawnSync('ffmpeg', ['-y', '-v', 'error', ...a]);
+
+test('renderScene writes a video of the right size and length', { skip: !hasFfmpeg }, async () => {
+  const out = path.join(dir, 'scene.mp4');
+  const scene = {
+    width: 320,
+    height: 180,
+    fps: 30,
+    frames: 30,
+    look: { look: 'dither' },
+    draw: (f, frame) => mc.march(f, mc.aim([0, 1, -5], [0, 0, 0]), mc.scene([{ sdf: mc.transform(mc.box([0.8, 0.8, 0.8], 0.1), [0, 0, 0], [frame * 0.05, frame * 0.07, 0]), mat: mc.MAT.brand }])),
+  };
+  const r = await node.renderScene(scene, { out, stills: [15] });
+  assert.equal(r.frames, 30);
+  const info = node.videoInfo(out);
+  assert.equal(info.width, 320);
+  assert.equal(info.height, 180);
+  assert.ok(Math.abs(info.duration - 1) < 0.1);
+  assert.ok(existsSync(path.join(dir, 'frame-00015.png')));
+});
+
+test('renderScene keeps brand colours exact through the encode', { skip: !hasFfmpeg }, async () => {
+  const out = path.join(dir, 'colour.mp4');
+  const brand = mc.mergeBrand({ colors: { bg: '#c01020' } });
+  await node.renderScene({ width: 64, height: 64, frames: 2, look: { look: 'smooth' }, brand, post: false, draw: () => {} }, { out });
+  const px = spawnSync('ffmpeg', ['-v', 'error', '-i', out, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']).stdout;
+  const want = [0xc0, 0x10, 0x20];
+  for (let k = 0; k < 3; k += 1) assert.ok(Math.abs(px[k] - want[k]) <= 4, `channel ${k}: ${px[k]} vs ${want[k]}`);
+});
+
+test('master puts the cover first, holds loudness and keeps sound in sync', { skip: !hasFfmpeg }, () => {
+  const video = path.join(dir, 'film.mp4');
+  const audio = path.join(dir, 'score.wav');
+  const cover = path.join(dir, 'cover.png');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=4', '-pix_fmt', 'yuv420p', video);
+  ff('-f', 'lavfi', '-i', 'sine=frequency=220:duration=4,volume=0.3', '-f', 'lavfi', '-i', 'anoisesrc=d=4:a=0.05', '-filter_complex', 'amix=inputs=2', '-ar', '48000', audio);
+  ff('-f', 'lavfi', '-i', 'color=c=0x223355:size=640x360', '-frames:v', '1', cover);
+  const r = node.master({ video, audio, cover, out: path.join(dir, 'master.mp4'), phoneMb: 2 });
+  for (const c of r.checks) assert.ok(c.pass, `${c.name}: ${c.detail}`);
+  assert.ok(r.phone && existsSync(r.phone.file));
+});
+
+test('qa finds a black opening, a long hold and flashing', { skip: !hasFfmpeg }, () => {
+  const bad = path.join(dir, 'bad.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=black:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=gray:size=320x180:rate=30:duration=4', '-f', 'lavfi', '-i', "color=c=white:size=320x180:rate=30:duration=1,geq=lum='if(mod(N,2),255,0)':cb=128:cr=128", '-filter_complex', '[0][1][2]concat=n=3:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', bad);
+  const r = node.qa({ file: bad });
+  const hit = new Set(r.findings.map((f) => f.check));
+  for (const c of ['cover-first', 'still', 'flashes']) assert.ok(hit.has(c), c);
+});
+
+test('qa finds content on the frame edge', { skip: !hasFfmpeg }, () => {
+  const edge = path.join(dir, 'edge.mp4');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-vf', 'drawbox=x=0:y=0:w=320:h=6:color=white:t=fill', '-pix_fmt', 'yuv420p', edge);
+  const r = node.qa({ file: edge });
+  assert.ok(r.findings.some((f) => f.check === 'edges'));
+});
+
+test('contact sheet writes one image', { skip: !hasFfmpeg }, () => {
+  const v = path.join(dir, 'sheet-src.mp4');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=3', '-pix_fmt', 'yuv420p', v);
+  const r = node.contactSheet({ file: v, out: path.join(dir, 'sheet.png') });
+  assert.equal(r.frames, 3);
+  assert.ok(existsSync(r.out));
+});
+
+test('brand scan reads names, roles, fonts and logos from a repo', () => {
+  const repo = path.join(dir, 'repo');
+  mkdirSync(path.join(repo, 'public'), { recursive: true });
+  mkdirSync(path.join(repo, 'app'), { recursive: true });
+  writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ name: '@acme/rocket', description: 'Deploys in one step', homepage: 'https://rocket.example' }));
+  writeFileSync(path.join(repo, 'app', 'globals.css'), ':root{--background:#0b0d12;--foreground:#f4f5f7;--primary:#ff7a1a;--accent:#2ee6a6;--destructive:#ff3355}\nbody{font-family:"Geist", sans-serif}\ncode{font-family:"JetBrains Mono", monospace}');
+  writeFileSync(path.join(repo, 'public', 'logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><path fill="#ff7a1a" d="M0 0h10v10z"/></svg>');
+  const r = node.scanRepo(repo);
+  assert.equal(r.brand.name, 'rocket');
+  assert.equal(r.brand.tagline, 'Deploys in one step');
+  assert.equal(r.brand.colors.bg, '#0b0d12');
+  assert.equal(r.brand.colors.primary, '#ff7a1a');
+  assert.equal(r.brand.colors.accent, '#2ee6a6');
+  assert.equal(r.brand.colors.danger, '#ff3355');
+  assert.equal(r.brand.fonts.display, 'Geist');
+  assert.equal(r.brand.fonts.mono, 'JetBrains Mono');
+  assert.equal(r.brand.assets.mark, path.join('public', 'logo.svg'));
+});
+
+test('brand scan falls back to a dark ground when the site is light', () => {
+  const votes = new Map();
+  node.vote(votes, '--background:#ffffff; --primary:#1a73e8; color:#202124');
+  const c = node.pickColors(votes);
+  assert.ok(mc.luminance(mc.parseHex(c.bg)) < 0.08);
+  assert.equal(c.primary, '#1a73e8');
+});
