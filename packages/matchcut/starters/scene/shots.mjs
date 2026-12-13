@@ -6,103 +6,112 @@ export const createFilm = (film, brandInput) => {
   const format = mc.FORMATS[spec.format];
   const W = format.width;
   const H = format.height;
+  const T = mc.typeScale(H);
   const safe = mc.safeRect(format, spec.platforms);
-  const copyOf = (id) => spec.beats.find((b) => b.id === id)?.copy ?? '';
-  const beatOf = (id) => spec.beats.find((b) => b.id === id);
-  const startOf = (id) => mc.toFrames(spec, beatOf(id).start);
-  const framesOf = (id) => mc.toFrames(spec, beatOf(id).duration);
+  const beat = (id) => spec.beats.find((b) => b.id === id);
+  const copyOf = (id) => beat(id)?.copy ?? '';
+  const startOf = (id) => mc.toFrames(spec, beat(id).start);
+  const endOf = (id) => mc.toFrames(spec, beat(id).start + beat(id).duration);
+  const lookOf = (id) => ({ look: beat(id).look ?? 'smooth' });
 
   const once = (make) => {
     let value;
     return () => (value ??= make());
   };
 
-  const layout = {
-    name: { center: [0, 1.1, -0.6], width: 7.5 },
-    planet: { center: [0, -11, 12], radius: 6 },
-  };
-  const nameMask = once(() => mc.maskFromText(brand.name.toUpperCase(), { font: '"Space Mono"', size: 200, padding: 8 }));
-  const nameParticles = once(() =>
-    mc.pair(mc.scatterPoints(2600, 9, [0, 1, 2]), mc.pointsFromMask(nameMask(), 2600, { width: layout.name.width, center: layout.name.center, depth: 0.25 }), { spread: 0.45, mat: mc.MAT.brand }),
-  );
+  const nameMask = once(() => mc.maskFromText(brand.name.toUpperCase(), { font: `"${brand.fonts.display}"`, size: 200, padding: 8 }));
   const hero = mc.scene([
     { sdf: mc.torus(1.25, 0.34), mat: mc.MAT.brand, bounds: { center: [0, 0, 0], radius: 1.7 } },
     { sdf: mc.box([0.55, 0.55, 0.55], 0.1), mat: mc.MAT.accent, bounds: { center: [0, 0, 0], radius: 1 } },
   ]);
   const spinning = (frame) => {
-    const a = frame * 0.03;
+    const a = frame * 0.018;
     return (p) => hero(mc.rotateY(mc.rotateX(p, a * 0.7), a));
   };
-  const shardPoints = once(() => mc.scatterPoints(420, 0.6, [0, 0, 0], 4));
 
-  const camera = mc.sequence([
-    { from: startOf('cover'), move: mc.push({ cam: mc.aim([0, 1.3, -8], [0, 1, 0]), start: startOf('cover'), duration: framesOf('cover'), distance: 0.8 }) },
-    { from: startOf('reveal'), move: mc.orbitAround({ target: [0, 1, 0], start: startOf('reveal'), speed: 0.006, radius: [10, 7.5], height: 1.6, phase: -0.35 }), blend: 0 },
-    { from: startOf('feature'), move: mc.dolly({ from: mc.aim([-1.8, 1.2, -6.5], [0, 0, 0]), to: mc.aim([1.4, 0.4, -4.2], [0, 0, 0]), start: startOf('feature'), duration: framesOf('feature') }), blend: 0 },
-    { from: startOf('proof'), move: mc.fall({ target: [0, 1, 14], start: startOf('proof'), duration: framesOf('proof'), high: 26, low: 9, back: 12 }), blend: 0 },
-    { from: startOf('cta'), move: mc.dolly({ from: mc.aim([0, 0.8, -5.5], [0, 1, 0]), to: mc.aim([0, 2.4, -9.5], [0, 1, 0]), start: startOf('cta'), duration: framesOf('cta') }), blend: 0 },
-  ]);
+  const camera = (frame) => {
+    const t = frame / mc.totalFrames(spec);
+    const a = -0.22 + t * 0.44;
+    const r = mc.mix(t, 7.5, 5.8);
+    return mc.aim([Math.sin(a) * r, 1.1 - t * 0.4, -Math.cos(a) * r], [0, 0.4, 0]);
+  };
 
-  const line = (f, text, y, size, mat = mc.MAT.ink, alpha = 1) => mc.label(f, W / 2, y, text, { size, mat, align: 'center', alpha });
-  const lowerThird = safe.y + safe.h - 90;
+  const world = (f, frame) => {
+    const b = mc.basis(camera(frame), f.width, f.height);
+    mc.stars(f, b, frame, { gain: 0.45 });
+    mc.floorGrid(f, b, { y: -1.8, gain: 0.6 });
+    return b;
+  };
+
+  const rise = (frame, start, len = 12) => mc.ease.out(mc.clamp01((frame - start) / len));
+  const headline = (f, frame, id, y = safe.y + T.title) =>
+    mc.text(f, safe.x, y + (1 - rise(frame, startOf(id) + 4)) * H * 0.02, copyOf(id), { role: 'title', alpha: rise(frame, startOf(id) + 4) });
+  const name = (f, b, o = {}) => mc.extrude(f, b, nameMask(), { width: 7, depth: 0.6, center: [0, 0.4, 0], gain: 1.3, ...o });
+
+  const heroAt = once(() => {
+    const p = mc.project(mc.basis(camera(endOf('reveal')), W, H), [0, 0, 0]);
+    return p ? [p[0] / W, p[1] / H] : [0.5, 0.5];
+  });
 
   const shots = {
-    cover(f, b, frame) {
-      mc.stars(f, b, frame, { gain: 0.5 });
-      mc.floorGrid(f, b, { y: -0.6 });
-      mc.extrude(f, b, nameMask(), { width: 9, depth: 0.8, center: [0, 1, 0], rotation: [0, 0.18, 0], gain: 1.3 });
+    cover: {
+      look: lookOf('cover'),
+      draw(f, frame) {
+        const b = world(f, frame);
+        name(f, b, { reveal: rise(frame, 0, 18) });
+      },
+      out: { zoom: 2.4 },
     },
-    hook(f, b, frame, at) {
-      mc.tunnel(f, { travel: at.local * 0.05, shape: 'rect', aspect: W / H, twist: 0.15, gain: 1.4 });
-      line(f, mc.decode(copyOf('hook'), { frame, start: startOf('hook') + 4, duration: 26 }), H / 2, 64);
+    hook: {
+      look: lookOf('hook'),
+      draw(f, frame) {
+        world(f, frame);
+        mc.text(f, W / 2, H / 2, mc.decode(copyOf('hook'), { frame, start: startOf('hook') + 4, duration: 22 }), { role: 'title', align: 'center' });
+      },
     },
-    reveal(f, b, frame, at) {
-      mc.stars(f, b, frame, { gain: 0.4 });
-      mc.planet(f, b, { center: layout.planet.center, radius: layout.planet.radius, spin: frame * 0.004, landFraction: 0.32 });
-      mc.swarm(f, b, nameParticles(), { progress: mc.ease.out(mc.clamp01(at.local / 70)), frame });
-      line(f, copyOf('reveal'), lowerThird, 40, mc.MAT.ink, mc.clamp01((at.local - 60) / 12));
+    reveal: {
+      look: lookOf('reveal'),
+      draw(f, frame) {
+        const b = world(f, frame);
+        mc.march(f, b, spinning(frame), { rim: 1, specular: 1 });
+        headline(f, frame, 'reveal', safe.y + safe.h - T.title * 0.6);
+      },
+      get out() {
+        return { at: heroAt() };
+      },
     },
-    feature(f, b, frame, at) {
-      mc.floorGrid(f, b, { y: -1.6 });
-      mc.march(f, b, spinning(frame));
-      mc.shards(f, b, shardPoints(), { progress: mc.clamp01(at.local / 40), force: 5, mat: mc.MAT.accent });
-      line(f, copyOf('feature'), lowerThird, 40, mc.MAT.ink, mc.clamp01((at.local - 8) / 10));
-      mc.disperse(f, mc.clamp01((at.local - (at.frames - 14)) / 14), { swirl: 0.8 });
+    feature: {
+      look: lookOf('feature'),
+      draw(f, frame) {
+        const b = world(f, frame);
+        mc.march(f, b, spinning(frame), { rim: 1, specular: 1 });
+        const box = { x: safe.x, y: safe.y + T.title * 1.8, w: safe.w * 0.42, h: safe.h * 0.5 };
+        const inner = mc.panel(f, box, { title: brand.name, mat: mc.MAT.brand });
+        mc.terminal(f, inner.x, inner.y + T.small, [{ text: 'Show the feature here', prompt: true }], { frame, start: startOf('feature') + 8, role: 'small' });
+        headline(f, frame, 'feature');
+      },
     },
-    proof(f, b, frame, at) {
-      mc.city(f, b, { seed: 7, maxHeight: 5, windows: 0.5 });
-      line(f, copyOf('proof'), safe.y + 120, 40, mc.MAT.ink, mc.clamp01((at.local - 20) / 10));
+    proof: {
+      look: lookOf('proof'),
+      draw(f, frame) {
+        const b = world(f, frame);
+        mc.march(f, b, spinning(frame), { rim: 1, specular: 1, gain: 0.6 });
+        headline(f, frame, 'proof');
+      },
     },
-    cta(f, b, frame, at) {
-      mc.stars(f, b, frame, { gain: 0.6 });
-      mc.floorGrid(f, b, { y: -0.6 });
-      mc.extrude(f, b, nameMask(), { width: 6, depth: 0.5, center: [0, 1.3, 0], reveal: mc.ease.out(mc.clamp01(at.local / 24)) });
-      line(f, copyOf('cta'), H * 0.68, 44, mc.MAT.ink, mc.clamp01((at.local - 20) / 10));
-      line(f, spec.url, H * 0.68 + 64, 36, mc.MAT.accent, mc.clamp01((at.local - 28) / 10));
+    cta: {
+      look: lookOf('cta'),
+      draw(f, frame) {
+        const b = world(f, frame);
+        name(f, b, { width: 6, center: [0, 0.9, 0], reveal: rise(frame, startOf('cta'), 20) });
+        mc.text(f, W / 2, H * 0.7, copyOf('cta'), { role: 'head', align: 'center', alpha: rise(frame, startOf('cta') + 16) });
+        mc.text(f, W / 2, H * 0.7 + T.head * 1.4, spec.url, { role: 'body', align: 'center', mat: mc.MAT.accent, alpha: rise(frame, startOf('cta') + 24) });
+      },
     },
   };
 
-  const lookOf = (beat) => (typeof beat.look === 'string' ? { look: beat.look } : beat.look);
-
-  const scene = {
-    width: W,
-    height: H,
-    fps: spec.fps,
-    frames: mc.totalFrames(spec),
-    brand,
-    look: (frame) => lookOf(mc.beatAt(spec, frame).beat),
-    post: (frame) => {
-      const at = mc.beatAt(spec, frame);
-      const hit = at.beat.hero && at.local < 4 ? (4 - at.local) / 4 : 0;
-      return { grain: 0.05, vignette: 0.4, bloom: (at.beat.look === 'smooth' ? 0.9 : 0.35) + hit * 1.2 };
-    },
-    draw(f, frame) {
-      const at = mc.beatAt(spec, frame);
-      const b = mc.basis(camera(frame), f.width, f.height);
-      const shot = shots[at.beat.id];
-      if (!shot) throw new Error(`No shot for beat "${at.beat.id}". Add shots.${at.beat.id} in shots.mjs.`);
-      shot(f, b, frame, at);
-    },
-  };
-  return { spec, scene, camera, layout, nameMask };
+  const post = (frame) => ({ grain: 0.05, vignette: 0.4, bloom: beatAtLook(frame) === 'smooth' ? 0.9 : 0.45 });
+  const beatAtLook = (frame) => mc.beatAt(spec, frame).beat.look;
+  const scene = mc.filmEdit(spec, Object.fromEntries(Object.entries(shots).map(([id, s]) => [id, { ...s, out: s.out, post }])));
+  return { spec, scene, camera };
 };
