@@ -14,6 +14,8 @@ assets/rig/        launch.sh  take.mjs  takes.example.mjs  frames2cfr.py  storyb
 ../../examples/demo/    a demo product, its takes, timeline and score, and the film they make
 ```
 
+Every rig command and setting is listed in `references/rig.md`.
+
 ## Record
 
 ```bash
