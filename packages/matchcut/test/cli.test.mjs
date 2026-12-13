@@ -15,7 +15,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'ma
 test('help lists every command', () => {
   const r = cli('--help');
   assert.equal(r.status, 0);
-  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
+  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'joins', 'direct', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
 });
 
 test('an unknown command fails with a hint', () => {
@@ -90,4 +90,30 @@ test('score, brand and looks write into folders that do not exist yet', () => {
   const r = cli('looks', path.join(scene, 'film.mjs'), '--frame', '40', '--out', looks);
   assert.equal(r.status, 0, r.stderr);
   for (const f of [score, used, brand, looks]) assert.ok(existsSync(f), f);
+});
+
+const moonConcept = path.join(root, '..', '..', 'examples', 'moon', 'concept.json');
+
+test('direct plans a concept, the same way twice on one seed and a new way on another', () => {
+  const a = cli('direct', moonConcept, '--seed', '4');
+  const b = cli('direct', moonConcept, '--seed', '4');
+  const c = cli('direct', moonConcept, '--seed', '5');
+  assert.equal(a.status, 0, a.stderr);
+  assert.match(a.stdout, /^seed \d+ {2}cards: /);
+  assert.equal(a.stdout, b.stdout);
+  assert.notEqual(a.stdout, c.stdout);
+});
+
+test('direct writes the planned film spec, which passes the checks', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-direct-'));
+  const out = path.join(dir, 'film.json');
+  assert.equal(cli('direct', moonConcept, '--seed', '2', '--out', out).status, 0);
+  const r = cli('check', out);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('joins refuses a module that is not an edit', () => {
+  const r = cli('joins', path.join(root, 'test', 'helpers.mjs'));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /has no edit/);
 });
