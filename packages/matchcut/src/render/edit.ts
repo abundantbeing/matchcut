@@ -3,10 +3,12 @@ import { createCanvas, type AnyCanvas } from '../canvas.js';
 import type { Field, Mask } from '../field/field.js';
 import type { Look, LookSpec } from '../looks/index.js';
 import { reusableCanvas, type Ctx2D } from '../looks/look.js';
-import { clamp01, ease, type Ease } from '../math/ease.js';
+import { clamp01, ease, smoothstep, type Ease } from '../math/ease.js';
 import { css } from '../math/color.js';
 import { hash } from '../math/hash.js';
 import { applyPost, type PostOptions } from '../post/post.js';
+import { smearTiled } from './fx.js';
+import { isKinetic, kinetic, type Subject } from './kinetic.js';
 import { FORMATS } from '../spec/platforms.js';
 import { TRANSITION_KINDS, toFrames, type FilmSpec, type TransitionKind } from '../spec/film.js';
 import { createStage, renderFrame, type Draw, type Stage } from './stage.js';
@@ -32,6 +34,13 @@ export type Transition = {
   cell?: number;
   zoom?: number;
   curve?: Ease;
+  from?: Subject;
+  to?: Subject;
+  seed?: number;
+  flash?: number;
+  pieces?: number;
+  blend?: number;
+  ramp?: number;
 };
 
 export type EditOptions = {
@@ -45,6 +54,8 @@ export type EditOptions = {
 };
 
 export type Window = { from: number; to: number; out: Shot; in: Shot; transition: Transition };
+
+export type Cut = { at: number; out: Shot; in: Shot };
 
 export type Edit = {
   width: number;
@@ -60,9 +71,12 @@ export type Edit = {
   windowAt: (frame: number) => (Window & { t: number }) | null;
   starts: Record<string, number>;
   windows: Window[];
+  cuts: Cut[];
 };
 
-const DEFAULT_FRAMES: Record<TransitionKind, number> = { cut: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12 };
+export const DEFAULT_FRAMES: Record<TransitionKind, number> = { cut: 0, iris: 16, shape: 22, zoom: 14, glyph: 18, wipe: 14, whip: 8, dissolve: 12, smash: 12, shockwave: 20, shatter: 26, warp: 16, match: 14, glitch: 10, burn: 16 };
+
+export const DEFAULT_RAMP: Partial<Record<TransitionKind, number>> = { smash: 2.4, warp: 2.6, whip: 2, shatter: 1.4, shockwave: 1.3 };
 
 const valueAt = <T>(v: T | ((frame: number) => T), frame: number): T => (typeof v === 'function' ? (v as (f: number) => T)(frame) : v);
 
@@ -106,15 +120,25 @@ const glowEdge = (ctx: Ctx2D, pal: Palette, width: number, path: () => void, alp
   ctx.restore();
 };
 
+const SNAP_CURVE: Partial<Record<TransitionKind, Ease>> = { iris: ease.expoInOut, wipe: ease.expoInOut };
+
+const drawAbout = (ctx: Ctx2D, img: CanvasImageSource, px: number, py: number, s: number, W: number, H: number): void => {
+  ctx.drawImage(img, px - px * s, py - py * s, W * s, H * s);
+};
+
 export const composite = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: Transition, t: number, pal: Palette, frame: number): void => {
+  if (isKinetic(tr.kind)) {
+    kinetic(ctx, a, b, tr, t, pal, frame);
+    return;
+  }
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
-  const k = (tr.curve ?? ease.inOut)(clamp01(t));
+  const k = (tr.curve ?? SNAP_CURVE[tr.kind] ?? ease.inOut)(clamp01(t));
   const [ax, ay] = tr.at ?? [0.5, 0.5];
   const px = ax * W;
   const py = ay * H;
   const reach = Math.hypot(Math.max(px, W - px), Math.max(py, H - py));
-  const edge = tr.edge ?? Math.max(2, H / 360);
+  const edge = tr.edge ?? Math.max(2, H / (SNAP_CURVE[tr.kind] ? 110 : 360));
   const imgA = a as CanvasImageSource;
   const imgB = b as CanvasImageSource;
   ctx.save();
@@ -131,12 +155,12 @@ export const composite = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: Transition
     }
     case 'iris': {
       const r = reach * k;
-      ctx.drawImage(imgA, 0, 0);
+      drawAbout(ctx, imgA, px, py, 1 + 0.08 * k, W, H);
       ctx.save();
       ctx.beginPath();
       ctx.arc(px, py, Math.max(0.01, r), 0, Math.PI * 2);
       ctx.clip();
-      ctx.drawImage(imgB, 0, 0);
+      drawAbout(ctx, imgB, px, py, 1.14 - 0.14 * k, W, H);
       ctx.restore();
       glowEdge(ctx, pal, edge, () => ctx.arc(px, py, Math.max(0.01, r), 0, Math.PI * 2), Math.sin(Math.PI * clamp01(t)));
       break;
@@ -208,11 +232,19 @@ export const composite = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: Transition
       const ang = tr.angle ?? 0;
       const dx = Math.cos(ang) * W;
       const dy = Math.sin(ang) * H;
-      const blur = Math.sin(Math.PI * clamp01(t)) * (W / 40);
-      ctx.filter = `blur(${blur}px)`;
-      ctx.drawImage(imgA, -dx * k, -dy * k);
-      ctx.drawImage(imgB, dx * (1 - k), dy * (1 - k));
-      ctx.filter = 'none';
+      const streak = Math.sin(Math.PI * clamp01(t)) * 0.45;
+      smearTiled(ctx, imgA, -dx * 0.5 * k, -dy * 0.5 * k, dx * streak, dy * streak, 12);
+      const cross = smoothstep(0.38, 0.62, k);
+      if (cross > 0) {
+        const layer = reusableCanvas('edit-whip', W, H);
+        const g = layer.getContext('2d') as Ctx2D;
+        g.clearRect(0, 0, W, H);
+        smearTiled(g, imgB, dx * 0.5 * (1 - k), dy * 0.5 * (1 - k), dx * streak, dy * streak, 12);
+        ctx.save();
+        ctx.globalAlpha = cross;
+        ctx.drawImage(layer as CanvasImageSource, 0, 0);
+        ctx.restore();
+      }
       break;
     }
     case 'glyph': {
@@ -271,10 +303,14 @@ export const edit = (o: EditOptions): Edit => {
   }
   const frames = acc;
   const windows: Window[] = [];
+  const cuts: Cut[] = [];
   for (let k = 0; k < o.shots.length - 1; k += 1) {
     const out = o.shots[k];
     const tr = transitions[out.id];
-    if (!tr || tr.kind === 'cut') continue;
+    if (!tr || tr.kind === 'cut') {
+      cuts.push({ at: starts[o.shots[k + 1].id], out, in: o.shots[k + 1] });
+      continue;
+    }
     const len = Math.max(2, Math.round(tr.frames ?? DEFAULT_FRAMES[tr.kind]));
     const next = o.shots[k + 1];
     const boundary = starts[next.id];
@@ -294,6 +330,14 @@ export const edit = (o: EditOptions): Edit => {
   const windowAt = (frame: number) => {
     for (const w of windows) if (frame >= w.from && frame < w.to) return { ...w, t: (frame - w.from) / (w.to - w.from) };
     return null;
+  };
+  const rampFrames = (w: Window, frame: number): [number, number] => {
+    const r = w.transition.ramp ?? DEFAULT_RAMP[w.transition.kind] ?? 1;
+    if (r === 1) return [frame, frame];
+    const len = w.to - w.from;
+    const s = (frame - w.from) / len;
+    const rest = 1 - s;
+    return [w.from + len * (s + ((r - 1) * s * s * s) / 3), w.to - len * (rest + ((r - 1) * rest * rest * rest) / 3)];
   };
   const pal = makePalette(o.brand);
   const palettes = new Map<Brand, Palette>();
@@ -328,8 +372,9 @@ export const edit = (o: EditOptions): Edit => {
     } else {
       const a = reusableCanvas('edit-a', width, height);
       const b = reusableCanvas('edit-b', width, height);
-      paintShot(ctx2d(a), w.out, frame, 'a');
-      paintShot(ctx2d(b), w.in, frame, 'b');
+      const [fa, fb] = rampFrames(w, frame);
+      paintShot(ctx2d(a), w.out, fa, 'a');
+      paintShot(ctx2d(b), w.in, fb, 'b');
       composite(ctx, a, b, w.transition, w.t, pal, frame);
     }
     const post = o.post === undefined ? false : valueAt(o.post, frame);
@@ -337,12 +382,14 @@ export const edit = (o: EditOptions): Edit => {
   };
   const draw: Draw = (f: Field, frame: number) => shotAt(frame).shot.draw(f, frame);
   const look = (frame: number) => valueAt(shotAt(frame).shot.look, frame);
-  return { width, height, fps: o.fps ?? 30, frames, brand: o.brand, look, post: false, draw, paint, shotAt, windowAt, starts, windows };
+  return { width, height, fps: o.fps ?? 30, frames, brand: o.brand, look, post: false, draw, paint, shotAt, windowAt, starts, windows, cuts };
 };
 
-export type ShotPlan = Omit<Shot, 'id' | 'frames'> & { out?: Omit<Transition, 'kind'> & { kind?: TransitionKind } };
+export type ShotPlan = Omit<Shot, 'id' | 'frames'> & { out?: Omit<Transition, 'kind'> & { kind?: TransitionKind }; subject?: (frame: number) => Subject };
 
-export const filmEdit = (spec: FilmSpec, shots: Record<string, ShotPlan>, o: { post?: EditOptions['post'] } = {}): Edit => {
+export type FilmEditOptions = { post?: EditOptions['post']; width?: number; height?: number; plan?: Record<string, Omit<Transition, 'kind'> & { kind?: TransitionKind }> };
+
+export const filmEdit = (spec: FilmSpec, shots: Record<string, ShotPlan>, o: FilmEditOptions = {}): Edit => {
   const beats = [...spec.beats].sort((a, b) => a.start - b.start);
   const missing = beats.filter((b) => !shots[b.id]).map((b) => b.id);
   if (missing.length) throw new Error(`matchcut: no shot for beat${missing.length > 1 ? 's' : ''} ${missing.map((m) => `"${m}"`).join(', ')}. Add ${missing.map((m) => `shots.${m}`).join(', ')}.`);
@@ -350,20 +397,30 @@ export const filmEdit = (spec: FilmSpec, shots: Record<string, ShotPlan>, o: { p
   if (extra.length) throw new Error(`matchcut: shot${extra.length > 1 ? 's' : ''} ${extra.map((m) => `"${m}"`).join(', ')} match no beat in the film spec.`);
   const format = FORMATS[spec.format];
   const transitions: Record<string, Transition> = {};
+  const width = o.width ?? format.width;
+  const height = o.height ?? format.height;
   beats.forEach((b, k) => {
     if (k === beats.length - 1) return;
-    const plan = shots[b.id].out;
-    const kind = plan?.kind ?? b.out;
+    const plan = { ...o.plan?.[b.id], ...shots[b.id].out };
+    const kind = shots[b.id].out?.kind ?? b.out ?? o.plan?.[b.id]?.kind;
     if (!kind) return;
-    transitions[b.id] = { ...plan, kind };
+    const next = beats[k + 1];
+    const edge = toFrames(spec, next.start);
+    const leaving = shots[b.id].subject?.(edge - 1);
+    const arriving = shots[next.id].subject?.(edge);
+    const tr: Transition = { ...plan, kind };
+    if (!tr.at && (leaving || arriving)) tr.at = [(leaving ?? arriving)![0], (leaving ?? arriving)![1]];
+    if (!tr.from && leaving) tr.from = leaving;
+    if (!tr.to && arriving) tr.to = arriving;
+    transitions[b.id] = tr;
   });
   let at = 0;
   const list: Shot[] = beats.map((b) => {
     const end = toFrames(spec, b.start + b.duration);
     const frames = Math.max(1, end - at);
     at = end;
-    const { out: _out, ...rest } = shots[b.id];
+    const { out: _out, subject: _subject, ...rest } = shots[b.id];
     return { id: b.id, frames, ...rest };
   });
-  return edit({ width: format.width, height: format.height, fps: spec.fps, brand: spec.brand, shots: list, transitions, post: o.post });
+  return edit({ width, height, fps: spec.fps, brand: spec.brand, shots: list, transitions, post: o.post });
 };
