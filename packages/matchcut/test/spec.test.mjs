@@ -74,3 +74,20 @@ test('safe rects shrink for vertical platforms and keep a margin everywhere', ()
   const l = mc.safeRect(mc.FORMATS.landscape, ['x']);
   assert.ok(Math.abs(l.x - 1920 * mc.EDGE_MARGIN) < 1e-9);
 });
+
+test('beatAt finds the beat under a frame and how far through it is', () => {
+  const spec = { title: 't', claim: 'c', fps: 30, format: 'landscape', platforms: ['x'], beats: [
+    { id: 'b', kind: 'hook', start: 1, duration: 2 },
+    { id: 'a', kind: 'cover', start: 0, duration: 1 },
+  ] };
+  assert.equal(mc.beatAt(spec, 0).beat.id, 'a');
+  assert.equal(mc.beatAt(spec, 29).beat.id, 'a');
+  const b = mc.beatAt(spec, 60);
+  assert.equal(b.beat.id, 'b');
+  assert.equal(b.index, 1);
+  assert.equal(b.local, 30);
+  assert.equal(b.frames, 60);
+  assert.equal(b.progress, 0.5);
+  assert.equal(mc.beatAt(spec, 500).progress, 1);
+  assert.equal(mc.totalFrames(spec), 90);
+});
