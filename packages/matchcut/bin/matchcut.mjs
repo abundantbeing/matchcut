@@ -22,6 +22,7 @@ Usage: matchcut <command> [options]
   cues <film.mjs|.json>      write cues.json for real sound design: moves, hits, the lockup  [--out cues.json]
   score <film.mjs|.json>     plan a temp score to time the cut (never ships)  [--out score.json --avoid used.json]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
+  frames <scene.mjs>         a sheet of chosen frames without rendering video  [--at 0,90 | --count 8 | --beats --out frames.png --columns 4]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
@@ -40,7 +41,7 @@ const opt = (name, fallback) => {
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
 };
 const flag = (name) => rest.includes(`--${name}`);
-const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score']);
+const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats']);
 const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
 const fail = (message) => {
   console.error(`matchcut: ${message}`);
@@ -194,6 +195,28 @@ const commands = {
     console.log(`\n${r.out}: ${r.frames} frames in ${(r.ms / 1000).toFixed(1)} s`);
   },
 
+  async frames() {
+    const file = positional();
+    if (!file) fail('give a scene module: matchcut frames film.mjs');
+    const node = await load('node/index.js');
+    const mod = await loadUser(file);
+    const scene = mod.default;
+    if (!scene?.draw && !scene?.paint) fail(`${file} has no default export with a draw function`);
+    const fps = scene.fps ?? 30;
+    let frames;
+    let labels;
+    if (opt('at')) {
+      frames = opt('at').split(',').filter(Boolean).map((v) => (v.endsWith('s') ? Math.round(Number(v.slice(0, -1)) * fps) : Number(v)));
+      if (frames.some((n) => !Number.isFinite(n))) fail('--at takes frame numbers or seconds such as 0,90,4.5s');
+    } else if (flag('beats')) {
+      const beats = mod.spec?.beats;
+      if (!beats?.length) fail(`${file} exports no spec with beats, so --beats has nothing to show. Use --at or --count.`);
+      frames = beats.flatMap((b) => [0.15, 0.85].map((p) => Math.min(scene.frames - 1, Math.round((b.start + b.duration * p) * fps))));
+      labels = beats.flatMap((b) => [`${b.id} in`, `${b.id} out`]);
+    } else frames = node.evenFrames(scene.frames, Number(opt('count', 8)));
+    const out = await node.frameSheet(scene, frames, opt('out', 'frames.png'), { columns: Number(opt('columns', 4)), labels });
+    console.log(`${out}: ${frames.length} frames (${frames.join(', ')})`);
+  },
   async joins() {
     const file = positional();
     if (!file) fail('give a scene module: matchcut joins film.mjs');
