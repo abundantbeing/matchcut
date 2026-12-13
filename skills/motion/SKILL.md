@@ -56,7 +56,8 @@ npm run check && npm run render && npm run sheet && npm run qa
    one type system from `references/subjects-and-meshes.md`, which also lists the free 3D sources and their
    licences.
 
-7. **Look before rendering it all.** `npx matchcut looks film.mjs --frame N` shows one frame in every look;
+7. **Look before rendering it all.** `npx matchcut frames film.mjs --beats` writes a still of every beat without
+   rendering video (`--raw` shows a shot with no join over it). `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
 8. **Joins, render, sheet, QA.** `npx matchcut joins film.mjs`, `npm run render`, `npm run sheet`, `npm run qa`.
    `joins` fails a flat or washed join. QA fails a film that opens black, holds still past 2.5 s, flashes more than
