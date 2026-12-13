@@ -40,6 +40,21 @@ const diff = (a: Uint8Array, b: Uint8Array): number => {
   return s / a.length / 255;
 };
 
+export const spread = (f: Uint8Array): { low: number; high: number } => {
+  const counts = new Uint32Array(256);
+  for (let i = 0; i < f.length; i += 1) counts[f[i]] += 1;
+  const at = (q: number) => {
+    const target = q * f.length;
+    let seen = 0;
+    for (let v = 0; v < 256; v += 1) {
+      seen += counts[v];
+      if (seen >= target) return v / 255;
+    }
+    return 1;
+  };
+  return { low: at(0.05), high: at(0.95) };
+};
+
 export type EdgeTouch = { side: 'top' | 'right' | 'bottom' | 'left'; run: number };
 
 const longestRun = (get: (k: number) => boolean, n: number): number => {
@@ -180,6 +195,16 @@ export const qa = (o: QaOptions): QaReport => {
     }
   }
 
+  const spreads = frames.map(spread);
+  for (let k = 1; k < spreads.length; k += 1) {
+    const lift = spreads[k].low - spreads[k - 1].low;
+    const washed = spreads[k].high - spreads[k].low < 0.25 && spreads[k].low < 0.8;
+    if (lift > 0.12 && washed) {
+      findings.push({ check: 'washes', level: 'warn', at: t(k), detail: 'the blacks lift to a flat grey for a frame; a flash over an empty frame reads as a glitch, so let the hit brighten what is lit (bloom) instead' });
+      k += Math.round(fps / 2);
+    }
+  }
+
   if (info.audio) {
     const l = loudness(o.file);
     const target = o.loudnessTarget ?? -14;
@@ -187,7 +212,7 @@ export const qa = (o: QaOptions): QaReport => {
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'flashes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const names = ['cover-first', 'black', 'still', 'flashes', 'washes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
