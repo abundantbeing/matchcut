@@ -57,6 +57,27 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   with a hint when the next shot is still empty where a join reveals it. It fails a flat or washed join.
 - **Examples from prompts:** `examples/moon` ("a moon exploding", smooth 3D), `examples/seed-city` ("a city grows
   from a single seed", dither) and `examples/message` ("a message crosses the world in an instant", ASCII).
+- **Meshes (`lathe`, `relief`, `parseMesh`, `drawMesh`):** solids of revolution, masks carved into slabs, and OBJ,
+  STL and PLY files, drawn with a depth buffer and lit by a key light and an off-axis back light for rims. A mesh
+  becomes a point cloud (`samplePoints`) that scatters, flies in or morphs into another shape (`scatterCloud`,
+  `morphCloud`, `pairClouds`), and can glow (`drawCloud` with `emissive`).
+- **Depth:** `haze` thins the distance, `defocus` blurs by distance from a focal plane without letting a soft
+  background bleed over a sharp edge, `graduate` darkens one side of the frame for copy, and `flare` and `shake`
+  give a light behind the subject and a jolt on impact.
+- **One type system (`typeSystem`):** every line of a film enters the same way (`wipe`, `rise` or `fade`), with
+  staggered words and a hold long enough to read. Multi-line masks take a line height, alignment and rules.
+  Fonts come from Fontsource npm packages under the OFL (`fontsource`, `useFonts`) and are never committed.
+- **`continue` joins:** one unbroken take carries one beat into the next. `matchcut joins` reads it as seamless,
+  or as a jump when the picture breaks.
+- **Joins read more like an editor:** a single fully white frame fails as washed, because the smash now lights
+  its flash from the subject (`radialFlash`) and keeps the frame's edges. A `match` keeps the frame alike on
+  purpose, so it needs to stand out half as much as other joins.
+- **`matchcut frames`:** stills of chosen frames, of every beat (`--beats`) or spread over the film (`--count`),
+  without rendering video. `--raw` paints a shot with no join over it.
+- **Examples from any subject:** `examples/hieroglyphs` ("The Voice of Stone", a carved eye that opens onto a
+  wall of glyphs) and `examples/kings-and-queens` (colossal chess pieces, an eclipse, and a king that falls).
+- **Skill reference:** `motion/references/subjects-and-meshes.md`: choosing a subject, meshes, lighting, depth,
+  type, and the free 3D sources with their licences.
 - **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
