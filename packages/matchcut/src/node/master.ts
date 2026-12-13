@@ -20,6 +20,10 @@ export type Check = { name: string; pass: boolean; detail: string };
 
 export type MasterReport = { out: string; mb: number; duration: number; fps: number; phone: { file: string; mb: number } | null; checks: Check[] };
 
+export const PHONE_MAX_KBPS = 6000;
+
+export const PHONE_SCALE = "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)':flags=lanczos";
+
 export const master = (o: MasterOptions): MasterReport => {
   for (const [k, f] of [['video', o.video], ['audio', o.audio], ['cover', o.cover]] as const)
     if (f && !existsSync(f)) throw new ToolError(`--${k} ${f}: no such file`);
@@ -62,10 +66,11 @@ export const master = (o: MasterOptions): MasterReport => {
   const phoneMb = o.phoneMb ?? 28;
   if (phoneFile) {
     const total = v.duration + hold;
-    const kbps = Math.max(800, Math.floor((phoneMb * 8000 * 0.96) / total - (audioMaster ? 128 : 0)));
+    const masterKbps = (statSync(o.out).size * 8) / 1000 / total - (audioMaster ? 192 : 0);
+    const kbps = Math.max(300, Math.floor(Math.min(PHONE_MAX_KBPS, masterKbps * 0.7, (phoneMb * 8000 * 0.96) / total - (audioMaster ? 128 : 0))));
     const log = path.join(work, 'matchcut-phone-pass');
     const devnull = process.platform === 'win32' ? 'NUL' : '/dev/null';
-    const common = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-b:v', `${kbps}k`, '-pix_fmt', 'yuv420p', '-passlogfile', log];
+    const common = ['-vf', PHONE_SCALE, '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-b:v', `${kbps}k`, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-passlogfile', log];
     ffmpeg(['-i', o.out, '-map', '0:v', ...common, '-pass', '1', '-an', '-f', 'mp4', devnull]);
     ffmpeg(['-i', o.out, '-map', '0:v', ...(audioMaster ? ['-map', '0:a', '-c:a', 'aac', '-b:a', '128k'] : []), ...common, '-maxrate', `${Math.round(kbps * 1.5)}k`, '-bufsize', `${kbps * 2}k`, '-pass', '2', '-movflags', '+faststart', phoneFile]);
     for (const s of ['-0.log', '-0.log.mbtree']) rmSync(log + s, { force: true });
@@ -86,6 +91,10 @@ export const master = (o: MasterOptions): MasterReport => {
     check('true peak', l.TP <= -1, `${l.TP.toFixed(1)} dBTP after AAC, ceiling -1`);
     rmSync(audioMaster, { force: true });
   }
-  if (phone) check('phone size', phone.mb <= phoneMb, `${phone.mb} MB of ${phoneMb} MB`);
-  return { out: o.out, mb: +(statSync(o.out).size / 1e6).toFixed(1), duration, fps, phone, checks };
+  const mb = +(statSync(o.out).size / 1e6).toFixed(1);
+  if (phone) {
+    check('phone size', phone.mb <= phoneMb, `${phone.mb} MB of ${phoneMb} MB`);
+    check('phone smaller', phone.mb < mb, `phone copy ${phone.mb} MB, master ${mb} MB`);
+  }
+  return { out: o.out, mb, duration, fps, phone, checks };
 };
