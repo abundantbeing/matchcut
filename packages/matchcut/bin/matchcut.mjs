@@ -5,6 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
+const write = (file, data) => {
+  mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+  writeFileSync(file, data);
+};
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 const HELP = `matchcut ${pkg.version}: launch, feature and brand films made in code
@@ -105,7 +109,7 @@ const commands = {
       mkdirSync(path.join(dir, 'public'), { recursive: true });
       cpSync(path.join(root, 'fonts'), path.join(dir, 'public'), { recursive: true });
     }
-    writeFileSync(p, JSON.stringify(project, null, 2) + '\n');
+    write(p, JSON.stringify(project, null, 2) + '\n');
     console.log(`Made ${dir}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
   },
 
@@ -115,7 +119,7 @@ const commands = {
     const node = await load('node/index.js');
     const r = /^https?:\/\//.test(target) ? await node.scanUrl(target) : node.scanRepo(target);
     const out = opt('out');
-    if (out) writeFileSync(out, JSON.stringify(r.brand, null, 2) + '\n');
+    if (out) write(out, JSON.stringify(r.brand, null, 2) + '\n');
     console.log(JSON.stringify(out ? { wrote: out, found: r.found } : r.brand, null, 2));
     for (const i of r.issues) console.log(`${i.level}  ${i.field}: ${i.message}`);
   },
@@ -143,8 +147,8 @@ const commands = {
     const avoid = avoidFile && existsSync(avoidFile) ? JSON.parse(readFileSync(avoidFile, 'utf8')) : [];
     const plan = mc.scoreFromFilm(spec, { avoid });
     const out = opt('out', 'score.json');
-    writeFileSync(out, JSON.stringify(plan, null, 2) + '\n');
-    if (avoidFile) writeFileSync(avoidFile, JSON.stringify([...avoid, { key: plan.key, mode: plan.mode, palette: plan.palette, bpm: plan.bpm, film: spec.title }], null, 2) + '\n');
+    write(out, JSON.stringify(plan, null, 2) + '\n');
+    if (avoidFile) write(avoidFile, JSON.stringify([...avoid, { key: plan.key, mode: plan.mode, palette: plan.palette, bpm: plan.bpm, film: spec.title }], null, 2) + '\n');
     console.log(`${out}: ${plan.key} ${plan.mode}, ${plan.bpm} BPM, ${plan.palette}, ${plan.hits.length} hits, end card at ${plan.end} s`);
   },
 
@@ -203,7 +207,7 @@ const commands = {
       sctx.fillStyle = '#ffffff';
       sctx.fillText(look, (k % cols) * tw + 20, Math.floor(k / cols) * th + 36);
     });
-    writeFileSync(out, sheet.toBuffer('image/png'));
+    write(out, sheet.toBuffer('image/png'));
     console.log(`${out}: frame ${frame} in ${mc.LOOK_NAMES.join(', ')}`);
   },
 
