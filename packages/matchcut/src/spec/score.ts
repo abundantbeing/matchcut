@@ -25,6 +25,8 @@ export const ENERGY: Record<BeatKind, number> = {
   end: 1,
 };
 
+export const SCORE_RMS_DB = -19;
+
 export type ScorePlan = {
   total: number;
   key: string;
@@ -39,6 +41,7 @@ export type ScorePlan = {
   end: number;
   finale: number;
   fade: number;
+  rms_db: number;
   seed: number;
 };
 
@@ -92,6 +95,7 @@ export const scoreFromFilm = (spec: FilmSpec, o: ScoreOptions = {}): ScorePlan =
     end,
     finale: round(Math.max(end, total - 0.4)),
     fade: 0.4,
+    rms_db: SCORE_RMS_DB,
     seed: seed % 100000,
   };
 };
