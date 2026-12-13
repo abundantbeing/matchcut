@@ -187,7 +187,7 @@ const rules = {
     }
   },
   'no-fixed-loudnorm': (file, text) => {
-    for (const m of text.matchAll(/loudnorm/g)) {
+    for (const m of text.matchAll(/\bloudnorm(?![A-Za-z0-9_])/g)) {
       if (!/I=/.test(text.slice(m.index, m.index + 200))) report('no-fixed-loudnorm', file, lineOf(text, m.index), 'set loudnorm I, TP and LRA explicitly (its defaults are -24 LUFS)');
     }
   },
