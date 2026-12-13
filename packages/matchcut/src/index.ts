@@ -15,3 +15,4 @@ export * from './worlds/index.js';
 export * from './type/index.js';
 export * from './spec/index.js';
 export * from './render/index.js';
+export * from './ui/index.js';
