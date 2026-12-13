@@ -1,8 +1,8 @@
 import { neutralBrand, palette as makePalette, type Brand, type Palette } from '../brand/brand.js';
-import { clearField, createField, type Field } from '../field/field.js';
+import { clearField, createField, knockoutLabels, type Field } from '../field/field.js';
 import { makeLook, type Look, type LookSpec } from '../looks/index.js';
 import type { Ctx2D } from '../looks/look.js';
-import { applyPost, drawLabels, type PostOptions } from '../post/post.js';
+import { applyPost, drawLabels, measureLabel, type PostOptions } from '../post/post.js';
 
 export type Stage = { width: number; height: number; look: Look; palette: Palette; field: Field; labelFont: string };
 
@@ -33,6 +33,7 @@ export type Draw = (field: Field, frame: number) => void;
 export const renderFrame = (ctx: Ctx2D, stage: Stage, frame: number, draw: Draw, post: PostOptions | false = {}): void => {
   clearField(stage.field);
   draw(stage.field, frame);
+  if (stage.field.labels.length) knockoutLabels(stage.field, (l) => measureLabel(ctx, l, stage.labelFont));
   stage.look.paint(ctx, stage.field, stage.palette, frame);
   if (stage.field.labels.length) drawLabels(ctx, stage.field, stage.palette, stage.labelFont);
   if (post !== false) applyPost(ctx, stage.width, stage.height, frame, post, stage.palette);
