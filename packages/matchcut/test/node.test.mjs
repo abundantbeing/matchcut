@@ -70,6 +70,21 @@ test('qa finds content on the frame edge', { skip: !hasFfmpeg }, () => {
   assert.ok(r.findings.some((f) => f.check === 'edges'));
 });
 
+test('qa finds a camera stuck against a flat wall', { skip: !hasFfmpeg }, () => {
+  const wall = path.join(dir, 'wall.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=0x5a5a5a:size=320x180:rate=30:duration=2', '-vf', "drawbox=x='mod(t*80,300)':y=80:w=20:h=20:color=white:t=fill", '-pix_fmt', 'yuv420p', wall);
+  const r = node.qa({ file: wall });
+  assert.ok(r.findings.some((f) => f.check === 'walls'));
+  assert.ok(r.checks.some((c) => c.name === 'walls'));
+});
+
+test('qa leaves busy frames, dark frames and cut flashes alone for walls', { skip: !hasFfmpeg }, () => {
+  const busy = path.join(dir, 'busy.mp4');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=0x808080:size=320x180:rate=30:duration=0.134', '-f', 'lavfi', '-i', 'color=c=0x080808:size=320x180:rate=30:duration=1', '-filter_complex', '[0][1][2]concat=n=3:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', busy);
+  const r = node.qa({ file: busy });
+  assert.ok(!r.findings.some((f) => f.check === 'walls'), JSON.stringify(r.findings));
+});
+
 test('contact sheet writes one image', { skip: !hasFfmpeg }, () => {
   const v = path.join(dir, 'sheet-src.mp4');
   ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=3', '-pix_fmt', 'yuv420p', v);
