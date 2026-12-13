@@ -61,3 +61,28 @@ test('camera moves stay finite across their range', () => {
       assert.ok([...c.pos, c.yaw, c.pitch].every(Number.isFinite));
     }
 });
+
+const PASSES = ['rush-through'];
+
+test('every named move stays finite and keeps its target in front', () => {
+  for (const name of mc.MOVE_NAMES) {
+    for (const seed of [1, 2, 3]) {
+      const move = mc.shotMove(name, { target: [0, 0, 0], distance: 6, frames: 60, seed, screen: 1080 });
+      for (const frame of [0, 15, 30, 59]) {
+        const c = move(frame);
+        for (const v of Object.values(c).flat().filter((v) => typeof v === 'number')) assert.ok(Number.isFinite(v), `${name} ${seed} ${frame}`);
+        if (PASSES.includes(name)) continue;
+        const p = mc.project(mc.basis(c, 1920, 1080), [0, 0, 0]);
+        assert.ok(p && p[2] > 0, `${name} seed ${seed} frame ${frame} lost the target behind the camera`);
+      }
+    }
+  }
+});
+
+test('onScreen reports where a subject sits and how big it reads', () => {
+  const c = mc.aim([0, 0, -10], [0, 0, 0]);
+  const [x, y, size] = mc.onScreen(c, [0, 0, 0], 1, 1920, 1080);
+  assert.ok(Math.abs(x - 0.5) < 1e-6 && Math.abs(y - 0.5) < 1e-6);
+  const [, , closer] = mc.onScreen(mc.aim([0, 0, -5], [0, 0, 0]), [0, 0, 0], 1, 1920, 1080);
+  assert.ok(closer > size * 1.8);
+});
