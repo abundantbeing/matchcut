@@ -12,6 +12,7 @@ export type KineticTransition = {
   kind: string;
   at?: readonly [number, number];
   zoom?: number;
+  glow?: number;
   angle?: number;
   edge?: number;
   from?: Subject;
@@ -246,7 +247,7 @@ export const kinetic = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: KineticTrans
         ctx.restore();
       }
       const streak = snapshot('kin-warp', ctx);
-      glowLayer(ctx, streak, 0.9 * room * pulse(u, 0.5, 0.2), H / 60, true);
+      glowLayer(ctx, streak, 0.9 * (tr.glow ?? 1) * room * pulse(u, 0.5, 0.2), H / 60, true);
       litFlash(ctx, flash * 0.16 * pulse(u, 0.5, 0.05));
       break;
     }

@@ -41,6 +41,7 @@ export type Transition = {
   pieces?: number;
   blend?: number;
   ramp?: number;
+  glow?: number;
 };
 
 export type EditOptions = {
