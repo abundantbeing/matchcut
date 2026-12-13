@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ffmpeg, LAUNCH_LOUDNESS, lagSeconds, loudness, loudnormFilter, pcm, probe, ToolError, videoInfo, type LoudnormTarget } from './ffmpeg.js';
 
@@ -14,6 +14,7 @@ export type MasterOptions = {
   maxrate?: string;
   phone?: string | false;
   phoneMb?: number;
+  allowTempScore?: boolean;
 };
 
 export type Check = { name: string; pass: boolean; detail: string };
@@ -22,11 +23,27 @@ export type MasterReport = { out: string; mb: number; duration: number; fps: num
 
 export const PHONE_MAX_KBPS = 6000;
 
+export const SCORE_SIDECAR = '.matchcut.json';
+
+export type ScoreSidecar = { source: string; use: 'temp' | 'final' };
+
+export const scoreSidecar = (audio: string): ScoreSidecar | null => {
+  const file = audio + SCORE_SIDECAR;
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as ScoreSidecar;
+  } catch {
+    return null;
+  }
+};
+
 export const PHONE_SCALE = "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)':flags=lanczos";
 
 export const master = (o: MasterOptions): MasterReport => {
   for (const [k, f] of [['video', o.video], ['audio', o.audio], ['cover', o.cover]] as const)
     if (f && !existsSync(f)) throw new ToolError(`--${k} ${f}: no such file`);
+  if (o.audio && scoreSidecar(o.audio)?.use === 'temp' && !o.allowTempScore)
+    throw new ToolError(`--audio ${o.audio} is a temp score from the code band: it is there to time the cut, not to ship. Score the film with real licensed music and sound (the score skill says how), or pass --allow-temp-score for a review copy.`);
   const target = o.loudness ?? LAUNCH_LOUDNESS;
   const hold = o.cover ? (o.hold ?? 0.5) : 0;
   const fade = o.fade ?? 0.2;
