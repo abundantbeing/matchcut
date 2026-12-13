@@ -12,6 +12,8 @@ export const MAX_STILL = 2.5;
 export const MAX_WORDS = 9;
 export const WORDS_PER_SECOND = 3;
 export const MAX_HARD_CUT_SHARE = 1 / 3;
+export const MAX_KIND_SHARE = 1 / 2;
+export const MIN_ENERGY_RANGE = 0.35;
 
 const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -129,7 +131,7 @@ export const RULES: Record<string, Rule> = {
       }
       if (!b.out) {
         hard += 1;
-        out.push({ rule: 'motivated-cuts', level: 'warn', message: 'Nothing carries this beat into the next one. Set out (iris, shape, zoom, glyph, wipe, whip, dissolve or cut) and say what carries across.', beat: b.id });
+        out.push({ rule: 'motivated-cuts', level: 'warn', message: `Nothing carries this beat into the next one. Set out (${TRANSITION_KINDS.join(', ')}) and say what carries across.`, beat: b.id });
       } else if (b.out === 'cut') {
         hard += 1;
         if (!b.carries) out.push({ rule: 'motivated-cuts', level: 'warn', message: 'A hard cut with nothing named in carries. Say what matches across it: a shape, a position, a colour or the beat of the music.', beat: b.id });
@@ -138,6 +140,38 @@ export const RULES: Record<string, Rule> = {
       }
     }
     if (hard / joins.length > MAX_HARD_CUT_SHARE) out.push({ rule: 'motivated-cuts', level: 'error', message: `${hard} of ${joins.length} joins are bare or hard cuts. Carry most beats into the next with a match: a shape, a camera move or a wipe.` });
+    return out;
+  },
+  'transition-variety': (s) => {
+    const kinds = sorted(s.beats)
+      .slice(0, -1)
+      .map((b) => b.out)
+      .filter((k): k is NonNullable<Beat['out']> => !!k && k !== 'cut');
+    if (kinds.length < 3) return [];
+    const out: Finding[] = [];
+    const counts = new Map<string, number>();
+    for (const k of kinds) counts.set(k, (counts.get(k) ?? 0) + 1);
+    for (const [k, n] of counts)
+      if (n / kinds.length > MAX_KIND_SHARE)
+        out.push({ rule: 'transition-variety', level: 'error', message: `${n} of ${kinds.length} joins are ${k}. A film that repeats one transition reads as a template; let each join come from what happens across it.` });
+    const list = sorted(s.beats);
+    for (let k = 1; k < list.length - 1; k += 1)
+      if (list[k].out && list[k].out !== 'cut' && list[k].out === list[k - 1].out)
+        out.push({ rule: 'transition-variety', level: 'warn', message: `Two ${list[k].out} joins in a row. Change one, or make the second a match on what the first set up.`, beat: list[k].id });
+    if (kinds.length >= 5 && counts.size < 3) out.push({ rule: 'transition-variety', level: 'warn', message: `${kinds.length} joins use only ${counts.size} kinds of transition.` });
+    return out;
+  },
+  'energy-arc': (s) => {
+    const list = sorted(s.beats).filter((b) => typeof b.energy === 'number');
+    if (list.length < 3) return [];
+    const e = list.map((b) => b.energy as number);
+    const max = Math.max(...e);
+    const min = Math.min(...e);
+    const out: Finding[] = [];
+    if (max - min < MIN_ENERGY_RANGE) out.push({ rule: 'energy-arc', level: 'warn', message: `Energy only moves between ${min.toFixed(2)} and ${max.toFixed(2)}. Give the film a quiet start, a peak and a landing.` });
+    const peak = e.lastIndexOf(max);
+    if (peak === 0) out.push({ rule: 'energy-arc', level: 'warn', message: 'The film peaks in its first beat and only falls after. Build to a climax later.', beat: list[0].id });
+    if (peak === e.length - 1 && e.length > 3) out.push({ rule: 'energy-arc', level: 'warn', message: 'The film ends on its peak with no landing for the brand or the line.', beat: list[peak].id });
     return out;
   },
   'muted-autoplay': (s) => {
