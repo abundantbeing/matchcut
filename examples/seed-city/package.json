@@ -1,0 +1,11 @@
+{
+  "name": "matchcut-seed-city",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "matchcut direct concept.json",
+    "check": "matchcut check film.mjs",
+    "joins": "matchcut joins film.mjs --out out/joins.png",
+    "render": "matchcut render film.mjs --out out/film.mp4"
+  }
+}
