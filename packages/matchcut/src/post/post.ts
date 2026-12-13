@@ -96,6 +96,33 @@ export const measureLabel = (ctx: Ctx2D, l: Label, fonts: LabelFonts | string): 
   return w;
 };
 
+const drawRevealed = (ctx: Ctx2D, l: Label): void => {
+  const words = l.text.split(' ');
+  const space = ctx.measureText(' ').width;
+  const widths = words.map((w) => ctx.measureText(w).width);
+  const total = widths.reduce((s, w) => s + w, 0) + space * (words.length - 1);
+  let x = l.align === 'center' ? l.x - total / 2 : l.align === 'right' ? l.x - total : l.x;
+  const top = l.y - l.size * 0.62;
+  const box = l.size * 1.24;
+  const base = l.alpha;
+  ctx.textAlign = 'left';
+  words.forEach((w, k) => {
+    const p = Math.max(0, Math.min(1, l.reveal?.[k] ?? 1));
+    if (p > 0) {
+      ctx.save();
+      ctx.beginPath();
+      if (l.entrance === 'wipe') ctx.rect(x - l.size * 0.1, top + box * (1 - p), widths[k] + l.size * 0.2, box * p);
+      else ctx.rect(x - l.size * 0.1, top - l.size * 0.1, widths[k] + l.size * 0.2, box + l.size * 0.2);
+      ctx.clip();
+      const dy = l.entrance === 'rise' ? (1 - p) * box : l.entrance === 'fade' ? (1 - p) * l.size * 0.08 : 0;
+      ctx.globalAlpha = l.entrance === 'fade' ? base * p : base;
+      ctx.fillText(w, x, l.y + dy);
+      ctx.restore();
+    }
+    x += widths[k] + space;
+  });
+};
+
 export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, fonts: LabelFonts | string): void => {
   for (const l of field.labels) {
     ctx.save();
@@ -104,7 +131,8 @@ export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, fonts: La
     ctx.textAlign = l.align;
     ctx.textBaseline = 'middle';
     ctx.fillStyle = css(colorOf(palette, l.mat, 2));
-    ctx.fillText(l.text, l.x, l.y);
+    if (l.reveal) drawRevealed(ctx, l);
+    else ctx.fillText(l.text, l.x, l.y);
     ctx.restore();
   }
 };
