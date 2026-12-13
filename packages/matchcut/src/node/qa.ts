@@ -9,6 +9,7 @@ export type QaOptions = {
   margin?: number;
   maxStill?: number;
   maxFlashesPerSecond?: number;
+  maxFlat?: number;
   loudnessTarget?: number;
   width?: number;
 };
@@ -66,6 +67,36 @@ export const edgeTouches = (f: Uint8Array, w: number, h: number, margin: number,
   side('left', mx, h, (line, k) => lit(line, k));
   side('right', mx, h, (line, k) => lit(w - 1 - line, k));
   return out;
+};
+
+export const flatShare = (f: Uint8Array, w: number, h: number, block = 8, minLevel = 24, maxSpread = 4, bin = 8): number => {
+  const cols = Math.floor(w / block);
+  const rows = Math.floor(h / block);
+  const means = new Float32Array(cols * rows);
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      let sum = 0;
+      for (let y = r * block; y < (r + 1) * block; y += 1) {
+        for (let x = c * block; x < (c + 1) * block; x += 1) sum += f[y * w + x];
+      }
+      means[r * cols + c] = sum / (block * block);
+    }
+  }
+  const tones = new Map<number, number>();
+  for (let r = 1; r < rows - 1; r += 1) {
+    for (let c = 1; c < cols - 1; c += 1) {
+      const m = means[r * cols + c];
+      if (m < minLevel) continue;
+      const near = [means[r * cols + c - 1], means[r * cols + c + 1], means[(r - 1) * cols + c], means[(r + 1) * cols + c]];
+      if (near.some((n) => Math.abs(n - m) > maxSpread)) continue;
+      const key = Math.round(m / bin);
+      tones.set(key, (tones.get(key) ?? 0) + 1);
+    }
+  }
+  let best = 0;
+  for (const [key, n] of tones) best = Math.max(best, n + (tones.get(key + 1) ?? 0));
+  const inner = Math.max(1, (cols - 2) * (rows - 2));
+  return best / inner;
 };
 
 export const qa = (o: QaOptions): QaReport => {
@@ -137,6 +168,18 @@ export const qa = (o: QaOptions): QaReport => {
     }
   }
 
+  const maxFlat = o.maxFlat ?? 0.25;
+  let wallFrom = -1;
+  for (const k of samples) {
+    const wall = k < frames.length && flatShare(frames[k], w, h) > maxFlat;
+    if (wall && wallFrom < 0) wallFrom = k;
+    if (!wall && wallFrom >= 0) {
+      const len = (k - wallFrom) / fps;
+      if (len >= 0.5) findings.push({ check: 'walls', level: 'warn', at: t(wallFrom), detail: `one flat lit tone fills over ${Math.round(maxFlat * 100)}% of the frame for ${len.toFixed(1)} s; the camera is likely inside or against geometry` });
+      wallFrom = -1;
+    }
+  }
+
   if (info.audio) {
     const l = loudness(o.file);
     const target = o.loudnessTarget ?? -14;
@@ -144,7 +187,7 @@ export const qa = (o: QaOptions): QaReport => {
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'flashes', 'edges', ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const names = ['cover-first', 'black', 'still', 'flashes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
