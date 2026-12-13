@@ -109,7 +109,7 @@ Brief your agent like a director:
 | For | Needs |
 |---|---|
 | Prompting only (`keyframes`, `clip-prompts`) | Nothing. Your image and video models of choice |
-| Recording (`ui-reel`) | Node 20+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
+| Recording (`ui-reel`) | Node 22+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
 | The film | Remotion 4 (`npm install` in `templates/reel`) |
 | Music | Python with numpy, scipy and soundfile (and ffmpeg to mix in a produced song) |
 

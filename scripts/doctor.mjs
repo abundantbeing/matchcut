@@ -17,7 +17,7 @@ const run = (cmd) => {
 };
 
 const major = Number(process.versions.node.split('.')[0]);
-major >= 20 ? ok('Node', process.version) : miss('Node 20+', 'runs the recorder and Remotion', 'install Node 20 or newer');
+major >= 22 ? ok('Node', process.version) : miss('Node 22+', 'runs the recorder, the engine and Remotion', 'install Node 22 or newer');
 
 const py = ['python3', 'python', 'py -3'].map((c) => [c, run(`${c} --version`)]).find(([, v]) => v);
 if (!py) {

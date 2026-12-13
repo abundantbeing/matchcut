@@ -55,7 +55,7 @@ const commands = {
   async doctor() {
     const node = await load('node/index.js');
     const rows = [
-      ['node', Number(process.versions.node.split('.')[0]) >= 20, process.versions.node, 'install Node 20 or newer'],
+      ['node', Number(process.versions.node.split('.')[0]) >= 22, process.versions.node, 'install Node 22 or newer'],
       ['ffmpeg', node.has('ffmpeg'), 'on PATH', 'install ffmpeg (https://ffmpeg.org/download.html)'],
       ['ffprobe', node.has('ffprobe'), 'on PATH', 'ships with ffmpeg'],
     ];
