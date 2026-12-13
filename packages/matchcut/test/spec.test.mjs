@@ -106,3 +106,16 @@ test('joins with nothing to carry them are flagged, and bare cuts past a third f
   s.beats[3].out = 'spin';
   assert.ok(mc.checkFilm(s, ['motivated-cuts']).some((x) => x.beat === 'proof' && /Unknown transition/.test(x.message)));
 });
+
+test('a cue sheet marks the moves, the first hero hit and the lockup for real sound', () => {
+  const s = { ...good(), beats: good().beats.map((b) => (b.id === 'cta' ? { ...b, showsBrand: true } : b)) };
+  const c = mc.cuesFromFilm(s);
+  assert.equal(c.total, mc.totalFrames(s));
+  assert.equal(c.acts.reveal.from, 120);
+  assert.equal(c.cue.drop, 120);
+  assert.equal(c.cue.lockup, mc.toFrames(s, 22 + mc.LOCKUP_DELAY));
+  const kinds = c.events.map((e) => e.kind);
+  assert.deepEqual(kinds.filter((k) => k === 'whoosh').length, 2);
+  assert.ok(kinds.includes('riser') && kinds.includes('hit') && kinds.includes('bell'));
+  assert.ok(c.events.every((e, k, all) => k === 0 || all[k - 1].f <= e.f), 'events are in time order');
+});
