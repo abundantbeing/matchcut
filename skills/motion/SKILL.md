@@ -52,6 +52,10 @@ npm run check && npm run render && npm run sheet && npm run qa
    | an image or video model | the `keyframes` and `clip-prompts` skills for a generated cold open; `maskFromImage` a still |
    | music | fit the cut to it with the `score` skill; `npx matchcut cues film.mjs` writes the cue sheet for the sound |
 
+   A prompt can name any subject: chess pieces, a carved wall, a statue. Build it as a lit mesh with depth and
+   one type system from `references/subjects-and-meshes.md`, which also lists the free 3D sources and their
+   licences.
+
 7. **Look before rendering it all.** `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
 8. **Joins, render, sheet, QA.** `npx matchcut joins film.mjs`, `npm run render`, `npm run sheet`, `npm run qa`.
