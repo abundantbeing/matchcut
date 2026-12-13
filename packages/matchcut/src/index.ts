@@ -18,3 +18,4 @@ export * from './spec/index.js';
 export * from './render/index.js';
 export * from './ui/index.js';
 export * from './camera/grammar.js';
+export * from './mesh/index.js';
