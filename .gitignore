@@ -8,3 +8,4 @@ Thumbs.db
 examples/demo/film/public/scenes/*.mp4
 examples/demo/music/
 .lint-private.json
+dist/

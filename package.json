@@ -1,0 +1,15 @@
+{
+  "name": "matchcut-repo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w matchcut",
+    "test": "npm test -w matchcut",
+    "lint": "node scripts/lint.mjs",
+    "lint:commits": "node scripts/lint.mjs --commits origin/main..HEAD",
+    "check": "npm run lint && npm run build && npm test"
+  }
+}
