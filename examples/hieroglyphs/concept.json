@@ -1,0 +1,59 @@
+{
+  "title": "The Voice of Stone",
+  "claim": "Every sign was once a voice.",
+  "prompt": "an exhibition film about Egyptian hieroglyphs: the carved writing wakes up",
+  "look": "smooth",
+  "duration": 14,
+  "format": "landscape",
+  "platforms": [
+    "site"
+  ],
+  "cards": [
+    "inside-out",
+    "long-hold"
+  ],
+  "beats": [
+    {
+      "id": "eye",
+      "action": "calm",
+      "idea": "raking light crawls across one carved eye, so close it fills the frame",
+      "copy": "The Voice of Stone",
+      "kind": "cover",
+      "showsBrand": true,
+      "subject": "eye",
+      "out": "continue",
+      "weight": 1.2
+    },
+    {
+      "id": "wall",
+      "action": "reveal",
+      "idea": "pull back from the eye until it is one sign on a wall too big for the frame; the signs light up one by one and ignite",
+      "subject": "wall",
+      "out": "continue",
+      "weight": 1.3
+    },
+    {
+      "id": "wake",
+      "action": "impact",
+      "idea": "every lit sign lifts off the stone as light",
+      "subject": "light",
+      "out": "warp"
+    },
+    {
+      "id": "flight",
+      "action": "travel",
+      "idea": "the camera rides the river of light out of the temple",
+      "subject": "light",
+      "out": "match"
+    },
+    {
+      "id": "line",
+      "action": "lockup",
+      "idea": "the light settles into one carved line and the claim rises out of it",
+      "copy": "Every sign was once a voice.",
+      "kind": "end",
+      "showsBrand": true,
+      "subject": "light"
+    }
+  ]
+}
