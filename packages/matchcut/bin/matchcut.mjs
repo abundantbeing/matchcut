@@ -26,7 +26,7 @@ Usage: matchcut <command> [options]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
   master --video v.mp4       cover first, -14 LUFS, H.264 and a phone copy
-         [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28]
+         [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28 --allow-temp-score]
 
 Docs: ${pkg.homepage}`;
 
@@ -38,7 +38,7 @@ const opt = (name, fallback) => {
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
 };
 const flag = (name) => rest.includes(`--${name}`);
-const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone']);
+const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score']);
 const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
 const fail = (message) => {
   console.error(`matchcut: ${message}`);
@@ -255,6 +255,7 @@ const commands = {
       fade: Number(opt('fade', 0.2)),
       phoneMb: Number(opt('phone-mb', 28)),
       phone: flag('no-phone') ? false : undefined,
+      allowTempScore: flag('allow-temp-score'),
     });
     console.log(`${r.out}: ${r.mb} MB, ${r.duration.toFixed(2)} s${r.phone ? `; phone copy ${r.phone.file} ${r.phone.mb} MB` : ''}`);
     process.exit(printChecks(r.checks) ? 0 : 1);
