@@ -7,15 +7,15 @@
 </h1>
 
 <p align="center">
-  <b>Agent skills for product films that look made by a studio.</b><br>
-  Your real product recorded at a smooth 60 fps and cut like a trailer, with its own music.<br>
-  Opening on a title made in code that match-cuts into your product, or on generated shots if you want a story.
+  <b>A motion engine and agent skills for launch, feature and brand films that look made by a studio.</b><br>
+  Worlds lit in 3D and drawn as ASCII, dither, halftone, scan lines or clean 3D, with a real camera and its own music.<br>
+  Made in code alone, from your real product recorded at a smooth 60 fps, or from generated shots if you want a story.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111?style=flat" alt="MIT license"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Agent_Skills-compatible-111?style=flat" alt="Agent Skills compatible"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code_%2F_Codex_%2F_Hermes-install-3D5BFF?style=flat" alt="Install for Claude Code, Codex or Hermes"></a>
+  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Agent_Skills-compatible-111?style=flat" alt="Agent Skills compatible"></a>
+  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Claude_Code_%2F_Codex_%2F_Hermes-install-3D5BFF?style=flat" alt="Install for Claude Code, Codex or Hermes"></a>
   <a href="skills/clip-prompts/references/models"><img src="https://img.shields.io/badge/video_models-9-111?style=flat" alt="9 video model guides"></a>
 </p>
 
@@ -29,6 +29,12 @@
 Ask a coding agent for a product video and you usually get one of two things: a screen recording with zooms, or
 motion graphics that look like a slide deck. matchcut gives your agent the way a small studio works instead.
 
+- **Films made in code, in any look.** The [`matchcut`](packages/matchcut) package lights a 3D world (stars, a
+  planet, a city, tunnels, particle swarms that fly into your name, your logo extruded, any shape you can write as a
+  distance field) and paints it as ASCII, dither, pixel, halftone, scan lines or clean shaded 3D. A real camera moves
+  through it with film grammar: push, dolly, orbit, crane back, rush through, fall. A film is a short spec of beats,
+  and the same package checks it against launch-film rules, writes its score, renders it with ffmpeg, checks every
+  frame and masters it for X, LinkedIn, YouTube, Shorts, Reels and TikTok. Free, MIT, no account.
 - **The real product, filmed properly.** A headless recorder slows the page's clocks while it records, so every
   frame of every animation lands: 60 fps footage at twice the resolution, the cursor redrawn crisp, demo data that
   is never your real account.
@@ -43,7 +49,25 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
   cut, included (a public-domain kit, sounds made in code, prompts for any sound-effect tool, or a local `earshot` 0.4 launch kit with bed-relative leveling and `earshot critique` scoring), never the same twice,
   with a layered hit on each hero; a mix measured for loudness and headroom, every sound starting on its frame, a render measured before delivery (pace, loudness, heroes on their hits), and a trailer voiceover if you want one.
 
-## Install
+## Start a film in code
+
+`matchcut new` writes a film project: the beats in `film.json`, the brand in `brand.json` and the camera and worlds
+in `shots.mjs`. Add `--remotion` for a Remotion project instead. `matchcut brand` reads the real colours, fonts and
+mark from a repo or a site, `check` holds the film to the launch-film rules, `qa` checks every rendered frame, and
+`master` puts the cover first and sets the loudness for the platforms.
+
+```bash
+npx matchcut new my-film
+cd my-film && npm install
+npx matchcut brand ../my-app
+npm run check
+npm run render && npm run qa
+npx matchcut master --video out/film.mp4 --audio soundtrack.wav --cover out/frame-00015.png
+```
+
+The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
+
+## Install the skills
 
 **Any agent, with the skills CLI:**
 
@@ -68,6 +92,11 @@ cd matchcut
 node scripts/doctor.mjs # says what is missing and what each piece is for
 ```
 
+The installer links every skill for Claude Code, Codex and Hermes, the ones you have. `--targets claude,agents` picks
+the agents (`agents` is `~/.agents/skills`), `--only motion,deliver` picks the skills, `--dest <folder>` links into any
+folder, `--list` shows what is linked and `--uninstall` takes the links out again. On Windows the same flags are
+`-Targets`, `-Only`, `-Dest`, `-List`, `-Uninstall` and `-Help`.
+
 ## Use it
 
 Brief your agent like a director:
@@ -85,6 +114,9 @@ Brief your agent like a director:
 | Skill | What it does |
 |---|---|
 | [`matchcut`](skills/matchcut/SKILL.md) | Start here. Picks the film (product reel, matchcut film, story short), writes the beats, enforces bespoke Cover photos and 3-5 s visual velocity, runs the two-pass polish loop, delivers the master, a phone preview, social cuts and a letterbox spec |
+| [`motion`](skills/motion/SKILL.md) | Films made in code with the `matchcut` package, for any brand, with or without footage, music or image generation: picks a look that fits the brand and the feature (ASCII, dither, halftone, pixel, scan lines, clean 3D), builds the worlds and the camera moves, writes the beats and checks every frame |
+| [`brand-kit`](skills/brand-kit/SKILL.md) | Reads the real brand from a repo or a site into `brand.json` (name, colours, fonts, the mark), checks the contrast of each colour in every look, and fills the gaps honestly |
+| [`deliver`](skills/deliver/SKILL.md) | Masters a rendered film: the cover frame first, -14 LUFS, H.264 with BT.709 colour for each platform, a phone copy, frame QA (black openings, frozen holds, flashing, the edges, walls, loudness) and contact sheets |
 | [`keyframes`](skills/keyframes/SKILL.md) | Image prompts for film stills: style blocks that read as a real medium, a cast line-up first, composition rules, the hero object, three-frame moves for video models. Notes for GPT Image, Midjourney, Flux, Gemini and Seedream |
 | [`clip-prompts`](skills/clip-prompts/SKILL.md) | Video prompts that carry the whole story, first and last frames, lengths, and a table of fixes for extra limbs, duplicate characters, morphs and warped text. Guides for MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma and LTX |
 | [`ui-reel`](skills/ui-reel/SKILL.md) | The recorder (slow-motion capture, 60 fps, redrawn cursor, phone takes, storyboards, rehearsal runs) and a Remotion template with `Cover.tsx` + `embed-cover.mjs`, `MotionKit.tsx` (`Stage3D`, `UiSpotlight`, `KineticCard`, `DepthCascade3D`), a title intro made in code, the virtual camera, captions, cut blooms, a phone frame, an end card and a timeline check |
@@ -109,6 +141,7 @@ Brief your agent like a director:
 | For | Needs |
 |---|---|
 | Prompting only (`keyframes`, `clip-prompts`) | Nothing. Your image and video models of choice |
+| Films made in code (`motion`, `deliver`) | Node 22+ and ffmpeg. `npm install matchcut` brings the canvas renderer |
 | Recording (`ui-reel`) | Node 22+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
 | The film | Remotion 4 (`npm install` in `templates/reel`) |
 | Music | Python with numpy, scipy and soundfile (and ffmpeg to mix in a produced song) |
