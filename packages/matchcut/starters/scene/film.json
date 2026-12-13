@@ -1,0 +1,15 @@
+{
+  "title": "Launch film",
+  "claim": "Say what changed in one line",
+  "fps": 30,
+  "format": "landscape",
+  "platforms": ["x", "linkedin"],
+  "url": "example.com",
+  "beats": [
+    { "id": "cover", "kind": "cover", "start": 0, "duration": 1, "showsBrand": true, "look": "ascii", "camera": "push" },
+    { "id": "hook", "kind": "hook", "start": 1, "duration": 2.6, "copy": "Your product, in one sharp line.", "look": "dither", "camera": "rush" },
+    { "id": "reveal", "kind": "reveal", "start": 3.6, "duration": 3.6, "copy": "Say what changed in one line", "hero": true, "look": "ascii", "camera": "orbit" },
+    { "id": "feature", "kind": "feature", "start": 7.2, "duration": 3.4, "copy": "Show the feature doing its job", "look": "halftone", "camera": "dolly" },
+    { "id": "cta", "kind": "cta", "start": 10.6, "duration": 3.4, "copy": "Try it today", "showsBrand": true, "look": "smooth", "camera": "crane" }
+  ]
+}
