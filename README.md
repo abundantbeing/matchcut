@@ -69,6 +69,18 @@ npm run render && npm run qa
 npx matchcut master --video out/film.mp4 --audio soundtrack.wav --cover out/frame-00015.png
 ```
 
+Start from an idea instead of a product, and the director plans an original film for it: two cards that change how
+the subject is seen, a camera move per beat and a join per beat that fits what happens on screen, different on every
+seed. `joins` then reads every join from the frames and fails one that lands flat or blows out.
+
+```bash
+npx matchcut direct concept.json      # "a moon exploding": cards, timings, camera moves and joins
+npx matchcut joins film.mjs           # stills across every join and how hard each one lands
+```
+
+[examples/moon](examples/moon), [examples/seed-city](examples/seed-city) and [examples/message](examples/message)
+are three prompts built this way in three looks.
+
 The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
 
 ## Install the skills
