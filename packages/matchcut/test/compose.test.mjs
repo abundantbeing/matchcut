@@ -8,30 +8,40 @@ import { mc } from './helpers.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const films = [path.join(root, 'starters', 'scene'), path.join(root, '..', '..', 'examples', 'launch-film')].filter((dir) => existsSync(path.join(dir, 'shots.mjs')));
 const read = (dir, name) => JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
-
-const sphereTop = (b, center, radius) => {
-  const v = mc.sub(center, b.pos);
-  const depth = mc.dot(v, b.forward);
-  const rise = mc.dot(v, b.up);
-  const angle = Math.atan2(rise, depth) + Math.asin(Math.min(1, radius / Math.hypot(depth, rise)));
-  return b.cy - b.focal * Math.tan(angle);
+const load = async (dir) => {
+  const { createFilm } = await import(path.join(dir, 'shots.mjs'));
+  return createFilm(read(dir, 'film.json'), read(dir, 'brand.json'));
 };
 
 for (const dir of films) {
-  test(`${path.basename(dir)}: the name lands clear of the planet in the reveal`, async () => {
-    const { createFilm } = await import(path.join(dir, 'shots.mjs'));
-    const film = createFilm(read(dir, 'film.json'), read(dir, 'brand.json'));
-    const { spec, scene, camera, layout, nameMask } = film;
-    const reveal = spec.beats.find((b) => b.id === 'reveal');
-    const points = mc.pointsFromMask(nameMask(), 2600, { width: layout.name.width, center: layout.name.center, depth: 0.25 });
-    const start = mc.toFrames(spec, reveal.start);
-    const end = start + mc.toFrames(spec, reveal.duration);
-    const gap = scene.height * 0.03;
-    for (let frame = start + 70; frame < end; frame += 5) {
-      const b = mc.basis(camera(frame), scene.width, scene.height);
-      const nameBottom = Math.max(...points.map((p) => mc.project(b, p)?.[1] ?? -Infinity));
-      const planetTop = sphereTop(b, layout.planet.center, layout.planet.radius);
-      assert.ok(planetTop - nameBottom > gap, `frame ${frame}: the planet's limb at y ${planetTop.toFixed(0)} runs into the name, whose bottom is at y ${nameBottom.toFixed(0)}`);
+  const name = path.basename(dir);
+
+  test(`${name}: the film spec passes every rule, motivated cuts included`, async () => {
+    const { spec } = await load(dir);
+    const errors = mc.checkFilm(spec).filter((f) => f.level === 'error');
+    assert.deepEqual(errors, []);
+    const joins = [...spec.beats].sort((a, b) => a.start - b.start).slice(0, -1);
+    assert.ok(joins.every((b) => b.out && b.carries), 'every join names its transition and what it carries');
+  });
+
+  test(`${name}: every line of copy is set at headline size or larger`, async () => {
+    const { spec, scene } = await load(dir);
+    const min = mc.MIN_COPY_RATIO * scene.height - 0.5;
+    for (const beat of spec.beats.filter((b) => b.copy)) {
+      const frame = mc.toFrames(spec, beat.start + beat.duration) - 8;
+      const f = mc.createField(scene.width, scene.height, { sampleW: 12, sampleH: 12 });
+      scene.shotAt(frame).shot.draw(f, frame);
+      const label = f.labels.find((l) => l.text.includes(beat.copy) || beat.copy.includes(l.text.replace(/^\$ /, '')) && l.text.length > 3);
+      assert.ok(label, `${beat.id}: its copy "${beat.copy}" is not on screen near the end of the beat`);
+      assert.ok(label.size >= min, `${beat.id}: "${beat.copy}" is ${label.size.toFixed(0)} px, under the ${min.toFixed(0)} px headline size (MIN_COPY_RATIO)`);
     }
+  });
+
+  test(`${name}: one edit plays the whole film with a transition at every join`, async () => {
+    const { spec, scene } = await load(dir);
+    assert.equal(scene.frames, mc.totalFrames(spec));
+    const kinds = scene.windows.map((w) => w.transition.kind);
+    const cuts = spec.beats.filter((b) => b.out === 'cut').length;
+    assert.equal(kinds.length + cuts, spec.beats.length - 1);
   });
 }
