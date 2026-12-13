@@ -19,8 +19,19 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   first 3 seconds, the brand shown, copy short and readable, no long holds, heroes on bar lines, ends on an action,
   platform format and length, words for muted autoplay) and `checkBrand` (contrast of ink and primary, a dark
   ground, accent and danger apart from the primary, a name and a mark). `beatAt` finds the beat under any frame.
-- **Score plan:** `scoreFromFilm` writes the score skill's `score.json` from the beats, with energy per beat, hits on
-  heroes, a stop before the first reveal and an end, in a key and palette steered away from past films.
+- **The edit (`edit`, `filmEdit`):** shots join through real transitions instead of hard cuts: `iris`, `shape` (a
+  mask such as the wordmark opens onto the next shot), `zoom` (the camera flies into the next frame), `glyph` (the
+  picture breaks into characters that resolve as the next one), `wipe`, `whip`, `dissolve` and `cut`. A beat names how
+  it leaves (`out`) and what carries across (`carries`); `checkFilm` warns on a join with no reason and fails a film
+  where more than a third of the joins are hard cuts (`motivated-cuts`).
+- **UI kit and type:** `text`, `panel`, `terminal` (typed lines with a cursor), `checklist`, `browser`, `button`,
+  `pointer`, `counter`, `timecode`, `hud` and `morph`, drawn into the field so every look paints them. A type scale
+  (`TYPE_RATIOS`, display to micro) keeps copy at least `head` size, which a test holds for the starter and the
+  example. Space Grotesk ships as the display font next to Space Mono.
+- **Sound brief:** `cuesFromFilm` and `matchcut cues` write `cues.json` for real music and sound design: the acts, a
+  whoosh on each moving transition, a hit on every hero with a riser into the drop, and the lockup bell.
+- **Temp score plan:** `scoreFromFilm` writes the code band's `score.json` from the beats, for timing a cut. The code
+  band marks what it writes as a temp track and `master` refuses it unless `--allow-temp-score`.
 - **Node (`matchcut/node`):** render a scene straight to H.264 with BT.709 colour through `@napi-rs/canvas`, contact
   sheets and stills, a brand scan of a repo or a URL, frame QA (a cover frame first, black, long holds, flashing,
   a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak), and `master`: cover first, two-pass -14 LUFS
@@ -28,7 +39,7 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Remotion (`matchcut/remotion`, optional):** `LightCanvas`, `SafeArea` and `keepInside`, `GlassPanel`, `Pin3D`,
   `DecodeText`, `KineticLine`, `BeatSequence` and `useBeat`.
 - **The `matchcut` command:** `doctor`, `new` (a starter driven by `film.json` and `brand.json`, with `--remotion` for
-  the same shots in Remotion), `brand`, `check`, `score` (remembers past scores), `render`, `looks` (one frame in every
+  the same shots in Remotion), `brand`, `check`, `cues`, `score` (a temp track plan that remembers past ones), `render`, `looks` (one frame in every
   look), `sheet`, `qa` and `master`.
 - **Skills:** `motion` (looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
@@ -37,7 +48,10 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
   executable and a plugin manifest that drifts from the skills; tests that run the README example and check what the
   npm package ships.
-- **Changed:** Node 22 or newer is required (Node 20 is past its end of life). The score and ui-reel scripts carry no
+- **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
+  because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
+  first, a produced song second, and the code band last, as a temp track. Node 22 or newer is required (Node 20 is
+  past its end of life). The score and ui-reel scripts carry no
   comments; what they said is in `skills/score/references/scripts.md` and `skills/ui-reel/references/rig.md`.
   `./install.sh` is executable again and both installers print their help from code.
 
