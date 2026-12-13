@@ -4,7 +4,7 @@ A look paints the light field. The same shots work in every look, so pick by fee
 
 | Look | Reads as | Fits | Tune |
 |---|---|---|---|
-| `ascii` | a terminal, code, hacker films, data | developer tools, CLIs, AI agents, security, infra | `cell` (12 to 18), `contrast`, `edge` (outline glyphs), `ramp`, `onTwos` for a stop-motion beat |
+| `ascii` | a terminal, code, hacker films, data | developer tools, CLIs, AI agents, security, infra | `cell` (12 to 18), `contrast`, `edge` (off by default; 0.25 to 0.4 swaps in outline glyphs at hard edges, which reads as letter noise below a cell of 20), `ramp`, `onTwos` for a stop-motion beat |
 | `dither` | print, early Mac, game boy, editorial | design tools, indie apps, retro brands, anything monochrome | `pixel` (3 to 6), `pattern` (`bayer8`, `floyd`, `atkinson`), `levels` 2 to 4 |
 | `pixel` | a game, a chip, a sprite | games, consumer apps, playful launches | `pixel` (6 to 12), `levels` |
 | `halftone` | a poster, a magazine, a comic | marketing, media, commerce, brands with print roots | `cell` (8 to 14), `shape` (`dot`, `square`, `diamond`), `max` |
