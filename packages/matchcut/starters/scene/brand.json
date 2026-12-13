@@ -1,5 +1,1 @@
-{
-  "name": "Product",
-  "colors": { "bg": "#07080c", "ink": "#e8ecf2", "primary": "#5b8cff", "accent": "#ffd166", "danger": "#ff4d6d" },
-  "fonts": { "display": "Space Mono", "mono": "Space Mono", "body": "Space Mono" }
-}
+{"name": "Product", "colors": {"bg": "#07080c", "ink": "#e8ecf2", "primary": "#5b8cff", "accent": "#ffd166", "danger": "#ff4d6d"}, "fonts": {"display": "Space Grotesk", "mono": "Space Mono", "body": "Space Grotesk"}}
