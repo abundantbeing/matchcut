@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mc } from './helpers.mjs';
+
+const good = () => ({
+  title: 'Demo',
+  claim: 'Films from code.',
+  fps: 30,
+  format: 'landscape',
+  platforms: ['x'],
+  bpm: 120,
+  url: 'example.com',
+  beats: [
+    { id: 'cover', kind: 'cover', start: 0, duration: 0.5, showsBrand: true },
+    { id: 'hook', kind: 'hook', start: 0.5, duration: 3.5, copy: 'Your launch, rendered.', hero: false },
+    { id: 'reveal', kind: 'reveal', start: 4, duration: 8, hero: true },
+    { id: 'proof', kind: 'proof', start: 12, duration: 10, copy: 'Six looks. One camera.' },
+    { id: 'cta', kind: 'cta', start: 22, duration: 4, copy: 'npx matchcut new' },
+  ],
+});
+
+const rules = (findings) => findings.map((f) => f.rule);
+
+test('a well formed film passes', () => {
+  const findings = mc.checkFilm(good());
+  assert.deepEqual(findings.filter((f) => f.level === 'error'), []);
+  assert.ok(mc.passes(findings));
+});
+
+test('a late hook is an error', () => {
+  const s = good();
+  s.beats[1].kind = 'problem';
+  s.beats[1].copy = undefined;
+  s.beats[2].hero = false;
+  s.beats[3].start = 12;
+  const findings = mc.checkFilm(s);
+  assert.ok(rules(findings).includes('hook-early'));
+  assert.equal(mc.passes(findings), false);
+});
+
+test('copy that cannot be read in time is an error', () => {
+  const s = good();
+  s.beats[1].copy = 'one two three four five six seven eight nine ten eleven twelve';
+  assert.ok(rules(mc.checkFilm(s)).includes('copy-length'));
+});
+
+test('hero beats off the bar line are flagged', () => {
+  const s = good();
+  s.beats[2].start = 4.3;
+  s.beats[1].duration = 3.8;
+  assert.ok(rules(mc.checkFilm(s)).includes('heroes-on-bars'));
+});
+
+test('films over the platform limit are an error', () => {
+  const s = good();
+  s.beats[4].duration = 200;
+  const f = mc.checkFilm(s).find((x) => x.rule === 'platform-length');
+  assert.equal(f.level, 'error');
+});
+
+test('gaps, missing cover and missing call to action are flagged', () => {
+  const s = good();
+  s.beats.shift();
+  s.beats[0].start = 0;
+  s.beats[2].start = 13;
+  s.beats.pop();
+  const r = rules(mc.checkFilm(s));
+  for (const rule of ['cover-first', 'beat-continuity', 'ends-on-action', 'brand-early']) assert.ok(r.includes(rule), rule);
+});
+
+test('safe rects shrink for vertical platforms and keep a margin everywhere', () => {
+  const v = mc.safeRect(mc.FORMATS.vertical, ['reels']);
+  assert.ok(v.y >= 1920 * 0.14 && v.h <= 1920 * 0.51 + 1);
+  const l = mc.safeRect(mc.FORMATS.landscape, ['x']);
+  assert.ok(Math.abs(l.x - 1920 * mc.EDGE_MARGIN) < 1e-9);
+});
