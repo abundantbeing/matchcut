@@ -51,3 +51,15 @@ test('Bayer matrices hold every threshold once', () => {
     assert.equal(seen.size, size * size);
   }
 });
+
+test('ascii draws a clean density ramp by default, with no stray letters', () => {
+  const f = mc.createField(320, 180, mc.ascii().geometry());
+  mc.march(f, mc.aim([0.6, 0.4, -4], [0, 0, 0]), mc.scene([{ sdf: mc.box([1, 0.7, 0.3], 0.05), mat: mc.MAT.brand }]));
+  const ramp = ' .:-=+*#%@';
+  const cells = mc.resolveAscii(f);
+  assert.ok(cells.length > 50);
+  const stray = cells.filter((c) => !ramp.includes(c.ch));
+  assert.deepEqual(stray.map((c) => c.ch).slice(0, 10), []);
+  const edged = mc.resolveAscii(f, { edge: 0.34 });
+  assert.ok(edged.some((c) => !ramp.includes(c.ch)), 'edge still opts in to outline glyphs');
+});

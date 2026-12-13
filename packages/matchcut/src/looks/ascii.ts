@@ -15,6 +15,8 @@ export type AsciiOptions = {
   onTwos?: boolean;
 };
 
+export const ASCII_EDGE_OFF = 2;
+
 type Prepared = { chars: string[]; shapes: Float32Array; norms: Float32Array };
 
 let prepared: Prepared | null = null;
@@ -45,7 +47,7 @@ export const resolveAscii = (field: Field, opts: AsciiOptions = {}, frame = 0): 
   const per = GLYPH_SUB_X * GLYPH_SUB_Y;
   const contrastK = opts.contrast ?? 1.7;
   const ditherK = opts.dither ?? 0.16;
-  const edgeK = opts.edge ?? 0.34;
+  const edgeK = opts.edge ?? ASCII_EDGE_OFF;
   const floor = opts.floor ?? 0.045;
   const rampChars = opts.ramp ?? ' .:-=+*#%@';
   const cellCols = Math.floor(field.cols / GLYPH_SUB_X);
