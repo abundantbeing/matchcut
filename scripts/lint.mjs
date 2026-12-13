@@ -195,6 +195,9 @@ const rules = {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
   },
+  'no-hosted-ci': (file) => {
+    report('no-hosted-ci', file, 1, 'this repo runs no hosted CI: its checks run locally with npm run lint, build and test');
+  },
   'shebang-executable': (file, text) => {
     if (text.startsWith('#!') && !executable(file)) report('shebang-executable', file, 1, 'a script with a shebang must be executable: git update-index --chmod=+x');
   },

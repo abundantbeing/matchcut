@@ -115,5 +115,13 @@
       ".claude-plugin/marketplace.json"
     ],
     "exclude": []
+  },
+  "no-hosted-ci": {
+    "include": [
+      ".github/workflows/**/*",
+      ".gitlab-ci.yml",
+      ".circleci/**/*",
+      "azure-pipelines.yml"
+    ]
   }
 }
