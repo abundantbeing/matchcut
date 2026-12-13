@@ -66,3 +66,46 @@ test('swarm particles arrive at their targets', () => {
   const p = mc.project(cam, [0, 0, 0]);
   assert.ok(f.lum[mc.indexAt(f, p[0], p[1])] > 0);
 });
+
+test('fragments cover the sphere they break from', () => {
+  const fr = mc.fragments(3000, { radius: 2, seed: 4 });
+  assert.equal(fr.points.length, 3000);
+  for (const p of fr.points.slice(0, 200)) assert.ok(Math.abs(Math.hypot(...p) - 2) < 0.4);
+  assert.ok(new Set(fr.chunk).size > 8);
+});
+
+test('debris flies outward as the blast plays', () => {
+  const fr = mc.fragments(3000, { radius: 1, seed: 4 });
+  const spread = (progress) => {
+    const f = field();
+    mc.debris(f, cam, fr, { progress });
+    let n = 0;
+    let far = 0;
+    for (let row = 0; row < f.rows; row += 1)
+      for (let col = 0; col < f.cols; col += 1) {
+        if (f.lum[row * f.cols + col] <= 0.05) continue;
+        n += 1;
+        far += Math.hypot(col - f.cols / 2, row - f.rows / 2);
+      }
+    return far / Math.max(1, n);
+  };
+  assert.ok(spread(1) > spread(0) * 1.5);
+});
+
+test('rock lights the frame and its cracks glow as they open', () => {
+  const shot = (cracks) => {
+    const f = field();
+    mc.rock(f, cam, { radius: 1.5, cracks, heat: 1.5 });
+    return f;
+  };
+  assert.ok(lit(shot(0)) > 0.05);
+  const hot = (f) => f.mat.reduce((n, m) => n + (m === mc.MAT.danger || m === mc.MAT.accent ? 1 : 0), 0);
+  assert.ok(hot(shot(0.8)) > hot(shot(0)));
+});
+
+test('a flare never fills more than the frame with light', () => {
+  const near = mc.basis(mc.aim([0, 0, -0.6], [0, 0, 0]), W, H);
+  const f = field();
+  mc.flare(f, near, [0, 0, 0], 5, 3);
+  assert.ok(lit(f) < 0.9, `lit ${lit(f)}`);
+});
