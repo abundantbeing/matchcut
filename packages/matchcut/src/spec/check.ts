@@ -1,5 +1,5 @@
 import { checkBrand } from '../brand/brand.js';
-import { barSeconds, filmLength, type Beat, type FilmSpec } from './film.js';
+import { barSeconds, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
 import { FORMATS, PLATFORMS } from './platforms.js';
 
 export type Level = 'error' | 'warn';
@@ -11,6 +11,7 @@ export const BRAND_BY = 5;
 export const MAX_STILL = 2.5;
 export const MAX_WORDS = 9;
 export const WORDS_PER_SECOND = 3;
+export const MAX_HARD_CUT_SHARE = 1 / 3;
 
 const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -114,6 +115,30 @@ export const RULES: Record<string, Rule> = {
     if (last.kind !== 'cta' && last.kind !== 'end') return [{ rule: 'ends-on-action', level: 'warn', message: 'End on what to do next: a URL, a command or a call to action.', beat: last.id }];
     if (!s.url && !(last.copy && /\S+\.\S+|npx |npm |brew |\$ /.test(last.copy))) return [{ rule: 'ends-on-action', level: 'warn', message: 'The last beat has no URL or command to act on.', beat: last.id }];
     return [];
+  },
+  'motivated-cuts': (s) => {
+    const list = sorted(s.beats);
+    const joins = list.slice(0, -1);
+    if (joins.length === 0) return [];
+    const out: Finding[] = [];
+    let hard = 0;
+    for (const b of joins) {
+      if (b.out && !TRANSITION_KINDS.includes(b.out)) {
+        out.push({ rule: 'motivated-cuts', level: 'error', message: `Unknown transition "${b.out}". Use one of ${TRANSITION_KINDS.join(', ')}.`, beat: b.id });
+        continue;
+      }
+      if (!b.out) {
+        hard += 1;
+        out.push({ rule: 'motivated-cuts', level: 'warn', message: 'Nothing carries this beat into the next one. Set out (iris, shape, zoom, glyph, wipe, whip, dissolve or cut) and say what carries across.', beat: b.id });
+      } else if (b.out === 'cut') {
+        hard += 1;
+        if (!b.carries) out.push({ rule: 'motivated-cuts', level: 'warn', message: 'A hard cut with nothing named in carries. Say what matches across it: a shape, a position, a colour or the beat of the music.', beat: b.id });
+      } else if (!b.carries) {
+        out.push({ rule: 'motivated-cuts', level: 'warn', message: `Say in carries what the ${b.out} matches from this beat into the next one.`, beat: b.id });
+      }
+    }
+    if (hard / joins.length > MAX_HARD_CUT_SHARE) out.push({ rule: 'motivated-cuts', level: 'error', message: `${hard} of ${joins.length} joins are bare or hard cuts. Carry most beats into the next with a match: a shape, a camera move or a wipe.` });
+    return out;
   },
   'muted-autoplay': (s) => {
     const muted = s.platforms.some((p) => PLATFORMS[p]?.autoplayMuted);
