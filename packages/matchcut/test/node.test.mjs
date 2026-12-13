@@ -50,6 +50,9 @@ test('master puts the cover first, holds loudness and keeps sound in sync', { sk
   const r = node.master({ video, audio, cover, out: path.join(dir, 'master.mp4'), phoneMb: 2 });
   for (const c of r.checks) assert.ok(c.pass, `${c.name}: ${c.detail}`);
   assert.ok(r.phone && existsSync(r.phone.file));
+  assert.ok(r.checks.some((c) => c.name === 'phone smaller'));
+  const phone = node.videoInfo(r.phone.file);
+  assert.ok(phone.height <= 360 && phone.width <= 640, `phone copy ${phone.width}x${phone.height} must not upscale`);
 });
 
 test('qa finds a black opening, a long hold and flashing', { skip: !hasFfmpeg }, () => {
