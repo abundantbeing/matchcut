@@ -1,0 +1,132 @@
+import { checkBrand } from '../brand/brand.js';
+import { barSeconds, filmLength, type Beat, type FilmSpec } from './film.js';
+import { FORMATS, PLATFORMS } from './platforms.js';
+
+export type Level = 'error' | 'warn';
+
+export type Finding = { rule: string; level: Level; message: string; beat?: string };
+
+export const HOOK_BY = 3;
+export const BRAND_BY = 5;
+export const MAX_STILL = 2.5;
+export const MAX_WORDS = 9;
+export const WORDS_PER_SECOND = 3;
+
+const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
+
+const sorted = (beats: readonly Beat[]): Beat[] => [...beats].sort((a, b) => a.start - b.start);
+
+export type Rule = (spec: FilmSpec) => Finding[];
+
+export const RULES: Record<string, Rule> = {
+  'spec-shape': (s) => {
+    const out: Finding[] = [];
+    if (!s.claim?.trim()) out.push({ rule: 'spec-shape', level: 'error', message: 'Write the one-sentence claim the film exists to land.' });
+    if (!FORMATS[s.format]) out.push({ rule: 'spec-shape', level: 'error', message: `Unknown format "${s.format}".` });
+    for (const p of s.platforms) if (!PLATFORMS[p]) out.push({ rule: 'spec-shape', level: 'error', message: `Unknown platform "${p}".` });
+    if (!(s.fps > 0)) out.push({ rule: 'spec-shape', level: 'error', message: 'fps must be positive.' });
+    if (s.beats.length === 0) out.push({ rule: 'spec-shape', level: 'error', message: 'A film needs beats.' });
+    const ids = new Set<string>();
+    for (const b of s.beats) {
+      if (ids.has(b.id)) out.push({ rule: 'spec-shape', level: 'error', message: `Beat id "${b.id}" is used twice.`, beat: b.id });
+      ids.add(b.id);
+      if (!(b.duration > 0)) out.push({ rule: 'spec-shape', level: 'error', message: 'Beat duration must be positive.', beat: b.id });
+      if (b.start < 0) out.push({ rule: 'spec-shape', level: 'error', message: 'Beat starts before zero.', beat: b.id });
+    }
+    return out;
+  },
+  'beat-continuity': (s) => {
+    const out: Finding[] = [];
+    const list = sorted(s.beats);
+    if (list[0] && list[0].start > 1 / s.fps) out.push({ rule: 'beat-continuity', level: 'error', message: `Nothing plays for the first ${list[0].start.toFixed(2)} s.`, beat: list[0].id });
+    for (let k = 1; k < list.length; k += 1) {
+      const end = list[k - 1].start + list[k - 1].duration;
+      const gap = list[k].start - end;
+      if (gap > 1 / s.fps + 1e-6) out.push({ rule: 'beat-continuity', level: 'warn', message: `${gap.toFixed(2)} s gap before this beat.`, beat: list[k].id });
+      if (gap < -1e-6 && list[k].kind !== 'transition' && list[k - 1].kind !== 'transition')
+        out.push({ rule: 'beat-continuity', level: 'warn', message: `Overlaps "${list[k - 1].id}" by ${(-gap).toFixed(2)} s; mark one as a transition if that is intended.`, beat: list[k].id });
+    }
+    return out;
+  },
+  'cover-first': (s) => {
+    const first = sorted(s.beats)[0];
+    if (!first) return [];
+    if (first.kind !== 'cover' && (s.coverHold ?? 0) <= 0)
+      return [{ rule: 'cover-first', level: 'warn', message: 'Platforms use the first frame as the preview. Open on a cover frame or set coverHold.', beat: first.id }];
+    return [];
+  },
+  'hook-early': (s) => {
+    const hook = sorted(s.beats).find((b) => b.kind === 'hook' || b.hero || (b.copy && b.kind !== 'cover'));
+    if (!hook) return [{ rule: 'hook-early', level: 'error', message: 'No hook beat. Land the core claim in the first 3 seconds.' }];
+    if (hook.start > HOOK_BY) return [{ rule: 'hook-early', level: 'error', message: `The hook starts at ${hook.start.toFixed(1)} s; it should land by ${HOOK_BY} s.`, beat: hook.id }];
+    return [];
+  },
+  'brand-early': (s) => {
+    const shown = sorted(s.beats).find((b) => b.kind === 'brand' || b.showsBrand);
+    if (!shown) return [{ rule: 'brand-early', level: 'warn', message: 'No beat shows the brand. Viewers who leave early should still know who made it.' }];
+    if (shown.start > BRAND_BY) return [{ rule: 'brand-early', level: 'warn', message: `The brand first shows at ${shown.start.toFixed(1)} s; aim for ${BRAND_BY} s.`, beat: shown.id }];
+    return [];
+  },
+  'copy-length': (s) =>
+    s.beats.flatMap((b) => {
+      if (!b.copy) return [];
+      const n = words(b.copy);
+      const out: Finding[] = [];
+      if (n > MAX_WORDS) out.push({ rule: 'copy-length', level: 'warn', message: `${n} words on screen; keep a line to ${MAX_WORDS} or fewer.`, beat: b.id });
+      const need = n / WORDS_PER_SECOND + 0.5;
+      if (b.duration < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need.toFixed(1)} s to read but gets ${b.duration.toFixed(1)} s.`, beat: b.id });
+      return out;
+    }),
+  'still-hold': (s) =>
+    s.beats
+      .filter((b) => b.still && b.kind !== 'end' && b.kind !== 'cover' && b.duration > MAX_STILL)
+      .map((b) => ({ rule: 'still-hold', level: 'warn' as const, message: `Holds still for ${b.duration.toFixed(1)} s; keep something moving past ${MAX_STILL} s.`, beat: b.id })),
+  'heroes-on-bars': (s) => {
+    const bar = barSeconds(s);
+    if (!bar) return [];
+    const tolerance = 1.5 / s.fps;
+    return s.beats
+      .filter((b) => b.hero)
+      .flatMap((b) => {
+        const off = Math.abs(b.start / bar - Math.round(b.start / bar)) * bar;
+        return off > tolerance ? [{ rule: 'heroes-on-bars', level: 'warn' as const, message: `Hero beat is ${(off * 1000).toFixed(0)} ms off the bar line at ${s.bpm} bpm.`, beat: b.id }] : [];
+      });
+  },
+  'platform-length': (s) => {
+    const len = filmLength(s);
+    return s.platforms.flatMap((p): Finding[] => {
+      const info = PLATFORMS[p];
+      if (!info) return [];
+      if (len > info.maxSeconds) return [{ rule: 'platform-length', level: 'error' as const, message: `${len.toFixed(1)} s is over the ${info.maxSeconds} s ${info.label} limit.` }];
+      if (len < info.ideal[0] || len > info.ideal[1]) return [{ rule: 'platform-length', level: 'warn' as const, message: `${len.toFixed(1)} s is outside the usual ${info.ideal[0]}–${info.ideal[1]} s for ${info.label}.` }];
+      return [];
+    });
+  },
+  'platform-format': (s) =>
+    s.platforms.flatMap((p) => {
+      const info = PLATFORMS[p];
+      if (!info || info.formats.includes(s.format)) return [];
+      return [{ rule: 'platform-format', level: 'warn' as const, message: `${info.label} prefers ${info.formats.join(' or ')}, not ${s.format}.` }];
+    }),
+  'ends-on-action': (s) => {
+    const last = sorted(s.beats).at(-1);
+    if (!last) return [];
+    if (last.kind !== 'cta' && last.kind !== 'end') return [{ rule: 'ends-on-action', level: 'warn', message: 'End on what to do next: a URL, a command or a call to action.', beat: last.id }];
+    if (!s.url && !(last.copy && /\S+\.\S+|npx |npm |brew |\$ /.test(last.copy))) return [{ rule: 'ends-on-action', level: 'warn', message: 'The last beat has no URL or command to act on.', beat: last.id }];
+    return [];
+  },
+  'muted-autoplay': (s) => {
+    const muted = s.platforms.some((p) => PLATFORMS[p]?.autoplayMuted);
+    if (!muted) return [];
+    const withCopy = s.beats.filter((b) => b.copy).length;
+    return withCopy === 0 ? [{ rule: 'muted-autoplay', level: 'warn', message: 'These platforms autoplay muted, so the story needs on-screen words.' }] : [];
+  },
+  brand: (s) => (s.brand ? checkBrand(s.brand).map((i) => ({ rule: 'brand', level: i.level, message: `${i.field}: ${i.message}` })) : []),
+};
+
+export const checkFilm = (spec: FilmSpec, only?: readonly string[]): Finding[] =>
+  Object.entries(RULES)
+    .filter(([name]) => !only || only.includes(name))
+    .flatMap(([, rule]) => rule(spec));
+
+export const passes = (findings: readonly Finding[]): boolean => findings.every((f) => f.level !== 'error');
