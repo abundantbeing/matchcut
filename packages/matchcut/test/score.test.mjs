@@ -37,3 +37,8 @@ test('avoid steers away from keys and palettes used before', () => {
   assert.ok(!(next.key === first.key && next.mode === first.mode));
   assert.ok(!(next.key === first.key && next.palette === first.palette));
 });
+
+test('the plan sets a level that leaves the hits room', () => {
+  assert.equal(mc.scoreFromFilm(film()).rms_db, mc.SCORE_RMS_DB);
+  assert.ok(mc.SCORE_RMS_DB <= -19);
+});
