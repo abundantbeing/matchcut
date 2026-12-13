@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Brand } from '../brand/brand.js';
 import { setCanvasFactory, type AnyCanvas } from '../canvas.js';
 import type { Look, LookSpec } from '../looks/index.js';
@@ -23,9 +24,17 @@ export type SceneModule = {
 type NapiCanvas = { getContext(k: '2d'): CanvasRenderingContext2D; data(): Buffer; toBuffer(mime: 'image/png'): Buffer; width: number; height: number };
 type Napi = { createCanvas(w: number, h: number): NapiCanvas; GlobalFonts: { registerFromPath(p: string, family?: string): unknown } };
 
+export const SPACE_MONO = fileURLToPath(new URL('../../fonts/SpaceMono-Regular.ttf', import.meta.url));
+
+let registered = false;
+
 export const nodeCanvas = async (): Promise<Napi> => {
   try {
     const mod = (await import('@napi-rs/canvas' as string)) as Napi;
+    if (!registered) {
+      mod.GlobalFonts.registerFromPath(SPACE_MONO, 'Space Mono');
+      registered = true;
+    }
     setCanvasFactory((w, h) => mod.createCanvas(w, h) as unknown as AnyCanvas);
     return mod;
   } catch {
