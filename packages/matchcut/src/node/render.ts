@@ -25,6 +25,10 @@ type NapiCanvas = { getContext(k: '2d'): CanvasRenderingContext2D; data(): Buffe
 type Napi = { createCanvas(w: number, h: number): NapiCanvas; GlobalFonts: { registerFromPath(p: string, family?: string): unknown } };
 
 export const SPACE_MONO = fileURLToPath(new URL('../../fonts/SpaceMono-Regular.ttf', import.meta.url));
+export const SPACE_GROTESK = [
+  fileURLToPath(new URL('../../fonts/SpaceGrotesk-Medium.woff2', import.meta.url)),
+  fileURLToPath(new URL('../../fonts/SpaceGrotesk-Bold.woff2', import.meta.url)),
+];
 
 let registered = false;
 
@@ -33,6 +37,7 @@ export const nodeCanvas = async (): Promise<Napi> => {
     const mod = (await import('@napi-rs/canvas' as string)) as Napi;
     if (!registered) {
       mod.GlobalFonts.registerFromPath(SPACE_MONO, 'Space Mono');
+      for (const file of SPACE_GROTESK) mod.GlobalFonts.registerFromPath(file, 'Space Grotesk');
       registered = true;
     }
     setCanvasFactory((w, h) => mod.createCanvas(w, h) as unknown as AnyCanvas);
