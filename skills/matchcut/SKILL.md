@@ -1,6 +1,6 @@
 ---
 name: matchcut
-description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers films built only from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to keyframes, clip-prompts, ui-reel and score.
+description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers motion graphics films made entirely in code (3D worlds, ASCII, dither, halftone, pixel, line and smooth looks) for any brand, films built from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to motion, brand-kit, keyframes, clip-prompts, ui-reel, score and deliver.
 ---
 
 # matchcut
@@ -12,17 +12,31 @@ cut like a trailer, with its own music.
 
 | Part | Skill |
 |---|---|
+| Motion graphics made in code: worlds, camera, looks, particles, 3D type (the `matchcut` npm package) | `motion` |
+| The brand: name, colours, fonts and logo read from the repo or site | `brand-kit` |
 | Stills: style, cast, shots, the hero object (any image model) | `keyframes` |
 | Animating stills into clips (MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma, LTX) | `clip-prompts` |
 | Recording the real product at 60 fps and cutting it with a virtual camera | `ui-reel` |
 | An original soundtrack, recorded effects, a voiceover | `score` |
+| Mastering, the cover frame, the phone copy, frame QA | `deliver` |
+
+## Work with what they have
+
+| They have | Make |
+|---|---|
+| a repo and nothing else | a motion film; the brand from `brand-kit`, the music from `score` |
+| a running product | a product reel, opened and closed with motion shots |
+| an image or video model | a matchcut film, or a motion film whose cold open is generated |
+| a song | any film, cut to the song with `score` |
+| footage or screenshots | a product reel; screenshots can also go through a look as a motion shot |
 
 ## Pick the film
 
 | Film | Length | Made from | Skills |
 |---|---|---|---|
+| **Motion film** | 20 to 45 s | code only: worlds, the name, the logo, the feature as motion graphics | `brand-kit`, `motion`, `score`, `deliver` |
 | **Product reel** | 15 to 45 s | a title intro made in code, then the real product (the demo film) | `ui-reel`, `score` |
-| **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | all four |
+| **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | `keyframes`, `clip-prompts`, `ui-reel`, `score` |
 | **Story short** | 10 to 30 s | generated shots only (a teaser, a mascot moment) | `keyframes`, `clip-prompts`, `score` |
 
 Ask at most three questions, and only if the product, the film or the length is missing: what it is, where it will
