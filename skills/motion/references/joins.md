@@ -31,7 +31,8 @@ outgoing shot speeds up into the join and the incoming one slows out of it; 1 is
   `washed` or `jump`:
   - `flat`: almost nothing changes across the join. Give it a stronger event at `at`, a shorter `frames`, or a
     different kind. On a mostly empty frame (type on black), a join that changes far more than the frames around
-    it still counts as an event.
+    it still counts as an event. A `match` keeps the frame alike on purpose, so it needs to stand out half as much
+    as other joins.
   - `soft`: the join moves no more than the shots on either side. It compares the join with the frames before it
     and with the incoming shot after its first beat. The first few frames after the join count as the join's
     landing, so an action that the join sets off (a burst, a swell) counts as part of the join.
