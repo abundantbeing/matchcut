@@ -35,8 +35,10 @@ outgoing shot speeds up into the join and the incoming one slows out of it; 1 is
   - `soft`: the join moves no more than the shots on either side. It compares the join with the frames before it
     and with the incoming shot after its first beat. The first few frames after the join count as the join's
     landing, so an action that the join sets off (a burst, a swell) counts as part of the join.
-  - `washed`: more than one frame is nearly white. Keep a flash to one frame; bright shots get less flash by
-    themselves, because every flash is scaled by how much headroom the two shots leave.
+  - `washed`: more than one frame is nearly white, or any single frame goes almost fully white. A white frame
+    hides the picture instead of landing an impact. The `smash` lights its flash from the subject (`radialFlash`),
+    so the corners stay dark and the frame keeps its edges. Bright shots get less flash by themselves, because
+    every flash is scaled by how much headroom the two shots leave.
   - `jump` (only for `continue`): the picture jumps where it should flow. End the first shot on the camera and
     subject that the next one starts from. A `continue` that flows reads `seamless`.
   - When the incoming shot is nearly empty at the join (a swarm still a single point, type not yet drawn), the note
