@@ -149,5 +149,14 @@
     "exclude": [
       "**/node_modules/**/*"
     ]
+  },
+  "one-type-system": {
+    "include": [
+      "examples/**/*.mjs",
+      "packages/matchcut/starters/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**/*"
+    ]
   }
 }

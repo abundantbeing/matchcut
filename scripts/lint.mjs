@@ -230,6 +230,10 @@ const rules = {
     if (/buddha|happy_vrip|dragon|lucy|xyzrgb|statuette|thai|nefertiti/i.test(path.basename(file)))
       report('no-restricted-scans', file, 1, 'this scan forbids commercial use, animation or morphing, or its licence is unclear: build the shape in code or use a CC0 scan');
   },
+  'one-type-system': (file, text) => {
+    const calls = [...text.matchAll(/\btypeSystem\(/g)];
+    if (calls.length > 1) report('one-type-system', file, lineOf(text, calls[1].index), 'set every line of a film with one typeSystem, so the copy enters one way');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
