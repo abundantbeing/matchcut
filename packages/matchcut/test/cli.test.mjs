@@ -37,3 +37,14 @@ test('new copies the starter and names the project after its folder', () => {
   assert.ok(existsSync(path.join(dir, 'film.mjs')) && existsSync(path.join(dir, 'film.json')) && existsSync(path.join(dir, 'brand.json')));
   assert.equal(cli('new', dir).status, 1);
 });
+
+test('new --remotion layers the Remotion entry, pins its packages and ships the font', () => {
+  const dir = path.join(mkdtempSync(path.join(tmpdir(), 'mc-')), 'film');
+  assert.equal(cli('new', dir, '--remotion').status, 0);
+  const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  assert.equal(pkg.dependencies.remotion, '4.0.549');
+  assert.equal(pkg.dependencies['@remotion/cli'], '4.0.549');
+  assert.ok(pkg.scripts.studio && pkg.scripts.render);
+  for (const f of ['src/index.ts', 'src/Film.tsx', 'shots.mjs', 'public/SpaceMono-Regular.ttf', 'public/OFL.txt']) assert.ok(existsSync(path.join(dir, f)), f);
+  assert.ok(!existsSync(path.join(dir, 'package.remotion.json')));
+});
