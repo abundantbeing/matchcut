@@ -5,3 +5,4 @@ export * from './sheet.js';
 export * from './render.js';
 export * from './brand-scan.js';
 export * from './joins.js';
+export * from './fonts.js';
