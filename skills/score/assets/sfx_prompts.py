@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""sfx_prompts.py: prompts for a sound-effect generator, one per role cues.py places, in the film's own style.
-
-    python sfx_prompts.py [--style clean-tech] [--tl film/src/tl.json] [--out kit-prompts.md]
-
-Any text-to-sound tool works (ElevenLabs Sound Effects, Stable Audio, AudioGen and others). For each role it gives
-the prompt, the length to set, how many takes to make and the file names to save them as, so cues.py picks them
-up from your kit folder (`cues.py tl.json scenes kit/`; roles you skip come from the bundled kit). Styles:
-clean-tech (glassy, modern UI), warm (soft, wooden, analog), cinematic (big, deep, trailer), playful (bouncy, bright),
-or your own words. With --tl it counts how many of each sound the film will use, so you make enough takes.
-"""
 import argparse
 import json
 
@@ -18,7 +8,6 @@ STYLES = {
     'cinematic': 'big cinematic trailer sound design, deep and polished, no music',
     'playful': 'bright bouncy playful sound, rounded and friendly, no music',
 }
-# role: (what it is, seconds, takes, note on placement)
 ROLES = {
     'click': ('a single crisp click of a mouse or trackpad button, one click only, very short', 0.3, 3, 'starts instantly, no silence before it'),
     'key': ('a single soft laptop keyboard key press and release, one key only', 0.3, 6, 'starts instantly; slightly different each take'),
@@ -49,7 +38,7 @@ if args.tl:
     heroes = tl.get('heroes')
     if heroes is None:
         heroes = [h for h in (tl['shots'][0]['from'] if tl.get('opening') else None, tl.get('moment'), tl.get('end', {}).get('from')) if h is not None]
-    counts['tail'] = len(heroes)  # one tail per hero moment
+    counts['tail'] = len(heroes)
     for e in tl.get('sfx', []):
         for r in (e['role'] if isinstance(e['role'], list) else [e['role']])[:1]:
             counts[r] = counts.get(r, 0) + 1
