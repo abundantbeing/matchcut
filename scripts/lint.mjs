@@ -191,6 +191,10 @@ const rules = {
       if (!/I=/.test(text.slice(m.index, m.index + 200))) report('no-fixed-loudnorm', file, lineOf(text, m.index), 'set loudnorm I, TP and LRA explicitly (its defaults are -24 LUFS)');
     }
   },
+  'no-untagged-rgb-encode': (file, text) => {
+    if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
+    if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);

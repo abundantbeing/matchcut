@@ -62,5 +62,16 @@
       "**/package.json"
     ],
     "exclude": []
+  },
+  "no-untagged-rgb-encode": {
+    "include": [
+      "**/*.ts",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.py"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
   }
 }
