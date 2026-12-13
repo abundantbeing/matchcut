@@ -94,7 +94,7 @@ export const createFilm = (film, brandInput) => {
     post: (frame) => {
       const at = mc.beatAt(spec, frame);
       const hit = at.beat.hero && at.local < 4 ? (4 - at.local) / 4 : 0;
-      return { grain: 0.05, vignette: 0.4, bloom: at.beat.look === 'smooth' ? 0.9 : 0.35, flash: hit * 0.3 };
+      return { grain: 0.05, vignette: 0.4, bloom: (at.beat.look === 'smooth' ? 0.9 : 0.35) + hit * 1.2 };
     },
     draw(f, frame) {
       const at = mc.beatAt(spec, frame);
