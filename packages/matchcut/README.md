@@ -1,0 +1,122 @@
+# matchcut
+
+A motion engine for launch, feature and brand films made in code. You describe a world in 3D, point a real camera at
+it, and paint the light it sees in a look: ASCII, dither, pixel, halftone, scan lines or clean shaded 3D. Then the same
+package checks the film, scores it, renders it with ffmpeg and masters it for the platforms it goes to.
+
+It is free, MIT licensed and needs no account. It runs in Node with a native canvas, or in the browser and Remotion.
+
+```bash
+npx matchcut new my-film
+cd my-film && npm install
+npm run check && npm run render
+```
+
+## The idea
+
+Every frame is three small steps, so any look works with any world:
+
+1. **A light field.** Worlds write luminance, a material id and depth into a grid of cells: `stars`, `planet`,
+   `city`, `tunnel`, `floorGrid`, `swarm`, `shards`, `extrude` (a word or logo pushed into 3D) and `march` (any
+   signed-distance object you build from `sphere`, `box`, `torus`, `union`, `twist` and friends).
+2. **A look** paints that field: `ascii`, `dither`, `pixel`, `halftone`, `lines` or `smooth`. Materials take the
+   brand's colours (`MAT.brand`, `MAT.accent`, `MAT.ink`, `MAT.danger`, `MAT.deep`, `MAT.glass`, `MAT.grid`).
+3. **Post** adds bloom, vignette, grain, scan lines and a flash on a cut. Labels are drawn last and the light under
+   them is knocked back, so copy reads over a busy world.
+
+The camera is a real pinhole camera with moves that read like film grammar: `push`, `dolly`, `orbitAround`,
+`craneBack`, `rushThrough`, `fall`, `follow`, `shake`, joined with `sequence`.
+
+## A scene in 20 lines
+
+```js
+import * as mc from 'matchcut';
+import { renderScene } from 'matchcut/node';
+
+const brand = mc.mergeBrand({ name: 'Orbit', palette: { primary: '#ff7a1a', accent: '#2ee6a6' } });
+const camera = mc.orbitAround({ target: [0, 0, 0], start: 0, speed: 0.01, radius: [9, 7], height: 1.5 });
+
+const scene = {
+  width: 1280,
+  height: 720,
+  fps: 30,
+  frames: 90,
+  brand,
+  look: { look: 'ascii' },
+  post: { bloom: 0.4, vignette: 0.4, grain: 0.04 },
+  draw(f, frame) {
+    const b = mc.basis(camera(frame), f.width, f.height);
+    mc.stars(f, b, frame, { gain: 0.5 });
+    mc.planet(f, b, { center: [0, 0, 0], radius: 3, spin: frame * 0.01 });
+    mc.label(f, f.width / 2, f.height - 80, 'Orbit 2.0 is live', { size: 40, mat: mc.MAT.ink, align: 'center' });
+  },
+};
+
+await renderScene(scene, { out: 'hello.mp4', stills: [45] });
+```
+
+`look` and `post` can also be functions of the frame, so a film can change look on every beat.
+
+## A film is a spec
+
+A film is a list of beats in seconds, each of a kind: `cover`, `hook`, `problem`, `reveal`, `feature`, `proof`,
+`brand`, `cta`, `end` or `transition`. Each beat has
+its copy, its look and whether it is a hero moment. `beatAt(spec, frame)` tells a scene which beat it is in, and
+`checkFilm(spec)` runs the rules that make launch films work:
+
+- the film opens on a cover frame, lands its claim in a hook in the first 3 seconds and shows the brand;
+- every line of copy is short and on screen long enough to read at its word count;
+- nothing holds still for too long, and hero beats sit on bar lines when the film has a tempo;
+- the film ends on what to do next (a URL, a command or a call to action);
+- each platform it is for (`x`, `linkedin`, `youtube`, `shorts`, `reels`, `tiktok`, `producthunt`, `site`) gets a
+  format it prefers (`landscape`, `square`, `portrait`, `vertical`), a length under its limit, and on-screen words
+  where it autoplays muted.
+
+`checkBrand(brand)` warns about ink that will not read on the ground, a primary that disappears, an accent too close
+to the primary and a missing name or mark. `scoreFromFilm(spec)` writes a plan for the soundtrack from the beats:
+energy per beat, hits on the heroes, a stop before the first reveal and the end card, in a key and palette that a
+list of past films can steer away from.
+
+## The command line
+
+| Command | What it does |
+|---|---|
+| `matchcut doctor` | checks Node, ffmpeg, ffprobe and the canvas renderer |
+| `matchcut new <dir> [--remotion]` | starts a film from the starter: `film.json`, `brand.json` and `shots.mjs` |
+| `matchcut brand <folder\|url>` | reads colours, fonts and a mark from a repo or a site into `brand.json` |
+| `matchcut check <film.json\|film.mjs>` | runs the film and brand checks |
+| `matchcut score <film> [--avoid used.json]` | writes `score.json` for the score skill and remembers it |
+| `matchcut render <scene.mjs>` | renders to H.264 with BT.709 colour, with `--from`, `--to` and `--stills` |
+| `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
+| `matchcut sheet <video>` | a contact sheet, one frame a second |
+| `matchcut qa <video>` | checks the cover frame, black, long holds, flashing, content on the edges, a camera inside a wall, loudness and true peak |
+| `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below |
+
+## In Remotion
+
+`matchcut new <dir> --remotion` adds a Remotion project over the same shots. `matchcut/remotion` has
+`LightCanvas` (a field and look drawn per frame), `SafeArea`, `GlassPanel`, `Pin3D`, `DecodeText`, `KineticLine`,
+`BeatSequence` and `useBeat`. Remotion is optional: the Node renderer needs only ffmpeg. Remotion is free for
+individuals and companies of up to three people; check its licence before a larger team uses it.
+
+## In Node
+
+`matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `master`, `loudness`, `scanRepo` and `scanUrl`.
+Rendering uses [`@napi-rs/canvas`](https://github.com/Brooooooklyn/canvas) (MIT); install it next to matchcut. The
+ASCII look ships [Space Mono](https://fonts.google.com/specimen/Space+Mono) under the SIL Open Font License, so its
+glyphs match the table they were measured from.
+
+## With an agent
+
+The [matchcut repo](https://github.com/abundantbeing/matchcut) has agent skills that use this package: `motion`
+(looks, camera, worlds and launch rules), `brand-kit`, `deliver`, `score`, `ui-reel`, `keyframes` and `clip-prompts`.
+They work with code alone, with recorded product footage, with generated stills or clips, or with all of them.
+
+## Requirements
+
+Node 22 or newer and ffmpeg with ffprobe on the PATH. Python 3 with numpy, scipy and soundfile only for the score
+skill's music.
+
+## Licence
+
+MIT. Space Mono is under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
