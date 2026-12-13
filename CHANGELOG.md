@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+matchcut becomes a framework: an npm package, `matchcut`, that agents and people build films on, in any look a
+brand calls for, with or without recorded footage or generated media. Nothing in it costs money or needs an account.
+
+- **The engine (`matchcut`):** a light field (luminance, material and depth per cell) that worlds draw into and
+  looks paint. Looks: `ascii` (glyphs matched to shape on edges, measured from the bundled Space Mono), `dither` and
+  `pixel` (ordered and error diffusion), `halftone`, `lines` and `smooth` shaded 3D. Post: bloom, vignette, grain,
+  scan lines, a cut flash and labels that knock back the light under them so copy reads over a busy world.
+- **Worlds:** stars, a planet with procedural land, a lit city, ring and frame tunnels, a floor grid, particle
+  swarms that fly into text or an image, shards, extruded words and marks, and a bounded raymarcher for any
+  signed-distance object built from shapes and operators.
+- **Camera:** a pinhole camera with aim, projection and rays, and moves named like film grammar (`push`, `dolly`,
+  `orbitAround`, `craneBack`, `rushThrough`, `fall`, `follow`, `shake`), joined with `sequence`.
+- **Film specs:** beats in seconds with their copy, look and hero moments; formats and platform limits and safe areas
+  for X, LinkedIn, YouTube, Shorts, Reels, TikTok, Product Hunt and a site; `checkFilm` (cover first, a hook in the
+  first 3 seconds, the brand shown, copy short and readable, no long holds, heroes on bar lines, ends on an action,
+  platform format and length, words for muted autoplay) and `checkBrand` (contrast of ink and primary, a dark
+  ground, accent and danger apart from the primary, a name and a mark). `beatAt` finds the beat under any frame.
+- **Score plan:** `scoreFromFilm` writes the score skill's `score.json` from the beats, with energy per beat, hits on
+  heroes, a stop before the first reveal and an end, in a key and palette steered away from past films.
+- **Node (`matchcut/node`):** render a scene straight to H.264 with BT.709 colour through `@napi-rs/canvas`, contact
+  sheets and stills, a brand scan of a repo or a URL, frame QA (a cover frame first, black, long holds, flashing,
+  content on the edges, a camera inside a wall, loudness and true peak), and `master`: cover first, two-pass -14 LUFS
+  and -1.5 dBTP, H.264 High and a phone copy at 720p or below that is never bigger than the master.
+- **Remotion (`matchcut/remotion`, optional):** `LightCanvas`, `SafeArea` and `keepInside`, `GlassPanel`, `Pin3D`,
+  `DecodeText`, `KineticLine`, `BeatSequence` and `useBeat`.
+- **The `matchcut` command:** `doctor`, `new` (a starter driven by `film.json` and `brand.json`, with `--remotion` for
+  the same shots in Remotion), `brand`, `check`, `score` (remembers past scores), `render`, `looks` (one frame in every
+  look), `sheet`, `qa` and `master`.
+- **Skills:** `motion` (looks, camera and worlds, launch rules with their sources, and the free tools and their
+  licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
+  `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
+- **Quality gates:** CI on Node 22 and 24 with ffmpeg; lint rules for comments in every script, assistant
+  attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
+  executable and a plugin manifest that drifts from the skills; tests that run the README example and check what the
+  npm package ships.
+- **Changed:** Node 22 or newer is required (Node 20 is past its end of life). The score and ui-reel scripts carry no
+  comments; what they said is in `skills/score/references/scripts.md` and `skills/ui-reel/references/rig.md`.
+  `./install.sh` is executable again and both installers print their help from code.
+
 ## 0.2.0 (2026-12-03)
 
 - **Mandatory Cover photo system (`Cover.tsx`, `embed-cover.mjs`):** every film now ships with a bespoke 1920 x 1080 `Cover` composition (`npm run cover`), optional brief Frame-0 cover hold (`cover.hold`) that blooms into the intro, and `embed-cover.mjs` (`npm run embed`) to attach the poster directly into every exported MP4 via `ffmpeg -disposition:v:1 attached_pic -movflags +faststart`.
