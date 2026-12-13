@@ -46,15 +46,16 @@ npm run check && npm run render && npm run sheet && npm run qa
    | a logo or screenshots | `maskFromImage` into `extrude`, `swarm` or `stamp`; screenshots through a look as a shot |
    | clips or recordings | the `ui-reel` skill for the product shots; this skill for the open, the turns and the end |
    | an image or video model | the `keyframes` and `clip-prompts` skills for a generated cold open; `maskFromImage` a still |
-   | music | fit the cut to it with the `score` skill; otherwise `npx matchcut score film.json` writes the plan |
+   | music | fit the cut to it with the `score` skill; `npx matchcut cues film.mjs` writes the cue sheet for the sound |
 
 6. **Look before rendering it all.** `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
 7. **Render, sheet, QA.** `npm run render`, `npm run sheet`, `npm run qa`. QA fails a film that opens black, holds
    still past 2.5 s, flashes more than 3 times a second, or puts content on the frame's edge.
-8. **Score and master** (`score`, then `deliver`): `npx matchcut score film.json --avoid ~/.matchcut/scores.json`,
-   `python skills/score/assets/score.py score.json`, then `npx matchcut master --video out/film.mp4 --audio
-   score.wav --cover out/frame-00015.png`.
+8. **Sound and master** (`score`, then `deliver`): `npx matchcut cues film.mjs --out out/cues.json` is the brief;
+   real licensed music and recorded sound go on it (the `score` skill, part A), then `npx matchcut master --video
+   out/film.mp4 --audio mix.wav --cover out/frame-00015.png`. The code band is a temp track for timing only, and
+   `master` refuses it.
 9. **Review twice.** The contact sheet and every hero frame at full size, then the finished file. Every problem
    becomes a check, a test or a lint rule before it is fixed, so no later film repeats it.
 
