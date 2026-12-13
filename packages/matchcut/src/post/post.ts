@@ -1,5 +1,5 @@
 import type { Palette } from '../brand/brand.js';
-import type { Field } from '../field/field.js';
+import type { Field, Label } from '../field/field.js';
 import { hash } from '../math/hash.js';
 import { css } from '../math/color.js';
 import { colorOf, reusableCanvas, type Ctx2D } from '../looks/look.js';
@@ -79,6 +79,14 @@ export const flash = (ctx: Ctx2D, width: number, height: number, amount: number,
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
+};
+
+export const measureLabel = (ctx: Ctx2D, l: Label, font: string): number => {
+  ctx.save();
+  ctx.font = `${l.size}px ${font}`;
+  const w = ctx.measureText(l.text).width;
+  ctx.restore();
+  return w;
 };
 
 export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, font: string): void => {
