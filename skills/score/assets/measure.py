@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""measure.py: the finished film, measured like a reference, before it goes out.
-
-    python measure.py out/film.mp4 --tl film/src/tl.json
-    python measure.py public/audio/soundtrack.wav --tl film/src/tl.json   # the mix alone, before a render
-
-It prints four numbers and what each one says:
-  pace         cuts per 10 s, from tl.json (opening clips, shots). Brand launch films mostly sit at 0.5 to 4
-               (a published measure of 82 of them: median 1.85); above 4 reads as a montage, so it had better be one
-  loudness     integrated LUFS (ITU-R BS.1770) and true peak. Brand films mostly sit at -18.5 to -13 LUFS;
-               the master stays at or under -1 dBTP
-  headroom     peak-to-loudness, aiming for 12 to 16 dB: lower and the hits are squashed
-  heroes       each hero (tl.json "heroes"; by default the match cut, the "moment" and the end card) against the
-               nearest sound that starts there; a hero more than a frame and a half from one has lost its hit
-plus the share of all cuts that land on a sound, against what cuts at random times would score. Heroes on, the rest
-free is the house rule, so a share near chance is fine as long as the heroes land.
-Needs numpy, scipy, soundfile, and ffmpeg for a video (FFMPEG to pick one). score.py uses its loudness().
-"""
 import json
 import os
 import subprocess
@@ -26,13 +9,11 @@ import numpy as np
 from scipy import signal
 
 SR = 48000
-# the two published K-weighting biquads at 48 kHz
 K1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585])
 K2 = ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
 
 
 def loudness(x):
-    """integrated loudness (BS.1770: K-weighting, 400 ms blocks, absolute and relative gates) and true peak, 48 kHz"""
     x = x if x.ndim == 2 else x[:, None]
     y = signal.lfilter(*K2, signal.lfilter(*K1, x, axis=0), axis=0)
     n, hop = int(0.4 * SR), int(0.1 * SR)
@@ -54,16 +35,15 @@ def headroom(lufs, tp):
 
 
 def onsets(x):
-    """times where a sound starts: spectral flux on a log spectrogram, peaks over a running median"""
     m = x.mean(1) if x.ndim == 2 else x
-    hop = 240  # 5 ms
+    hop = 240
     _, t, Z = signal.stft(m, SR, nperseg=2048, noverlap=2048 - hop, boundary=None)
     S = np.log1p(100 * np.abs(Z))
     flux = np.maximum(S[:, 1:] - S[:, :-1], 0).sum(0)
     flux /= flux.max() + 1e-12
-    base = signal.medfilt(flux, 101) + 0.04  # half a second of context
-    peaks, _ = signal.find_peaks(flux, height=base, distance=10)  # at least 50 ms apart
-    return t[1:][peaks] + 0.009  # the flux peaks a little before the attack; measured on the bundled hits and lands
+    base = signal.medfilt(flux, 101) + 0.04
+    peaks, _ = signal.find_peaks(flux, height=base, distance=10)
+    return t[1:][peaks] + 0.009
 
 
 def read(path):
@@ -114,7 +94,7 @@ def main():
         print('heroes    no sound starts anywhere: is the soundtrack silent?')
         return
     heroes = tl.get('heroes')
-    if heroes is None:  # the same default as check-tl.mjs, song_fit.py and cues.py
+    if heroes is None:
         heroes = [h for h in (shots[0]['from'] if opening else None, tl.get('moment'), tl.get('end', {}).get('from')) if h is not None]
     tol = 1.5 / a.fps
     lost = 0
@@ -125,7 +105,7 @@ def main():
         print(f'hero      {h:6.2f} s  nearest sound {d * 1000:+5.0f} ms  ' + ('lands' if ok else 'LOST: no hit starts here'))
     win = 0.07
     hit = sum(np.min(np.abs(on - c)) <= win for c in cuts) / max(len(cuts), 1)
-    grid = np.arange(0, dur, 0.005)  # chance: how much of the film sits within 70 ms of some sound starting
+    grid = np.arange(0, dur, 0.005)
     chance = (np.min(np.abs(grid[:, None] - on[None, :]), 1) <= win).mean() if len(grid) * len(on) < 4e7 else float('nan')
     print(f'cuts      {hit:.0%} land within 70 ms of a sound starting; cuts at random times would score {chance:.0%}')
     print(f'{len(heroes) - lost} of {len(heroes)} heroes land' + ('' if not lost else ': give the lost ones their hit (cues.py) or move them onto the beat (song_fit.py)'))
