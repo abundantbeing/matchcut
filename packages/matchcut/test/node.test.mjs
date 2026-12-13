@@ -55,6 +55,18 @@ test('master puts the cover first, holds loudness and keeps sound in sync', { sk
   assert.ok(phone.height <= 360 && phone.width <= 640, `phone copy ${phone.width}x${phone.height} must not upscale`);
 });
 
+test('master refuses a temp score unless asked for a review copy', { skip: !hasFfmpeg }, () => {
+  const video = path.join(dir, 'temp-film.mp4');
+  const audio = path.join(dir, 'temp-score.wav');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-pix_fmt', 'yuv420p', video);
+  ff('-f', 'lavfi', '-i', 'sine=frequency=220:duration=2,volume=0.3', '-ar', '48000', audio);
+  writeFileSync(audio + node.SCORE_SIDECAR, JSON.stringify({ source: 'code-band', use: 'temp' }));
+  assert.deepEqual(node.scoreSidecar(audio), { source: 'code-band', use: 'temp' });
+  assert.throws(() => node.master({ video, audio, out: path.join(dir, 'temp-master.mp4'), phone: false }), /temp score/);
+  const r = node.master({ video, audio, out: path.join(dir, 'temp-master.mp4'), phone: false, allowTempScore: true });
+  assert.ok(existsSync(r.out ?? path.join(dir, 'temp-master.mp4')));
+});
+
 test('qa finds a black opening, a long hold and flashing', { skip: !hasFfmpeg }, () => {
   const bad = path.join(dir, 'bad.mp4');
   ff('-f', 'lavfi', '-i', 'color=c=black:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=gray:size=320x180:rate=30:duration=4', '-f', 'lavfi', '-i', "color=c=white:size=320x180:rate=30:duration=1,geq=lum='if(mod(N,2),255,0)':cb=128:cr=128", '-filter_complex', '[0][1][2]concat=n=3:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', bad);
