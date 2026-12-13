@@ -1,0 +1,20 @@
+{
+  "name": "matchcut",
+  "tagline": "Launch films, written in code",
+  "colors": {
+    "bg": "#07080c",
+    "ink": "#eef1ff",
+    "primary": "#8f9bff",
+    "accent": "#ffa45c",
+    "danger": "#ff5a6a"
+  },
+  "fonts": {
+    "display": "Space Mono",
+    "mono": "Space Mono",
+    "body": "Space Mono"
+  },
+  "assets": {
+    "mark": "../../docs/brand/icon.png",
+    "wordmark": "../../docs/brand/wordmark.png"
+  }
+}
