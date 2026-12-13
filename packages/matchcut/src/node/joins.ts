@@ -12,7 +12,7 @@ export type JoinReading = {
   peak: number;
   mean: number;
   around: number;
-  verdict: 'strong' | 'soft' | 'flat' | 'washed';
+  verdict: 'strong' | 'soft' | 'flat' | 'washed' | 'seamless' | 'jump';
   washed: number;
   note: string;
 };
@@ -34,7 +34,7 @@ export type JoinSpan = { from: number; to: number; out: string; in: string; kind
 export const joinSpans = (scene: Edit): JoinSpan[] =>
   [
     ...scene.windows.map((w) => ({ from: w.from, to: w.to, out: w.out.id, in: w.in.id, kind: w.transition.kind as string })),
-    ...(scene.cuts ?? []).map((c) => ({ from: c.at - 1, to: c.at, out: c.out.id, in: c.in.id, kind: 'cut' })),
+    ...(scene.cuts ?? []).map((c) => ({ from: c.at - 1, to: c.at, out: c.out.id, in: c.in.id, kind: c.kind })),
   ].sort((p, q) => p.from - q.from);
 
 export const joinReport = async (scene: Edit, opts: { pad?: number } = {}): Promise<JoinReading[]> => {
@@ -94,6 +94,12 @@ export const joinReport = async (scene: Edit, opts: { pad?: number } = {}): Prom
     for (let f = w.from; f <= w.to; f += 1) if (bright(f) > JOIN_WASH && bright(f) > own + JOIN_WASH_OVER) washed += 1;
     let verdict: JoinReading['verdict'] = 'strong';
     let note = 'the join is the most active moment around it';
+    if (w.kind === 'continue') {
+      const jump = peak > JOIN_FLAT && peak > Math.max(base, JOIN_MIN) * JOIN_SOFT_RATIO;
+      verdict = jump ? 'jump' : 'seamless';
+      note = jump ? 'this is meant to be one unbroken take, but the picture jumps here: end the first shot on the camera and subject the next one starts from' : 'one unbroken take: the camera carries on with no jump';
+      return { from: w.out, to: w.in, kind: w.kind, start: w.from, end: w.to, peak, mean, around: base, verdict, washed, note };
+    }
     if (washed > JOIN_WASH_FRAMES) {
       verdict = 'washed';
       note = `${washed} frames are nearly white, so the join reads as a blown-out flash instead of an impact; keep a flash to one frame`;

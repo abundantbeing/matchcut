@@ -204,11 +204,11 @@ const commands = {
     if (flag('json')) {
       console.log(JSON.stringify(readings, null, 2));
     } else {
-      for (const r of readings) console.log(`${r.verdict.padEnd(6)} ${`${r.from} -> ${r.to}`.padEnd(24)} ${r.kind.padEnd(10)} peak ${r.peak.toFixed(3)}  around ${r.around.toFixed(3)}  ${r.verdict === 'strong' ? '' : r.note}`);
+      for (const r of readings) console.log(`${r.verdict.padEnd(6)} ${`${r.from} -> ${r.to}`.padEnd(24)} ${r.kind.padEnd(10)} peak ${r.peak.toFixed(3)}  around ${r.around.toFixed(3)}  ${r.verdict === 'strong' || r.verdict === 'seamless' ? '' : r.note}`);
       const out = await node.joinSheet(scene, opt('out', 'joins.png'));
       console.log(`stills of every join: ${out}`);
     }
-    if (readings.some((r) => r.verdict === 'flat' || r.verdict === 'washed')) process.exitCode = 1;
+    if (readings.some((r) => r.verdict === 'flat' || r.verdict === 'washed' || r.verdict === 'jump')) process.exitCode = 1;
   },
   async direct() {
     const file = positional();

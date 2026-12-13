@@ -81,3 +81,12 @@ test('a tiled smear leaves no hard seam where the picture wraps', () => {
   assert.ok(low > 200, `a column fell to ${low}`);
   assert.ok(brightness(out) > 0.8);
 });
+
+test('a continue join with no jump reads seamless, and a jump in one take reads jump', async () => {
+  const steady = (f) => level(0.3)(f);
+  const [s] = await node.joinReport(film(steady, steady, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
+  assert.equal(s.verdict, 'seamless', s.note);
+  const half = (f) => mc.fill(f, { x: 0, y: 0, w: f.width / 2, h: f.height }, 0.9, mc.MAT.ink, 1);
+  const [j] = await node.joinReport(film(steady, half, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
+  assert.equal(j.verdict, 'jump', j.note);
+});
