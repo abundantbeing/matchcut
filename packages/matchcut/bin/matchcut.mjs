@@ -22,7 +22,7 @@ Usage: matchcut <command> [options]
   cues <film.mjs|.json>      write cues.json for real sound design: moves, hits, the lockup  [--out cues.json]
   score <film.mjs|.json>     plan a temp score to time the cut (never ships)  [--out score.json --avoid used.json]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
-  frames <scene.mjs>         a sheet of chosen frames without rendering video  [--at 0,90 | --count 8 | --beats --out frames.png --columns 4]
+  frames <scene.mjs>         a sheet of chosen frames without rendering video  [--at 0,90 | --count 8 | --beats --raw --out frames.png --columns 4]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
@@ -41,7 +41,7 @@ const opt = (name, fallback) => {
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
 };
 const flag = (name) => rest.includes(`--${name}`);
-const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats']);
+const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats', '--raw']);
 const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
 const fail = (message) => {
   console.error(`matchcut: ${message}`);
@@ -214,7 +214,7 @@ const commands = {
       frames = beats.flatMap((b) => [0.15, 0.85].map((p) => Math.min(scene.frames - 1, Math.round((b.start + b.duration * p) * fps))));
       labels = beats.flatMap((b) => [`${b.id} in`, `${b.id} out`]);
     } else frames = node.evenFrames(scene.frames, Number(opt('count', 8)));
-    const out = await node.frameSheet(scene, frames, opt('out', 'frames.png'), { columns: Number(opt('columns', 4)), labels });
+    const out = await node.frameSheet(scene, frames, opt('out', 'frames.png'), { columns: Number(opt('columns', 4)), labels, raw: flag('raw') });
     console.log(`${out}: ${frames.length} frames (${frames.join(', ')})`);
   },
   async joins() {

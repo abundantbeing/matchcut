@@ -28,6 +28,28 @@ test('frameSheet writes one image from a scene without encoding video', async ()
   assert.ok(existsSync(out));
 });
 
+test('raw frames skip the join, so the shot under a transition shows on its own', () => {
+  const e = scene();
+  const at = 30;
+  assert.ok(e.windowAt(at));
+  const lum = (fn) => {
+    const c = mc.createCanvas(160, 90);
+    fn(c.getContext('2d'), at);
+    const { data } = c.getContext('2d').getImageData(80, 45, 1, 1);
+    return data[0];
+  };
+  const mid = lum(e.paint);
+  const raw = lum(e.raw);
+  const plain = lum((ctx, f) => e.raw(ctx, f + 10));
+  assert.equal(raw, plain);
+  assert.notEqual(mid, raw);
+});
+
+test('frameSheet refuses --raw for a scene that is not an edit', async () => {
+  const lone = { width: 160, height: 90, frames: 10, look: { look: 'smooth' }, draw: () => {} };
+  await assert.rejects(node.frameSheet(lone, [0], path.join(tmpdir(), 'x.png'), { raw: true }), /edit\(\)/);
+});
+
 test('the frames command checks its frame list', () => {
   const r = cli('frames', path.join(root, 'starters', 'scene', 'film.mjs'), '--at', 'soon');
   assert.notEqual(r.status, 0);

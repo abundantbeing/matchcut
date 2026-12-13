@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createStage, renderFrame } from '../render/stage.js';
 import { nodeCanvas, type SceneModule } from './render.js';
 
-export type FrameSheetOptions = { columns?: number; width?: number; labels?: readonly string[] };
+export type FrameSheetOptions = { columns?: number; width?: number; labels?: readonly string[]; raw?: boolean };
 
 export const evenFrames = (total: number, count: number): number[] =>
   Array.from({ length: count }, (_, k) => Math.min(total - 1, Math.round(((k + 0.5) / count) * total)));
@@ -28,7 +28,10 @@ export const frameSheet = async (scene: SceneModule, frames: readonly number[], 
   const fps = scene.fps ?? 30;
   frames.forEach((frame, k) => {
     if (frame < 0 || frame >= scene.frames) throw new Error(`matchcut: frame ${frame} is outside the film (0 to ${scene.frames - 1}).`);
-    if (scene.paint) scene.paint(ctx, frame);
+    const raw = o.raw ? (scene as { raw?: SceneModule['paint'] }).raw : undefined;
+    if (o.raw && !raw) throw new Error('matchcut: --raw needs a film made with edit() or filmEdit().');
+    if (raw) raw(ctx, frame);
+    else if (scene.paint) scene.paint(ctx, frame);
     else {
       const look = typeof scene.look === 'function' ? scene.look(frame) : scene.look;
       const post = typeof scene.post === 'function' ? scene.post(frame) : (scene.post ?? {});

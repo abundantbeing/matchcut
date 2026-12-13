@@ -68,6 +68,7 @@ export type Edit = {
   post: false;
   draw: Draw;
   paint: (ctx: Ctx2D, frame: number) => void;
+  raw: (ctx: Ctx2D, frame: number) => void;
   shotAt: (frame: number) => { shot: Shot; index: number; start: number; local: number };
   windowAt: (frame: number) => (Window & { t: number }) | null;
   starts: Record<string, number>;
@@ -367,6 +368,14 @@ export const edit = (o: EditOptions): Edit => {
     renderFrame(ctx, stageFor(layer, look, shot), frame, shot.draw, shot.post === undefined ? {} : valueAt(shot.post, frame));
     shot.overlay?.(ctx, frame);
   };
+  const finish = (ctx: Ctx2D, frame: number) => {
+    const post = o.post === undefined ? false : valueAt(o.post, frame);
+    if (post !== false) applyPost(ctx, width, height, frame, post, pal);
+  };
+  const raw = (ctx: Ctx2D, frame: number) => {
+    paintShot(ctx, shotAt(frame).shot, frame, 'main');
+    finish(ctx, frame);
+  };
   const paint = (ctx: Ctx2D, frame: number) => {
     const w = windowAt(frame);
     if (!w) {
@@ -379,12 +388,11 @@ export const edit = (o: EditOptions): Edit => {
       paintShot(ctx2d(b), w.in, fb, 'b');
       composite(ctx, a, b, w.transition, w.t, pal, frame);
     }
-    const post = o.post === undefined ? false : valueAt(o.post, frame);
-    if (post !== false) applyPost(ctx, width, height, frame, post, pal);
+    finish(ctx, frame);
   };
   const draw: Draw = (f: Field, frame: number) => shotAt(frame).shot.draw(f, frame);
   const look = (frame: number) => valueAt(shotAt(frame).shot.look, frame);
-  return { width, height, fps: o.fps ?? 30, frames, brand: o.brand, look, post: false, draw, paint, shotAt, windowAt, starts, windows, cuts };
+  return { width, height, fps: o.fps ?? 30, frames, brand: o.brand, look, post: false, draw, paint, raw, shotAt, windowAt, starts, windows, cuts };
 };
 
 export type ShotPlan = Omit<Shot, 'id' | 'frames'> & { out?: Omit<Transition, 'kind'> & { kind?: TransitionKind }; subject?: (frame: number) => Subject };
