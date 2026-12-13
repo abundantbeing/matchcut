@@ -22,6 +22,8 @@ Usage: matchcut <command> [options]
   cues <film.mjs|.json>      write cues.json for real sound design: moves, hits, the lockup  [--out cues.json]
   score <film.mjs|.json>     plan a temp score to time the cut (never ships)  [--out score.json --avoid used.json]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
+  joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
+  direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
@@ -192,6 +194,40 @@ const commands = {
     console.log(`\n${r.out}: ${r.frames} frames in ${(r.ms / 1000).toFixed(1)} s`);
   },
 
+  async joins() {
+    const file = positional();
+    if (!file) fail('give a scene module: matchcut joins film.mjs');
+    const node = await load('node/index.js');
+    const scene = (await loadUser(file)).default;
+    if (!scene?.windows) fail(`${file} has no edit: export an edit() or filmEdit() as the default`);
+    const readings = await node.joinReport(scene);
+    if (flag('json')) {
+      console.log(JSON.stringify(readings, null, 2));
+    } else {
+      for (const r of readings) console.log(`${r.verdict.padEnd(6)} ${`${r.from} -> ${r.to}`.padEnd(24)} ${r.kind.padEnd(10)} peak ${r.peak.toFixed(3)}  around ${r.around.toFixed(3)}  ${r.verdict === 'strong' ? '' : r.note}`);
+      const out = await node.joinSheet(scene, opt('out', 'joins.png'));
+      console.log(`stills of every join: ${out}`);
+    }
+    if (readings.some((r) => r.verdict === 'flat' || r.verdict === 'washed')) process.exitCode = 1;
+  },
+  async direct() {
+    const file = positional();
+    if (!file) fail('give a concept: matchcut direct concept.json');
+    const mc = await load('index.js');
+    const concept = JSON.parse(readFileSync(path.resolve(file), 'utf8'));
+    const seed = opt('seed');
+    const d = mc.direct({ ...concept, seed: seed === undefined ? concept.seed : Number(seed) });
+    console.log(`seed ${d.seed}  cards: ${d.cards.map((c) => `${c.name} (${c.ask})`).join('; ')}`);
+    for (const b of d.spec.beats) {
+      const j = d.joins.find((x) => x.from === b.id);
+      console.log(`${b.start.toFixed(2).padStart(6)} s  ${b.id.padEnd(14)} ${String(b.action).padEnd(10)} ${String(b.camera).padEnd(13)} ${j ? `${j.kind} ${j.frames}f: ${j.why}` : ''}`);
+    }
+    const out = opt('out');
+    if (out) {
+      write(out, `${JSON.stringify(d.spec, null, 2)}\n`);
+      console.log(`wrote ${out}`);
+    }
+  },
   async looks() {
     const file = positional() ?? path.join(root, 'starters', 'scene', 'film.mjs');
     const mc = await load('index.js');
