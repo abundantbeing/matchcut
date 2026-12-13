@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mc } from './helpers.mjs';
+
+const make = () => mc.createField(100, 60, { sampleW: 10, sampleH: 10 });
+
+test('a field covers its frame in samples', () => {
+  const f = make();
+  assert.equal(f.cols, 10);
+  assert.equal(f.rows, 6);
+  assert.ok(f.z.every((z) => z === Infinity));
+});
+
+test('splat keeps the nearest light', () => {
+  const f = make();
+  mc.splat(f, 15, 15, 5, 0.4, mc.MAT.brand);
+  mc.splat(f, 15, 15, 9, 1, mc.MAT.danger);
+  const i = mc.indexAt(f, 15, 15);
+  assert.equal(f.mat[i], mc.MAT.brand);
+  assert.ok(Math.abs(f.lum[i] - 0.4) < 1e-6);
+  mc.splat(f, 15, 15, 2, 0.7, mc.MAT.accent);
+  assert.equal(f.mat[i], mc.MAT.accent);
+});
+
+test('samples outside the frame are ignored', () => {
+  const f = make();
+  assert.equal(mc.indexAt(f, -1, 5), -1);
+  assert.equal(mc.indexAt(f, 5, 60), -1);
+  mc.splat(f, 500, 500, 1, 1, 1);
+  mc.blob(f, -400, 20, 30, 1, 1);
+  assert.ok(f.lum.every((v) => v === 0));
+});
+
+test('clearField resets light, material, depth and labels', () => {
+  const f = make();
+  mc.blob(f, 50, 30, 20, 1, mc.MAT.ink);
+  mc.label(f, 10, 10, 'hi');
+  mc.clearField(f);
+  assert.ok(f.lum.every((v) => v === 0) && f.mat.every((v) => v === 0) && f.z.every((v) => v === Infinity));
+  assert.equal(f.labels.length, 0);
+});
+
+test('a 2D shader only brightens and a 3D shader depth tests', () => {
+  const f = make();
+  mc.splat(f, 5, 5, 1, 0.8, mc.MAT.brand);
+  mc.shade(f, () => [0.3, mc.MAT.ink]);
+  assert.equal(f.mat[0], mc.MAT.brand);
+  mc.shade(f, () => [0.2, mc.MAT.danger, 0.5]);
+  assert.equal(f.mat[0], mc.MAT.danger);
+});
