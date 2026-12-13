@@ -12,7 +12,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'ma
 test('help lists every command', () => {
   const r = cli('--help');
   assert.equal(r.status, 0);
-  for (const c of ['doctor', 'new', 'brand', 'check', 'render', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
+  for (const c of ['doctor', 'new', 'brand', 'check', 'score', 'render', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
 });
 
 test('an unknown command fails with a hint', () => {
@@ -47,4 +47,18 @@ test('new --remotion layers the Remotion entry, pins its packages and ships the 
   assert.ok(pkg.scripts.studio && pkg.scripts.render);
   for (const f of ['src/index.ts', 'src/Film.tsx', 'shots.mjs', 'public/SpaceMono-Regular.ttf', 'public/OFL.txt']) assert.ok(existsSync(path.join(dir, f)), f);
   assert.ok(!existsSync(path.join(dir, 'package.remotion.json')));
+});
+
+test('score writes a plan and records it so the next film sounds different', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-'));
+  const out = path.join(dir, 'score.json');
+  const used = path.join(dir, 'used.json');
+  const film = path.join(root, 'starters', 'scene', 'film.json');
+  assert.equal(cli('score', film, '--out', out, '--avoid', used).status, 0);
+  const first = JSON.parse(readFileSync(out, 'utf8'));
+  assert.equal(first.total, 14);
+  assert.equal(cli('score', film, '--out', out, '--avoid', used).status, 0);
+  const second = JSON.parse(readFileSync(out, 'utf8'));
+  assert.ok(!(first.key === second.key && first.mode === second.mode));
+  assert.equal(JSON.parse(readFileSync(used, 'utf8')).length, 2);
 });
