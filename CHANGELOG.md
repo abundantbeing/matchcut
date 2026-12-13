@@ -44,7 +44,7 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Skills:** `motion` (looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
-- **Quality gates:** CI on Node 22 and 24 with ffmpeg; lint rules for comments in every script, assistant
+- **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
   executable and a plugin manifest that drifts from the skills; tests that run the README example and check what the
   npm package ships.
