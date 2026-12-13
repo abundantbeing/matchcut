@@ -1,0 +1,153 @@
+import { spawnSync } from 'node:child_process';
+import { EDGE_MARGIN } from '../spec/platforms.js';
+import { loudness, videoInfo } from './ffmpeg.js';
+import type { Check } from './master.js';
+
+export type QaOptions = {
+  file: string;
+  cover?: boolean;
+  margin?: number;
+  maxStill?: number;
+  maxFlashesPerSecond?: number;
+  loudnessTarget?: number;
+  width?: number;
+};
+
+export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; detail: string };
+
+export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[] };
+
+const grayFrames = (file: string, w: number, h: number): Uint8Array[] => {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+  if (r.error || r.status !== 0) throw new Error(`ffmpeg could not decode ${file}`);
+  const buf = r.stdout as Buffer;
+  const size = w * h;
+  const out: Uint8Array[] = [];
+  for (let o = 0; o + size <= buf.length; o += size) out.push(new Uint8Array(buf.buffer, buf.byteOffset + o, size));
+  return out;
+};
+
+const mean = (f: Uint8Array): number => {
+  let s = 0;
+  for (let i = 0; i < f.length; i += 1) s += f[i];
+  return s / f.length / 255;
+};
+
+const diff = (a: Uint8Array, b: Uint8Array): number => {
+  let s = 0;
+  for (let i = 0; i < a.length; i += 1) s += Math.abs(a[i] - b[i]);
+  return s / a.length / 255;
+};
+
+export type EdgeTouch = { side: 'top' | 'right' | 'bottom' | 'left'; run: number };
+
+const longestRun = (get: (k: number) => boolean, n: number): number => {
+  let best = 0;
+  let cur = 0;
+  for (let k = 0; k < n; k += 1) {
+    cur = get(k) ? cur + 1 : 0;
+    if (cur > best) best = cur;
+  }
+  return best;
+};
+
+export const edgeTouches = (f: Uint8Array, w: number, h: number, margin: number, minRun = 0.2, bright = 110): EdgeTouch[] => {
+  const mx = Math.max(1, Math.round(w * margin));
+  const my = Math.max(1, Math.round(h * margin));
+  const lit = (x: number, y: number) => f[y * w + x] >= bright;
+  const out: EdgeTouch[] = [];
+  const side = (name: EdgeTouch['side'], lines: number, length: number, at: (line: number, k: number) => boolean) => {
+    let best = 0;
+    for (let line = 0; line < lines; line += 1) best = Math.max(best, longestRun((k) => at(line, k), length));
+    if (best / length >= minRun) out.push({ side: name, run: best / length });
+  };
+  side('top', my, w, (line, k) => lit(k, line));
+  side('bottom', my, w, (line, k) => lit(k, h - 1 - line));
+  side('left', mx, h, (line, k) => lit(line, k));
+  side('right', mx, h, (line, k) => lit(w - 1 - line, k));
+  return out;
+};
+
+export const qa = (o: QaOptions): QaReport => {
+  const info = videoInfo(o.file);
+  const w = o.width ?? 320;
+  const h = Math.round((w * info.height) / info.width / 2) * 2;
+  const frames = grayFrames(o.file, w, h);
+  const fps = info.fps;
+  const findings: QaFinding[] = [];
+  const t = (k: number) => +(k / fps).toFixed(2);
+  const means = frames.map(mean);
+
+  if (means[0] !== undefined && means[0] < 0.02) findings.push({ check: 'cover-first', level: 'error', at: 0, detail: 'The first frame is black; platforms show it before play.' });
+
+  let blackStart = -1;
+  for (let k = 0; k <= means.length; k += 1) {
+    const black = k < means.length && means[k] < 0.012;
+    if (black && blackStart < 0) blackStart = k;
+    if (!black && blackStart >= 0) {
+      const len = (k - blackStart) / fps;
+      if (len >= 0.3 && k < means.length) findings.push({ check: 'black', level: 'warn', at: t(blackStart), detail: `${len.toFixed(2)} s of black` });
+      blackStart = -1;
+    }
+  }
+
+  const maxStill = o.maxStill ?? 2.5;
+  let stillStart = 0;
+  for (let k = 1; k <= frames.length; k += 1) {
+    const moving = k < frames.length && diff(frames[k], frames[k - 1]) > 0.002;
+    if (moving || k === frames.length) {
+      const len = (k - stillStart) / fps;
+      const isEnd = k === frames.length;
+      if (len > maxStill && !(isEnd && len < maxStill * 2)) findings.push({ check: 'still', level: 'warn', at: t(stillStart), detail: `${len.toFixed(1)} s without motion` });
+      stillStart = k;
+    }
+  }
+
+  const swings: number[] = [];
+  for (let k = 2; k < means.length; k += 1) {
+    const up = means[k - 1] - means[k - 2];
+    const down = means[k] - means[k - 1];
+    if (Math.abs(up) > 0.1 && Math.abs(down) > 0.1 && Math.sign(up) !== Math.sign(down)) swings.push(k);
+  }
+  const maxFlashes = o.maxFlashesPerSecond ?? 3;
+  for (let a = 0, b = 0; b < swings.length; b += 1) {
+    while (swings[b] - swings[a] >= fps) a += 1;
+    if (b - a + 1 > maxFlashes) {
+      findings.push({ check: 'flashes', level: 'error', at: t(swings[a]), detail: `more than ${maxFlashes} flashes in one second; this can trigger seizures` });
+      break;
+    }
+  }
+
+  const margin = o.margin ?? EDGE_MARGIN;
+  const step = Math.max(1, Math.round(fps / 4));
+  let crowdedFrom = -1;
+  let sides = new Set<string>();
+  const samples = [...Array.from({ length: Math.ceil(frames.length / step) }, (_, n) => n * step), frames.length];
+  for (const k of samples) {
+    const touches = k < frames.length ? edgeTouches(frames[k], w, h, margin) : [];
+    if (touches.length && crowdedFrom < 0) {
+      crowdedFrom = k;
+      sides = new Set();
+    }
+    for (const t0 of touches) sides.add(t0.side);
+    if (!touches.length && crowdedFrom >= 0) {
+      const len = (k - crowdedFrom) / fps;
+      if (len >= 0.25) findings.push({ check: 'edges', level: 'warn', at: t(crowdedFrom), detail: `something solid runs along the ${[...sides].join(' and ')} edge inside the outer ${(margin * 100).toFixed(1)}% for ${len.toFixed(1)} s` });
+      crowdedFrom = -1;
+    }
+  }
+
+  if (info.audio) {
+    const l = loudness(o.file);
+    const target = o.loudnessTarget ?? -14;
+    if (Math.abs(l.I - target) > 1) findings.push({ check: 'loudness', level: 'warn', detail: `${l.I.toFixed(1)} LUFS; launch films sit near ${target} LUFS` });
+    if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
+  }
+
+  const names = ['cover-first', 'black', 'still', 'flashes', 'edges', ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const checks: Check[] = names.map((name) => {
+    const hit = findings.filter((f) => f.check === name);
+    return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
+  });
+  return { file: o.file, duration: info.duration, fps, checks, findings };
+};
