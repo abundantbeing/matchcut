@@ -3,13 +3,67 @@
   "claim": "Say what changed in one line",
   "fps": 30,
   "format": "landscape",
-  "platforms": ["x", "linkedin"],
+  "platforms": [
+    "x"
+  ],
   "url": "example.com",
   "beats": [
-    { "id": "cover", "kind": "cover", "start": 0, "duration": 1, "showsBrand": true, "look": "ascii", "camera": "push" },
-    { "id": "hook", "kind": "hook", "start": 1, "duration": 2.6, "copy": "Your product, in one sharp line.", "look": "dither", "camera": "rush" },
-    { "id": "reveal", "kind": "reveal", "start": 3.6, "duration": 3.6, "copy": "Say what changed in one line", "hero": true, "look": "ascii", "camera": "orbit" },
-    { "id": "feature", "kind": "feature", "start": 7.2, "duration": 3.4, "copy": "Show the feature doing its job", "look": "halftone", "camera": "dolly" },
-    { "id": "cta", "kind": "cta", "start": 10.6, "duration": 3.4, "copy": "Try it today", "showsBrand": true, "look": "smooth", "camera": "crane" }
+    {
+      "id": "cover",
+      "kind": "cover",
+      "start": 0,
+      "duration": 1.2,
+      "showsBrand": true,
+      "look": "ascii",
+      "camera": "push"
+    },
+    {
+      "id": "hook",
+      "kind": "hook",
+      "start": 1.2,
+      "duration": 2.6,
+      "copy": "Your product, in one sharp line.",
+      "look": "dither",
+      "camera": "rush"
+    },
+    {
+      "id": "reveal",
+      "kind": "reveal",
+      "start": 3.8,
+      "duration": 4.5,
+      "copy": "Say what changed in one line",
+      "hero": true,
+      "look": "ascii",
+      "camera": "orbit"
+    },
+    {
+      "id": "feature",
+      "kind": "feature",
+      "start": 8.3,
+      "duration": 4.5,
+      "copy": "Show the feature doing its job",
+      "look": "halftone",
+      "camera": "dolly"
+    },
+    {
+      "id": "proof",
+      "kind": "proof",
+      "start": 12.8,
+      "duration": 4,
+      "copy": "Show proof: a result, a user, a number",
+      "look": "lines",
+      "camera": "fall"
+    },
+    {
+      "id": "cta",
+      "kind": "cta",
+      "start": 16.8,
+      "duration": 4.2,
+      "copy": "Try it today",
+      "showsBrand": true,
+      "hero": true,
+      "look": "smooth",
+      "camera": "crane"
+    }
   ]
 }

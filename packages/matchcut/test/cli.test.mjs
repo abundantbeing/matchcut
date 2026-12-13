@@ -7,6 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const starterFilm = path.join(root, 'starters', 'scene', 'film.json');
+const starter = JSON.parse(readFileSync(starterFilm, 'utf8'));
+const starterLength = Math.max(...starter.beats.map((b) => b.start + b.duration));
 const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'matchcut.mjs'), ...args], { encoding: 'utf8' });
 
 test('help lists every command', () => {
@@ -22,9 +25,10 @@ test('an unknown command fails with a hint', () => {
 });
 
 test('check passes the starter film spec', () => {
-  const r = cli('check', path.join(root, 'starters', 'scene', 'film.json'));
+  const r = cli('check', starterFilm);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /14\.0 s, 5 beats/);
+  assert.ok(r.stdout.includes(`${starterLength.toFixed(1)} s, ${starter.beats.length} beats`), r.stdout);
+  assert.match(r.stdout, /All film checks pass/);
 });
 
 test('new copies the starter and names the project after its folder', () => {
@@ -53,10 +57,10 @@ test('score writes a plan and records it so the next film sounds different', () 
   const dir = mkdtempSync(path.join(tmpdir(), 'mc-'));
   const out = path.join(dir, 'score.json');
   const used = path.join(dir, 'used.json');
-  const film = path.join(root, 'starters', 'scene', 'film.json');
+  const film = starterFilm;
   assert.equal(cli('score', film, '--out', out, '--avoid', used).status, 0);
   const first = JSON.parse(readFileSync(out, 'utf8'));
-  assert.equal(first.total, 14);
+  assert.ok(Math.abs(first.total - starterLength) < 1e-6, String(first.total));
   assert.equal(cli('score', film, '--out', out, '--avoid', used).status, 0);
   const second = JSON.parse(readFileSync(out, 'utf8'));
   assert.ok(!(first.key === second.key && first.mode === second.mode));
