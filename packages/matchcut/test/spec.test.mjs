@@ -11,10 +11,10 @@ const good = () => ({
   bpm: 120,
   url: 'example.com',
   beats: [
-    { id: 'cover', kind: 'cover', start: 0, duration: 0.5, showsBrand: true },
-    { id: 'hook', kind: 'hook', start: 0.5, duration: 3.5, copy: 'Your launch, rendered.', hero: false },
-    { id: 'reveal', kind: 'reveal', start: 4, duration: 8, hero: true },
-    { id: 'proof', kind: 'proof', start: 12, duration: 10, copy: 'Six looks. One camera.' },
+    { id: 'cover', kind: 'cover', start: 0, duration: 0.5, showsBrand: true, out: 'zoom', carries: 'the push into the logo' },
+    { id: 'hook', kind: 'hook', start: 0.5, duration: 3.5, copy: 'Your launch, rendered.', hero: false, out: 'shape', carries: 'the cursor opens the reveal' },
+    { id: 'reveal', kind: 'reveal', start: 4, duration: 8, hero: true, out: 'wipe', carries: 'the cut line of the mark' },
+    { id: 'proof', kind: 'proof', start: 12, duration: 10, copy: 'Six looks. One camera.', out: 'iris', carries: 'the progress ring' },
     { id: 'cta', kind: 'cta', start: 22, duration: 4, copy: 'npx matchcut new' },
   ],
 });
@@ -90,4 +90,19 @@ test('beatAt finds the beat under a frame and how far through it is', () => {
   assert.equal(b.progress, 0.5);
   assert.equal(mc.beatAt(spec, 500).progress, 1);
   assert.equal(mc.totalFrames(spec), 90);
+});
+
+test('joins with nothing to carry them are flagged, and bare cuts past a third fail', () => {
+  const s = good();
+  delete s.beats[0].carries;
+  delete s.beats[1].out;
+  const f = mc.checkFilm(s, ['motivated-cuts']);
+  assert.ok(f.some((x) => x.beat === 'cover' && /carries/.test(x.message)));
+  assert.ok(f.some((x) => x.beat === 'hook' && x.level === 'warn'));
+  assert.ok(mc.passes(f));
+  s.beats[2].out = 'cut';
+  const g = mc.checkFilm(s, ['motivated-cuts']);
+  assert.ok(g.some((x) => x.level === 'error' && /2 of 4/.test(x.message)));
+  s.beats[3].out = 'spin';
+  assert.ok(mc.checkFilm(s, ['motivated-cuts']).some((x) => x.beat === 'proof' && /Unknown transition/.test(x.message)));
 });
