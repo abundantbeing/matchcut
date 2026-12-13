@@ -24,4 +24,4 @@ A look paints the light field. The same shots work in every look, so pick by fee
 ## Post
 
 `grain` 0.04 to 0.06 everywhere; `vignette` 0.35 to 0.5; `bloom` 0.3 in pattern looks and up to 1 in `smooth`;
-`scanlines` only for a screen; `flash` 0.2 to 0.35 on a hero beat's first frames, never on every cut.
+`scanlines` only for a screen. A hero hit is a `bloom` spike (base + 1 to 1.5, falling over 4 frames) on the frame the subject lands: it brightens only what is lit. `flash` lifts the whole frame, so keep it at 0.2 to 0.35 for a frame that is already full, never an empty one and never on every cut; QA `washes` catches the rest.
