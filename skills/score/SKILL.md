@@ -13,6 +13,9 @@ Every film gets its own music, cut against the same timeline as the picture. Two
   timeline and the mood, `song_fit.py` measures the song and fits the cut to its beats. Better music; ask first if a
   tool is available, and never assume one.
 
+What each script does, its flags and the facts behind its numbers are in `references/scripts.md`. Matchcut's
+`matchcut score film.json` writes a `score.json` for `score.py` from the film's beats.
+
 ## A. The code band (`assets/score.py`)
 
 ```bash
