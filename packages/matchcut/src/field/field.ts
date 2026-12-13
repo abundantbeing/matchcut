@@ -16,7 +16,9 @@ export type Material = (typeof MAT)[MaterialName];
 
 export type FieldGeometry = { sampleW: number; sampleH: number };
 
-export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number; knockout: number };
+export type LabelFont = 'mono' | 'display';
+
+export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number; knockout: number; font: LabelFont; weight: number };
 
 export type Field = {
   width: number;
@@ -156,7 +158,7 @@ export const gain = (f: Field, k: number): void => {
 };
 
 export const label = (f: Field, x: number, y: number, text: string, opts: Partial<Omit<Label, 'x' | 'y' | 'text'>> = {}): void => {
-  f.labels.push({ x, y, text, mat: opts.mat ?? MAT.ink, size: opts.size ?? 16, align: opts.align ?? 'left', alpha: opts.alpha ?? 1, knockout: opts.knockout ?? 0.6 });
+  f.labels.push({ x, y, text, mat: opts.mat ?? MAT.ink, size: opts.size ?? 16, align: opts.align ?? 'left', alpha: opts.alpha ?? 1, knockout: opts.knockout ?? 0.6, font: opts.font ?? 'mono', weight: opts.weight ?? 400 });
 };
 
 export type Mask = { width: number; height: number; alpha: Float32Array };

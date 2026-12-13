@@ -81,19 +81,26 @@ export const flash = (ctx: Ctx2D, width: number, height: number, amount: number,
   ctx.restore();
 };
 
-export const measureLabel = (ctx: Ctx2D, l: Label, font: string): number => {
+export type LabelFonts = { mono: string; display: string };
+
+export const fontOf = (l: Label, fonts: LabelFonts | string): string => {
+  const family = typeof fonts === 'string' ? fonts : l.font === 'display' ? fonts.display : fonts.mono;
+  return `${l.weight} ${l.size}px "${family}"`;
+};
+
+export const measureLabel = (ctx: Ctx2D, l: Label, fonts: LabelFonts | string): number => {
   ctx.save();
-  ctx.font = `${l.size}px ${font}`;
+  ctx.font = fontOf(l, fonts);
   const w = ctx.measureText(l.text).width;
   ctx.restore();
   return w;
 };
 
-export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, font: string): void => {
+export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, fonts: LabelFonts | string): void => {
   for (const l of field.labels) {
     ctx.save();
     ctx.globalAlpha = l.alpha;
-    ctx.font = `${l.size}px ${font}`;
+    ctx.font = fontOf(l, fonts);
     ctx.textAlign = l.align;
     ctx.textBaseline = 'middle';
     ctx.fillStyle = css(colorOf(palette, l.mat, 2));
