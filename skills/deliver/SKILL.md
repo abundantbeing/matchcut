@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Use when a film is rendered and has to go out - mastering with a cover frame first, -14 LUFS audio, H.264 for every platform, a phone copy, frame QA (black openings, frozen holds, flashing, content on the edges, loudness) and contact sheets - or when an upload looks washed out, plays out of sync, is too loud or quiet, or shows the wrong poster.
+description: Use when a film is rendered and has to go out - mastering with a cover frame first, -14 LUFS audio, H.264 for every platform, a phone copy, frame QA (black openings, frozen holds, flashing, washed-out hits, content on the edges, a camera inside a wall, loudness) and contact sheets - or when an upload looks washed out, plays out of sync, is too loud or quiet, or shows the wrong poster.
 ---
 
 # deliver
@@ -32,4 +32,6 @@ phone size. A failed check exits with an error.
 
 - Watch the contact sheet of the shipped file, and the cover, every hero frame and the end at full size.
 - `qa` passes on the shipped file, not only on the render.
+- A `washes` warning means a hit flash lifted an empty frame to grey. Give the hit to `bloom` instead, which only
+  brightens what is lit, or move the hit to the frame where the subject lands.
 - The person decides where it goes. Posting, uploading and publishing need their yes.
