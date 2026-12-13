@@ -37,6 +37,25 @@ for (const dir of films) {
     }
   });
 
+  test(`${name}: nothing but the corner chrome is set below body size, and no line runs off the frame`, async () => {
+    const { spec, scene } = await load(dir);
+    const body = mc.TYPE_RATIOS.body * scene.height - 0.5;
+    for (const beat of spec.beats) {
+      for (const at of [0.5, 0.95]) {
+        const frame = Math.floor(mc.toFrames(spec, beat.start + beat.duration * at));
+        const f = mc.createField(scene.width, scene.height, { sampleW: 12, sampleH: 12 });
+        scene.shotAt(frame).shot.draw(f, frame);
+        for (const l of f.labels) {
+          if ((l.alpha <= 0.6 || l.mat === mc.MAT.grid) && l.size < body) continue;
+          assert.ok(l.size >= body, `${beat.id} frame ${frame}: "${l.text}" is ${l.size.toFixed(0)} px, under body size; set it at body or larger, or make it corner chrome`);
+          const width = l.text.length * l.size * (l.font === 'display' ? 0.56 : 0.61);
+          const left = l.align === 'center' ? l.x - width / 2 : l.align === 'right' ? l.x - width : l.x;
+          assert.ok(left >= 0 && left + width <= scene.width, `${beat.id} frame ${frame}: "${l.text}" runs off the frame`);
+        }
+      }
+    }
+  });
+
   test(`${name}: one edit plays the whole film with a transition at every join`, async () => {
     const { spec, scene } = await load(dir);
     assert.equal(scene.frames, mc.totalFrames(spec));
