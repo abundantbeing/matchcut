@@ -4,7 +4,7 @@ import { reusableCanvas, type Ctx2D } from '../looks/look.js';
 import { clamp01, ease, smoothstep } from '../math/ease.js';
 import { css } from '../math/color.js';
 import { hash } from '../math/hash.js';
-import { chroma, darkFill, drawScaled, glowLayer, jolt, lightFill, litFlash, smear, snapshot, zoomBlur } from './fx.js';
+import { chroma, darkFill, drawScaled, glowLayer, jolt, lightFill, litFlash, radialFlash, smear, snapshot, zoomBlur } from './fx.js';
 
 export type Subject = readonly [x: number, y: number, size: number];
 
@@ -132,7 +132,8 @@ export const kinetic = (ctx: Ctx2D, a: AnyCanvas, b: AnyCanvas, tr: KineticTrans
         g.restore();
         chroma(ctx, layer, (H / 160) * settle, (tr.angle ?? 0) + Math.PI);
       }
-      lightFill(ctx, light, flash * 0.96 * pulse(u, 0.5, 0.045));
+      radialFlash(ctx, light, px, py, reach * 0.55, flash * 0.85 * pulse(u, 0.5, 0.045));
+      litFlash(ctx, flash * 0.35 * pulse(u, 0.5, 0.045));
       break;
     }
     case 'shockwave': {

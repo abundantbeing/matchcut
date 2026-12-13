@@ -108,6 +108,20 @@ export const lightFill = (ctx: Ctx2D, color: string, amount: number): void => {
   ctx.restore();
 };
 
+export const radialFlash = (ctx: Ctx2D, color: string, x: number, y: number, radius: number, amount: number): void => {
+  if (amount <= 0.003 || radius <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = Math.min(1, amount);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  g.addColorStop(0, color);
+  g.addColorStop(0.35, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
+};
+
 export const litFlash = (ctx: Ctx2D, amount: number): void => {
   if (amount <= 0.003) return;
   const lit = snapshot('fx-lit-flash', ctx);

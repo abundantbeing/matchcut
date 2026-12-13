@@ -90,3 +90,17 @@ test('a continue join with no jump reads seamless, and a jump in one take reads 
   const [j] = await node.joinReport(film(steady, half, { a: { kind: 'continue' }, b: { kind: 'cut' } }));
   assert.equal(j.verdict, 'jump', j.note);
 });
+
+test('the smash flash lights from the subject and keeps the corners of the frame dark', () => {
+  const e = film(level(0.3), level(0.3), { a: { kind: 'smash', frames: 12 }, b: { kind: 'cut' } });
+  let worst = 0;
+  for (let frame = 30; frame < 50; frame += 1) {
+    const c = createCanvas(W, H);
+    e.paint(c.getContext('2d'), frame);
+    const { data } = c.getContext('2d').getImageData(0, 0, 8, 8);
+    let s = 0;
+    for (let i = 0; i < data.length; i += 4) s += data[i];
+    worst = Math.max(worst, s / (data.length / 4) / 255);
+  }
+  assert.ok(worst < 0.8, `corner reached ${worst.toFixed(2)}`);
+});
