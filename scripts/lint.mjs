@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -195,6 +195,9 @@ const rules = {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
   },
+  'shebang-executable': (file, text) => {
+    if (text.startsWith('#!') && !executable(file)) report('shebang-executable', file, 1, 'a script with a shebang must be executable: git update-index --chmod=+x');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
@@ -213,6 +216,21 @@ const privateNames = (() => {
   const fromEnv = (process.env.MATCHCUT_PRIVATE_NAMES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   return [...fromFile, ...fromEnv];
 })();
+
+const modes = (() => {
+  const out = new Map();
+  for (const line of git('ls-files', '-s').split('\n').filter(Boolean)) {
+    const [mode, , , ...rest] = line.split(/\s+/);
+    out.set(rest.join(' '), mode);
+  }
+  return out;
+})();
+
+const executable = (file) => {
+  const mode = modes.get(file);
+  if (mode) return mode === '100755';
+  return (statSync(path.join(root, file)).mode & 0o111) !== 0;
+};
 
 const lintFiles = () => {
   for (const file of tracked()) {
