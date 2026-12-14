@@ -96,6 +96,9 @@ export const CARDS: readonly Card[] = [
   { id: 'impossible-camera', name: 'Impossible camera', ask: 'Move the camera through a solid wall, a screen or the subject itself.', joins: ['warp', 'match'], moves: ['rush-through'] },
   { id: 'heartbeat', name: 'Pulse', ask: 'Give the film a pulse: the subject throbs, and each beat lands a cut.', joins: ['smash', 'cut', 'shockwave'] },
   { id: 'before-after', name: 'Split time', ask: 'Show before and after in the same frame, divided by the moving edge of the change.', joins: ['shockwave', 'wipe'] },
+  { id: 'ask-first', name: 'Ask first', ask: 'Open on a plain question the viewer cannot answer yet, spend the film answering it, and end on the answer.', joins: ['match', 'zoom'] },
+  { id: 'one-sentence', name: 'One sentence, many shots', ask: 'Spread one sentence across the beats, two or three words a shot, and land its last word on the payoff.', joins: ['match', 'wipe', 'whip'] },
+  { id: 'callback', name: 'Same words, new meaning', ask: 'Say the opening line again at the end, so the film has changed what it means.', joins: ['match', 'dissolve'] },
 ];
 
 export const drawCards = (seed: number, count = 2): Card[] => {
