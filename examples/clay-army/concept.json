@@ -1,0 +1,56 @@
+{
+  "title": "The Clay Army",
+  "claim": "8,000 faces from eight moulds.",
+  "prompt": "a short documentary opener about the terracotta soldiers of Xi'an",
+  "look": "smooth",
+  "duration": 13,
+  "format": "landscape",
+  "platforms": [
+    "site"
+  ],
+  "cards": [
+    "ask-first",
+    "too-close",
+    "ink-on-paper",
+    "callback"
+  ],
+  "beats": [
+    {
+      "id": "ask",
+      "action": "calm",
+      "idea": "a face draws itself in ink on paper while the question sets",
+      "copy": "How do you make *8,000* faces?",
+      "kind": "cover",
+      "showsBrand": true,
+      "subject": "face",
+      "out": "match"
+    },
+    {
+      "id": "face",
+      "action": "reveal",
+      "idea": "the drawing becomes a clay face, seen too close, a light passing across it",
+      "copy": "Start with *eight* moulds.",
+      "subject": "face",
+      "out": "continue",
+      "weight": 0.85
+    },
+    {
+      "id": "ranks",
+      "action": "travel",
+      "idea": "crane up and back: the face is one soldier in ranks that run into the haze",
+      "copy": "Then finish each by *hand*.",
+      "subject": "army",
+      "out": "wipe",
+      "weight": 1.7
+    },
+    {
+      "id": "line",
+      "action": "lockup",
+      "idea": "back on paper, rows of faces draw themselves, each a little different",
+      "copy": "8,000 faces from *eight* moulds.",
+      "kind": "end",
+      "showsBrand": true,
+      "subject": "faces"
+    }
+  ]
+}
