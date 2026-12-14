@@ -40,7 +40,7 @@ const L = W * 0.065;
 const label = { font: 'Inter Tight', weight: 600, tracking: 0.42, color: ice, entrance: 'track', stagger: 0.5 };
 const head = { font: 'Inter Tight', weight: 600, tracking: -0.03, color: ice, entrance: 'rise', stagger: 0.9, frames: 18 };
 const overlay = (ctx, frame) => {
-  mc.title(ctx, frame, 'INTRODUCING', { ...label, x: L, y: H * 0.14, size: 22 * u, at: 16, frames: 26, until: 84, out: 14, alpha: 0.8 });
+  mc.title(ctx, frame, 'INTRODUCING', { ...label, x: W - L, y: H * 0.12, align: 'right', size: 22 * u, at: 16, frames: 26, until: 84, out: 14, alpha: 0.9 });
   mc.title(ctx, frame, 'Eight cores.', { ...head, x: L, y: H * 0.2, size: 84 * u, at: 122, until: 168, out: 10 });
   mc.title(ctx, frame, 'One chip.', { ...head, x: L, y: H * 0.2 + 96 * u, size: 84 * u, at: 134, until: 170, out: 10, color: cyan });
   mc.title(ctx, frame, 'ARCA A1', { ...head, x: L, y: H * 0.2, size: 132 * u, tracking: -0.02, at: 200, frames: 22 });
