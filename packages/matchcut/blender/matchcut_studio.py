@@ -227,3 +227,23 @@ def reflector(at, target=(0, 0, 0.4), size=(1.5, 1.0), strength=2.0, color='#fff
     look_at(p, target)
     p.rotation_euler.rotate_axis('X', math.pi)
     return p
+
+
+def backdrop_glow(camera_at, subject=(0, 0, 0.5), distance=3.2, color='#ff8a2a', strength=1.2, size=(5.0, 3.6), falloff=(0.25, 1.0)):
+    c = Vector(camera_at)
+    s = Vector(subject)
+    d = s - c
+    k = (s.y + distance - c.y) / d.y if abs(d.y) > 1e-6 else 1.0
+    at = c + d * k
+    card = plane(size, at=(at.x, at.y, at.z), rotation=(math.pi / 2, 0, 0), material=glow(color, strength, falloff), name='glow')
+    card.visible_diffuse = False
+    return card
+
+
+def only_lights(objects, sources):
+    group = bpy.data.collections.new('lit')
+    for o in objects:
+        group.objects.link(o)
+    for src in sources:
+        src.light_linking.receiver_collection = group
+    return group
