@@ -78,6 +78,18 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   wall of glyphs) and `examples/kings-and-queens` (colossal chess pieces, an eclipse, and a king that falls).
 - **Skill reference:** `motion/references/subjects-and-meshes.md`: choosing a subject, meshes, lighting, depth,
   type, and the free 3D sources with their licences.
+- **Photoreal product plates (`matchcut blender`, `plate`):** a studio kit for Blender (`matchcut_studio`, shipped
+  in the package) builds a product from rounded boxes, cylinders and 3D type in glass, liquid, brushed metal and
+  plastic, lights it with rim pairs, soft tops and reflector cards linked to the product alone so the floor stays
+  clean, and moves the camera along eased paths. `matchcut blender` renders the scene into a folder of frames with
+  Blender or a Python with `bpy`, and `doctor` reports which it found. `plate` draws those frames under a shot,
+  `underlay` paints beneath a shot's look and `smooth({ over: true })` keeps what is already there.
+- **`title`:** film type that comes into focus letter by letter from the middle out, or tracks in, rises or fades,
+  holds sharp and leaves with a blur.
+- **The `product-film` skill:** the object, studio light, camera moves, titles and render budget for launch and
+  product films where the product is the hero, with references for studio light and product camera moves.
+- **Product examples:** `examples/fragrance` (an invented perfume, glass, amber and gold) and `examples/chip` (an
+  invented chip whose lid lifts away as its cores light up).
 - **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
   with more than one (`one-accent`).
 - **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
