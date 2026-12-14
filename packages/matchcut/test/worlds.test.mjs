@@ -109,3 +109,11 @@ test('a flare never fills more than the frame with light', () => {
   mc.flare(f, near, [0, 0, 0], 5, 3);
   assert.ok(lit(f) < 0.9, `lit ${lit(f)}`);
 });
+
+test('ellipsoid is zero on its axes and negative inside', () => {
+  const e = mc.ellipsoid([0.3, 0.2, 0.1]);
+  assert.ok(Math.abs(e([0.3, 0, 0])) < 1e-9);
+  assert.ok(Math.abs(e([0, 0.2, 0])) < 1e-9);
+  assert.ok(e([0, 0, 0]) < 0);
+  assert.ok(e([0, 0, 0.2]) > 0);
+});
