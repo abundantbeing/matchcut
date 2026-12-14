@@ -214,3 +214,12 @@ test('renderBlender hands the scene its folder, size, samples and the studio kit
   assert.equal(samples, '8');
   assert.ok(existsSync(path.join(pythonPath.split(path.delimiter)[0], 'matchcut_studio.py')));
 });
+
+test('renderBlender names the shot a scene should render', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-blender-'));
+  const scene = path.join(dir, 'scene.sh');
+  writeFileSync(scene, 'mkdir -p "$MATCHCUT_OUT" && printf "%s" "$MATCHCUT_SHOT" > "$MATCHCUT_OUT/shot.txt"\n');
+  const out = path.join(dir, 'plates');
+  node.renderBlender({ scene, out, shot: 'reveal', runner: { kind: 'python', command: 'sh', version: 'test' } });
+  assert.equal(readFileSync(path.join(out, 'shot.txt'), 'utf8'), 'reveal');
+});
