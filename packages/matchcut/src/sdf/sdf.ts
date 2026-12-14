@@ -49,6 +49,12 @@ export const smoothUnion = (a: Sdf, b: Sdf, k: number): Sdf => (p) => {
   const h = clamp(0.5 + (0.5 * (db - da)) / k, 0, 1);
   return mix(h, db, da) - k * h * (1 - h);
 };
+export const smoothSubtract = (a: Sdf, b: Sdf, k: number): Sdf => (p) => {
+  const da = a(p);
+  const db = -b(p);
+  const h = clamp(0.5 - (0.5 * (da - db)) / k, 0, 1);
+  return mix(h, da, db) + k * h * (1 - h);
+};
 export const shell = (s: Sdf, thickness: number): Sdf => (p) => Math.abs(s(p)) - thickness;
 export const displace = (s: Sdf, amount: number, freq: number, seed = 0): Sdf => (p) =>
   s(p) + (noise3(p[0] * freq, p[1] * freq, p[2] * freq, seed) - 0.5) * amount;
