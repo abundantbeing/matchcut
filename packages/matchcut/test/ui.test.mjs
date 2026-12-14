@@ -116,3 +116,11 @@ test('the accent word is drawn in the accent colour and the rest in ink', () => 
   assert.ok(left.white > 200 && left.red < 10, JSON.stringify(left));
   assert.ok(right.red > 200 && right.white < 10, JSON.stringify(right));
 });
+
+test('a counter can group thousands so a big number reads at a glance', () => {
+  assert.equal(mc.counter(0, 1847, 1, 0, ','), '1,847');
+  assert.equal(mc.counter(0, 8000000, 1, 0, ' '), '8 000 000');
+  assert.equal(mc.counter(0, -12345.5, 1, 1, ','), '-12,345.5');
+  assert.equal(mc.counter(0, 999, 1, 0, ','), '999');
+  assert.equal(mc.counter(0, 1847, 1), '1847');
+});

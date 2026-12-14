@@ -195,7 +195,14 @@ export const pointer = (f: Field, x: number, y: number, o: { size?: number; mat?
   );
 };
 
-export const counter = (from: number, to: number, t: number, digits = 0): string => (from + (to - from) * ease.out(clamp01(t))).toFixed(digits);
+export const counter = (from: number, to: number, t: number, digits = 0, group = ''): string => {
+  const fixed = (from + (to - from) * ease.out(clamp01(t))).toFixed(digits);
+  if (!group) return fixed;
+  const [whole, part] = fixed.split('.');
+  const sign = whole.startsWith('-') ? '-' : '';
+  const grouped = whole.replace('-', '').replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  return sign + grouped + (part ? `.${part}` : '');
+};
 
 export const timecode = (frame: number, fps = 30): string => {
   const s = Math.floor(frame / fps);
