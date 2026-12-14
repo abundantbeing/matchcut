@@ -174,6 +174,7 @@ Brief your agent like a director:
 |---|---|
 | Prompting only (`keyframes`, `clip-prompts`) | Nothing. Your image and video models of choice |
 | Films made in code (`motion`, `deliver`) | Node 22+ and ffmpeg. `npm install matchcut` brings the canvas renderer |
+| Product plates (`product-film`) | Blender 4.2+ on PATH, or Python with `pip install bpy`. Free; a GPU is faster but a CPU works |
 | Recording (`ui-reel`) | Node 22+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
 | The film | Remotion 4 (`npm install` in `templates/reel`) |
 | Music | Python with numpy, scipy and soundfile (and ffmpeg to mix in a produced song) |
