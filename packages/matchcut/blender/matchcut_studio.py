@@ -124,3 +124,64 @@ def glow(color='#ff8a2a', strength=1.2, falloff=(0.25, 1.0), scale=(1.6, 2.2)):
     nt.links.new(ramp.outputs['Color'], em.inputs['Color'])
     nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
     return m
+
+
+def _finish(o, material, smooth=True):
+    if material is not None:
+        o.data.materials.append(material)
+    if smooth:
+        for p in o.data.polygons:
+            p.use_smooth = True
+    return o
+
+
+def rounded_box(size, at=(0, 0, 0), bevel=0.02, segments=6, material=None, name='box'):
+    bpy.ops.mesh.primitive_cube_add(location=at)
+    o = bpy.context.object
+    o.name = name
+    o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
+    bpy.ops.object.transform_apply(scale=True)
+    if bevel > 0:
+        b = o.modifiers.new('bevel', 'BEVEL')
+        b.width = bevel
+        b.segments = segments
+        b.limit_method = 'NONE'
+        b.harden_normals = False
+    return _finish(o, material)
+
+
+def cylinder(radius, depth, at=(0, 0, 0), bevel=0.0, material=None, vertices=128, name='cylinder', rotation=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=depth, location=at, vertices=vertices, rotation=rotation)
+    o = bpy.context.object
+    o.name = name
+    if bevel > 0:
+        b = o.modifiers.new('bevel', 'BEVEL')
+        b.width = bevel
+        b.segments = 4
+        b.limit_method = 'ANGLE'
+    return _finish(o, material)
+
+
+def plane(size, at=(0, 0, 0), rotation=(0, 0, 0), material=None, name='plane', camera_visible=True):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=at, rotation=rotation)
+    o = bpy.context.object
+    o.name = name
+    o.scale = (size[0], size[1], 1)
+    o.visible_camera = camera_visible
+    return _finish(o, material, smooth=False)
+
+
+def text(body, font=None, size=0.2, extrude=0.01, bevel=0.002, at=(0, 0, 0), rotation=(math.pi / 2, 0, 0), material=None, align='CENTER'):
+    bpy.ops.object.text_add(location=at, rotation=rotation)
+    o = bpy.context.object
+    o.data.body = body
+    if font:
+        o.data.font = bpy.data.fonts.load(font)
+    o.data.size = size
+    o.data.extrude = extrude
+    o.data.bevel_depth = bevel
+    o.data.align_x = align
+    o.data.align_y = 'CENTER'
+    if material is not None:
+        o.data.materials.append(material)
+    return o
