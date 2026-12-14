@@ -36,9 +36,9 @@ const underlay = (ctx, frame) => {
 
 const u = H / 1080;
 const overlay = (ctx, frame) => {
-  mc.title(ctx, frame, 'MAISON ILVARE', { x: W * 0.07, y: H * 0.88, size: 28 * u, font: 'Cormorant', weight: 600, tracking: 0.55, color: cream, entrance: 'track', at: 14, frames: 30, stagger: 0.6, until: 78, out: 16 });
-  mc.title(ctx, frame, 'Ambre', { x: W * 0.075, y: H * 0.5, size: 150 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 98, frames: 26, until: 146, out: 12 });
-  mc.title(ctx, frame, 'Nocturne', { x: W * 0.11, y: H * 0.5 + 132 * u, size: 150 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 108, frames: 26, until: 148, out: 12 });
+  mc.title(ctx, frame, 'MAISON ILVARE', { x: W * 0.07, y: H * 0.1, size: 28 * u, font: 'Cormorant', weight: 600, tracking: 0.55, color: cream, entrance: 'track', at: 14, frames: 30, stagger: 0.6, until: 78, out: 16 });
+  mc.title(ctx, frame, 'Ambre', { x: W * 0.075, y: H * 0.2, size: 112 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 98, frames: 26, until: 146, out: 12 });
+  mc.title(ctx, frame, 'Nocturne', { x: W * 0.11, y: H * 0.2 + 98 * u, size: 112 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 108, frames: 26, until: 148, out: 12 });
   const lx = W * 0.685;
   mc.title(ctx, frame, 'Ambre', { x: lx, y: H * 0.44, size: 104 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 186, frames: 28 });
   mc.title(ctx, frame, 'Nocturne', { x: lx, y: H * 0.44 + 92 * u, size: 104 * u, font: 'Cormorant Italic', weight: 500, style: 'italic', color: cream, entrance: 'focus', at: 194, frames: 28 });
