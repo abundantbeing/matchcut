@@ -15,6 +15,12 @@ export const box = (half: V3, round = 0): Sdf => (p) => {
   return Math.hypot(Math.max(q0, 0), Math.max(q1, 0), Math.max(q2, 0)) + Math.min(Math.max(q0, q1, q2), 0) - round;
 };
 
+export const ellipsoid = (radii: V3): Sdf => (p) => {
+  const k0 = Math.hypot(p[0] / radii[0], p[1] / radii[1], p[2] / radii[2]);
+  const k1 = Math.hypot(p[0] / (radii[0] * radii[0]), p[1] / (radii[1] * radii[1]), p[2] / (radii[2] * radii[2]));
+  return k1 > 0 ? (k0 * (k0 - 1)) / k1 : -Math.min(radii[0], radii[1], radii[2]);
+};
+
 export const torus = (major: number, minor: number): Sdf => (p) => Math.hypot(Math.hypot(p[0], p[2]) - major, p[1]) - minor;
 
 export const capsule = (a: V3, b: V3, r: number): Sdf => (p) => {
