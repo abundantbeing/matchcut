@@ -226,7 +226,7 @@ const shots = {
           const n = r * GRID.cols + c;
           const p = MOULDS[n % 8];
           const map = (u, v) => [x0 + c * cell * 0.82 + u * cell * 0.2, y0 + r * cell * 1.08 - v * cell * 0.34];
-          const t = mc.clamp01((k - 0.04 * (n % 8) - 0.012 * n) / 0.45);
+          const t = mc.clamp01((k + 0.14 - 0.04 * (n % 8) - 0.012 * n) / 0.45);
           inkStrokes(ctx, faceStrokes({ ...p, curl: p.curl * (0.85 + 0.3 * mc.hash(n, 9, 1)) }), map, t, { width: H * 0.0022, head: H * 0.003 });
         }
       }
