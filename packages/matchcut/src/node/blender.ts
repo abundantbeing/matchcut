@@ -37,6 +37,7 @@ export type BlenderRenderOptions = {
   frames?: string;
   only?: string;
   force?: boolean;
+  shot?: string;
   runner?: BlenderRunner;
 };
 
@@ -58,6 +59,7 @@ export const renderBlender = (o: BlenderRenderOptions): { runner: BlenderRunner;
   if (o.frames) env.MATCHCUT_FRAMES = o.frames;
   if (o.only) env.MATCHCUT_ONLY = o.only;
   if (o.force) env.MATCHCUT_FORCE = '1';
+  if (o.shot) env.MATCHCUT_SHOT = o.shot;
   const args = runner.kind === 'blender' ? ['-b', '--factory-startup', '--python-exit-code', '1', '--python', scene] : [scene];
   const r = spawnSync(runner.command, args, { env, stdio: 'inherit' });
   if (r.error) throw r.error;
