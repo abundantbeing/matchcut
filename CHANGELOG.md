@@ -81,6 +81,9 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
   with more than one (`one-accent`).
 - **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
+- **Crisp ink:** `inkPath` strokes a vector line on the canvas as far as `t`, for line art on paper shots.
+- **Sculpted surfaces:** `heightfield` raises a surface from a height function (with `floor` to drop the flat
+  ground), and `transformMesh` bends, stretches or places a mesh and relights it.
 - **Nine new cards** for `direct()`: ask first, one true number, words made of the world, one sentence across the
   shots, too close, something we know, the evidence draws itself, ink on paper, and the same words with a new
   meaning.
