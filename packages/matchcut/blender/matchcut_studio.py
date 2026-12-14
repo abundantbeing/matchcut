@@ -99,6 +99,52 @@ def emission(color='#ffffff', strength=4.0):
     return m
 
 
+def wave(color='#59d8ff', peak=30.0, base=0.12, width=0.03, spacing=0.4, center=(0, 0, 0)):
+    m = bpy.data.materials.new('wave')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = rgb(color)
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    offset = nt.nodes.new('ShaderNodeVectorMath')
+    offset.operation = 'SUBTRACT'
+    offset.inputs[1].default_value = center
+    length = nt.nodes.new('ShaderNodeVectorMath')
+    length.operation = 'LENGTH'
+    radius = nt.nodes.new('ShaderNodeValue')
+    radius.name = 'radius'
+    radius.outputs[0].default_value = 0.0
+
+    def op(kind, a, b=None, value=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        nt.links.new(a, n.inputs[0])
+        if b is not None:
+            nt.links.new(b, n.inputs[1])
+        elif value is not None:
+            n.inputs[1].default_value = value
+        return n.outputs[0]
+
+    nt.links.new(geo.outputs['Position'], offset.inputs[0])
+    nt.links.new(offset.outputs['Vector'], length.inputs[0])
+    d = op('SUBTRACT', length.outputs['Value'], radius.outputs[0])
+    d = op('DIVIDE', d, value=spacing)
+    d = op('ADD', d, value=0.5)
+    d = op('FRACT', d)
+    d = op('SUBTRACT', d, value=0.5)
+    d = op('MULTIPLY', d, value=spacing / width)
+    d = op('MULTIPLY', d, d)
+    d = op('MULTIPLY', d, value=-1.0)
+    d = op('EXPONENT', d)
+    d = op('MULTIPLY', d, value=peak)
+    d = op('ADD', d, value=base)
+    nt.links.new(d, em.inputs['Strength'])
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
+
+
 def glow(color='#ff8a2a', strength=1.2, falloff=(0.25, 1.0), scale=(1.6, 2.2)):
     m = bpy.data.materials.new('glow')
     m.use_nodes = True
