@@ -18,6 +18,7 @@
         "./skills/keyframes",
         "./skills/clip-prompts",
         "./skills/ui-reel",
+        "./skills/product-film",
         "./skills/score"
       ],
       "author": {
@@ -33,6 +34,7 @@
         "dither",
         "halftone",
         "3d",
+        "blender",
         "remotion",
         "demo-video",
         "image-to-video",
