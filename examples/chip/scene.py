@@ -6,7 +6,9 @@ import bpy
 import bmesh
 import matchcut_studio as s
 
-FRAMES = 216
+SHOT = s.shot('hero')
+LENGTHS = {'hero': 216, 'pulse': 84, 'core': 72, 'inward': 72, 'run': 84}
+FRAMES = LENGTHS[SHOT]
 s.reset(size=(1280, 720), frames=FRAMES, samples=32)
 s.dark_studio('#040506', 0.35)
 rng = random.Random(7)
