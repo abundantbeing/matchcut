@@ -139,3 +139,16 @@ test('a traced path draws only as far as t and returns where its head is', () =>
   assert.equal(lit(none), 0);
   assert.equal(mc.tracePath(none, [[0, 0]], 1), null);
 });
+
+test('inkPath strokes a crisp line on a canvas as far as t and returns the head', () => {
+  const c = createCanvas(200, 40);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 200, 40);
+  const head = mc.inkPath(ctx, [[10, 20], [190, 20]], 0.5, { width: 4, color: '#000' });
+  assert.deepEqual(head, [100, 20]);
+  const px = (x) => ctx.getImageData(x, 20, 1, 1).data[0];
+  assert.ok(px(50) < 30);
+  assert.ok(px(150) > 240);
+  assert.equal(mc.inkPath(ctx, [[0, 0]], 1), null);
+});
