@@ -92,6 +92,10 @@ const drawArmy = (f, cam, light, o = {}) => {
 };
 
 const faceCam0 = mc.aim([0.02, HEAD[1] + 0.01, -0.95], [0, HEAD[1] - 0.04, 0], { focal: lens(85) });
+const askCam = (frame) => {
+  const k = mc.ease.out(local('ask', frame));
+  return mc.aim(mix([0.02, HEAD[1] + 0.01, -1.12], faceCam0.pos, k), [0, HEAD[1] - 0.04, 0], { focal: lens(85) });
+};
 const facePoint = (u, v) => {
   const x = u * 0.078 * 1.05;
   const y = HEAD[1] + v * 0.13 * 1.05;
@@ -170,7 +174,7 @@ const shots = {
     subject: () => [0.5, 0.47, 0.5],
     overlay: (ctx, frame) => {
       const k = local('ask', frame);
-      inkStrokes(ctx, HERO_STROKES, onCam(faceCam0), mc.clamp01((k - 0.05) / 0.85), { width: H * 0.0035, head: H * 0.0045 });
+      inkStrokes(ctx, HERO_STROKES, onCam(askCam(frame)), 0.34 + 0.66 * mc.clamp01(k / 0.85), { width: H * 0.0035, head: H * 0.0045 });
     },
     draw: (f, frame) => {
       type.caption(f, frame, W / 2, H * 0.88, copy('ask'), { at: startOf('ask') + Math.round(0.3 * fps), role: 'title', size: H * 0.064, mat: mc.MAT.ink });
