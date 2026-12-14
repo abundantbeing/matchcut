@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { mc } from './helpers.mjs';
+import { mc, createCanvas } from './helpers.mjs';
 import * as node from '../dist/node/index.js';
 
 const hasFfmpeg = node.has('ffmpeg') && node.has('ffprobe');
@@ -174,6 +174,29 @@ test('sheet and still write into folders that do not exist yet', { skip: !hasFfm
   const still = node.still(v, 1, path.join(dir, 'new-b', 'still.png'));
   assert.ok(existsSync(sheet.out));
   assert.ok(existsSync(still));
+});
+
+test('plate draws a folder of frames in order, holds the last one and can loop', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'plate-'));
+  const shades = ['#000000', '#808080', '#ffffff'];
+  shades.forEach((c, k) => {
+    const cv = createCanvas(32, 18);
+    const g = cv.getContext('2d');
+    g.fillStyle = c;
+    g.fillRect(0, 0, 32, 18);
+    writeFileSync(path.join(dir, `${String(k + 1).padStart(4, '0')}.png`), cv.toBuffer('image/png'));
+  });
+  const red = (p, frame) => {
+    const cv = createCanvas(64, 36);
+    const g = cv.getContext('2d');
+    p.draw(g, frame, 64, 36);
+    return g.getImageData(32, 18, 1, 1).data[0];
+  };
+  const p = await node.plate(dir);
+  assert.equal(p.frames, 3);
+  assert.deepEqual([0, 1, 2, 9].map((f) => red(p, f)), [0, 128, 255, 255]);
+  const looped = await node.plate(dir, { loop: true });
+  assert.equal(red(looped, 4), 128);
 });
 
 test('findBlender answers nothing for a Blender that is not there', () => {
