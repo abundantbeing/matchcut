@@ -35,9 +35,10 @@ export const headSdf = (p = {}, o = {}) => {
   head = blend(0.005, head, lipU, lipL);
   head = mc.smoothSubtract(head, at(mc.box([0.017, 0.0009, 0.02], 0.0006), [0, -0.063, -0.092]), 0.002);
   head = blend(0.005, head, ...tash.flat());
-  head = blend(0.008, head, ...ears, neck);
+  head = blend(0.008, head, ...ears);
+  if (o.neck !== false) head = blend(0.008, head, neck);
   const knot = blend(0.01, E([0.03, 0.026, 0.03], [0.026, 0.112, 0.036]), at(mc.torus(0.024, 0.006), [0.026, 0.096, 0.036]));
-  head = blend(0.012, head, knot);
+  if (o.knot !== false) head = blend(0.012, head, knot);
   const hairline = (q) => mc.clamp01((q[1] - 0.04 + 0.6 * Math.max(0, q[2] + 0.02)) / 0.012);
   return (q) => {
     const d = head(q);
@@ -53,3 +54,27 @@ export const clayHead = (p = {}, o = {}) => {
   return mc.sdfMesh(headSdf(p, { grooves: resolution >= 120 }), { min: [-0.1, -0.17, -0.13], max: [0.1, 0.15, 0.13], resolution });
 };
 
+export const outline = (p = {}, o = {}) => {
+  const sdf = headSdf(p, { grooves: false, neck: false, knot: false });
+  const rows = o.rows ?? 48;
+  const top = o.top ?? 0.12;
+  const bottom = o.bottom ?? -0.125;
+  const side = [];
+  for (let k = 0; k <= rows; k += 1) {
+    const y = top + ((bottom - top) * k) / rows;
+    let best = -1;
+    for (let z = -0.12; z <= 0.12; z += 0.01) {
+      if (sdf([0, y, z]) > 0) continue;
+      let lo = 0;
+      let hi = 0.11;
+      for (let i = 0; i < 24; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (sdf([mid, y, z]) < 0) lo = mid;
+        else hi = mid;
+      }
+      best = Math.max(best, lo);
+    }
+    if (best >= 0) side.push([best, y]);
+  }
+  return [...side.map(([x, y]) => [-x, y]).reverse(), ...side];
+};
