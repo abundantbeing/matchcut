@@ -22,6 +22,7 @@ export type CaptionOptions = {
   align?: 'left' | 'center' | 'right';
   alpha?: number;
   knockout?: number;
+  accentMat?: number;
 };
 
 export type TypeSystem = Required<TypeSystemOptions> & {
@@ -34,6 +35,19 @@ export const READ_BASE = 0.8;
 export const READ_PER_WORD = 0.25;
 
 const wordsOf = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
+
+export const ACCENT = /^\*(.+)\*([.,!?;:]*)$/;
+
+export const accented = (text: string): { text: string; accents: number[] } => {
+  const accents: number[] = [];
+  const words = text.split(' ').map((w, k) => {
+    const m = ACCENT.exec(w);
+    if (!m) return w;
+    accents.push(k);
+    return m[1] + m[2];
+  });
+  return { text: words.join(' '), accents };
+};
 
 export const typeSystem = (o: TypeSystemOptions = {}): TypeSystem => {
   const sys: Required<TypeSystemOptions> = {
@@ -51,7 +65,8 @@ export const typeSystem = (o: TypeSystemOptions = {}): TypeSystem => {
   const holdFrames = (text: string): number => Math.round((READ_BASE + READ_PER_WORD * wordsOf(text)) * sys.fps);
   const caption = (f: Field, frame: number, x: number, y: number, text: string, c: CaptionOptions): void => {
     if (frame < c.at) return;
-    const words = text.split(' ');
+    const marked = accented(text);
+    const words = marked.text.split(' ');
     const out = c.until ?? Infinity;
     const leave = sys.duration * sys.exit;
     const reveal = words.map((_, k) => {
@@ -66,7 +81,7 @@ export const typeSystem = (o: TypeSystemOptions = {}): TypeSystem => {
     f.labels.push({
       x,
       y,
-      text,
+      text: marked.text,
       mat: c.mat ?? MAT.ink,
       size: c.size ?? typeScale(f.height)[role],
       align: c.align ?? 'center',
@@ -76,6 +91,7 @@ export const typeSystem = (o: TypeSystemOptions = {}): TypeSystem => {
       weight: sys.weight,
       reveal,
       entrance: sys.entrance,
+      ...(marked.accents.length ? { accents: marked.accents, accentMat: c.accentMat ?? MAT.accent } : {}),
     });
   };
   return { ...sys, caption, settled, holdFrames };

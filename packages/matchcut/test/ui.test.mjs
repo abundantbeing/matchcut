@@ -74,6 +74,19 @@ test('settled and holdFrames grow with the number of words', () => {
   assert.ok(type.holdFrames('a b c d') > type.holdFrames('a'));
 });
 
+test('a word between stars is the accent: the stars go and the word keeps its place', () => {
+  assert.deepEqual(mc.accented('Write your invite *once*.'), { text: 'Write your invite once.', accents: [3] });
+  assert.deepEqual(mc.accented('no stars here'), { text: 'no stars here', accents: [] });
+  const type = mc.typeSystem({ fps: 30 });
+  const f = mc.createField(320, 180, { sampleW: 4, sampleH: 4 });
+  type.caption(f, 30, 160, 90, 'the *same* three letters', { at: 0 });
+  type.caption(f, 30, 160, 120, 'plain line', { at: 0 });
+  assert.equal(f.labels[0].text, 'the same three letters');
+  assert.deepEqual(f.labels[0].accents, [1]);
+  assert.equal(f.labels[0].accentMat, mc.MAT.accent);
+  assert.equal(f.labels[1].accents, undefined);
+});
+
 test('the accent word is drawn in the accent colour and the rest in ink', () => {
   const brand = { ...mc.neutralBrand, colors: { ...mc.neutralBrand.colors, bg: '#000000', ink: '#ffffff', accent: '#ff2020' } };
   const pal = mc.palette(brand);
