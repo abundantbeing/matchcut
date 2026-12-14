@@ -89,6 +89,24 @@ strips('cores', bright, 0.0032, 0.1063, trace)
 strips('fabric', fine, 0.0012, 0.1062, dim)
 strips('pads', pads, 0.012, 0.1062, dim)
 
+energy = s.wave('#59d8ff', peak=26.0, base=0.06, width=0.025, spacing=0.42, center=(0, 0, 0.07))
+lanes = random.Random(11)
+routes = []
+for side in range(4):
+    for k in range(15):
+        v = -0.3 + k * (0.6 / 14)
+        out0 = 0.38
+        bend = out0 + lanes.uniform(0.03, 0.12)
+        turn = lanes.choice((-1, 1)) * lanes.uniform(0.04, 0.16)
+        far = 0.83
+        pts = [(out0, v), (bend, v), (bend + abs(turn), v + turn), (far, v + turn)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            a0, a1 = (x0, y0), (x1, y1)
+            for _ in range(side):
+                a0, a1 = (-a0[1], a0[0]), (-a1[1], a1[0])
+            routes.append((a0, a1))
+traces = strips('routes', routes, 0.0035, 0.0703, energy)
+
 
 for _ in range(70):
     a = rng.uniform(0, math.tau)
