@@ -1,4 +1,4 @@
-import { label, line, maskAt, shade, MAT, type Field, type LabelFont, type Mask } from '../field/field.js';
+import { blob, label, line, maskAt, shade, MAT, type Field, type LabelFont, type Mask } from '../field/field.js';
 import { clamp01, ease } from '../math/ease.js';
 import { hash } from '../math/hash.js';
 
@@ -202,6 +202,30 @@ export const counter = (from: number, to: number, t: number, digits = 0, group =
   const sign = whole.startsWith('-') ? '-' : '';
   const grouped = whole.replace('-', '').replace(/\B(?=(\d{3})+(?!\d))/g, group);
   return sign + grouped + (part ? `.${part}` : '');
+};
+
+export type TraceOptions = { lum?: number; mat?: number; width?: number; head?: number };
+
+export const tracePath = (f: Field, points: readonly (readonly [number, number])[], t: number, o: TraceOptions = {}): [number, number] | null => {
+  if (points.length < 2) return null;
+  const seg = points.slice(1).map((p, k) => Math.hypot(p[0] - points[k][0], p[1] - points[k][1]));
+  const total = seg.reduce((a, b) => a + b, 0);
+  let left = clamp01(t) * total;
+  if (left <= 0) return [points[0][0], points[0][1]];
+  const lum = o.lum ?? 1;
+  const mat = o.mat ?? MAT.accent;
+  const width = o.width ?? 1.5;
+  let head: [number, number] = [points[0][0], points[0][1]];
+  for (let k = 0; k < seg.length && left > 0; k += 1) {
+    const [x0, y0] = points[k];
+    const [x1, y1] = points[k + 1];
+    const u = seg[k] > 0 ? Math.min(1, left / seg[k]) : 1;
+    head = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u];
+    line(f, x0, y0, head[0], head[1], lum, mat, width);
+    left -= seg[k];
+  }
+  if (o.head) blob(f, head[0], head[1], o.head, lum * 1.4, mat);
+  return head;
 };
 
 export const timecode = (frame: number, fps = 30): string => {

@@ -124,3 +124,18 @@ test('a counter can group thousands so a big number reads at a glance', () => {
   assert.equal(mc.counter(0, 999, 1, 0, ','), '999');
   assert.equal(mc.counter(0, 1847, 1), '1847');
 });
+
+test('a traced path draws only as far as t and returns where its head is', () => {
+  const lit = (f) => f.lum.reduce((n, v) => n + (v > 0 ? 1 : 0), 0);
+  const path = [[10, 50], [110, 50], [110, 150]];
+  const half = mc.createField(200, 200, { sampleW: 2, sampleH: 2 });
+  const head = mc.tracePath(half, path, 0.5);
+  assert.deepEqual(head.map(Math.round), [110, 50]);
+  const whole = mc.createField(200, 200, { sampleW: 2, sampleH: 2 });
+  assert.deepEqual(mc.tracePath(whole, path, 1).map(Math.round), [110, 150]);
+  assert.ok(lit(whole) > lit(half) * 1.6, `${lit(whole)} vs ${lit(half)}`);
+  const none = mc.createField(200, 200, { sampleW: 2, sampleH: 2 });
+  mc.tracePath(none, path, 0);
+  assert.equal(lit(none), 0);
+  assert.equal(mc.tracePath(none, [[0, 0]], 1), null);
+});
