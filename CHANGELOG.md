@@ -84,6 +84,9 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Crisp ink:** `inkPath` strokes a vector line on the canvas as far as `t`, for line art on paper shots.
 - **Sculpted surfaces:** `heightfield` raises a surface from a height function (with `floor` to drop the flat
   ground), and `transformMesh` bends, stretches or places a mesh and relights it.
+- **Sculpture from shapes:** `sdfMesh` turns any signed-distance shape into a closed, outward-facing mesh with
+  smooth normals, and `ellipsoid` and `smoothSubtract` join the shape tools, for heads and statues that hold up
+  close.
 - **Nine new cards** for `direct()`: ask first, one true number, words made of the world, one sentence across the
   shots, too close, something we know, the evidence draws itself, ink on paper, and the same words with a new
   meaning.
