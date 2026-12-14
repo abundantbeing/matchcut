@@ -247,3 +247,73 @@ def only_lights(objects, sources):
     for src in sources:
         src.light_linking.receiver_collection = group
     return group
+
+
+def camera(lens=85, fstop=4.0, name='camera'):
+    bpy.ops.object.camera_add()
+    cam = bpy.context.object
+    cam.name = name
+    cam.data.lens = lens
+    cam.data.sensor_width = 36
+    cam.data.dof.use_dof = fstop is not None
+    if fstop is not None:
+        cam.data.dof.aperture_fstop = fstop
+    bpy.context.scene.camera = cam
+    return cam
+
+
+def ease_in_out(t):
+    t = min(1.0, max(0.0, t))
+    return 4 * t * t * t if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2
+
+
+def ease_out(t):
+    t = min(1.0, max(0.0, t))
+    return 1 - (1 - t) ** 3
+
+
+def linear(t):
+    return min(1.0, max(0.0, t))
+
+
+def mix(a, b, t):
+    return Vector(a).lerp(Vector(b), t)
+
+
+def shoot(cam, path, frames=None, focus=None):
+    sc = bpy.context.scene
+    first = sc.frame_start
+    last = sc.frame_end if frames is None else first + frames - 1
+    for f in range(first, last + 1):
+        t = 0.0 if last == first else (f - first) / (last - first)
+        pos, target, lens = path(t)
+        cam.location = Vector(pos)
+        look_at(cam, target)
+        cam.data.lens = lens
+        if cam.data.dof.use_dof:
+            cam.data.dof.focus_distance = (Vector(focus(t) if focus else target) - Vector(pos)).length
+            cam.data.dof.keyframe_insert('focus_distance', frame=f)
+        cam.keyframe_insert('location', frame=f)
+        cam.keyframe_insert('rotation_euler', frame=f)
+        cam.data.keyframe_insert('lens', frame=f)
+
+
+def animate(o, fn, frames=None):
+    sc = bpy.context.scene
+    first = sc.frame_start
+    last = sc.frame_end if frames is None else first + frames - 1
+    for f in range(first, last + 1):
+        t = 0.0 if last == first else (f - first) / (last - first)
+        for prop, value in fn(t).items():
+            setattr(o, prop, value)
+            o.keyframe_insert(prop, frame=f)
+
+
+def orbit(center, radius, height, start, end, ease=ease_in_out):
+    c = Vector(center)
+
+    def at(t):
+        a = math.radians(start + (end - start) * ease(t))
+        return (c.x + radius * math.sin(a), c.y - radius * math.cos(a), height)
+
+    return at
