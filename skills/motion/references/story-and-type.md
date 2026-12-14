@@ -50,7 +50,11 @@ frame with the busiest moment.
   and 22 average brighter than mid-grey. The field is light painted on a ground, so a lit mesh needs a dark ground
   (`checkBrand` warns on a light one), but type cards, plans, routes and line art read as ink on paper. Give those
   shots their own light brand (`mergeBrand({ colors: { bg: '#F3EFE6', ink: '#16140F' } })`) and keep the dark brand
-  for the 3D shots: each switch between paper and dark is a cut that lands by itself.
+  for the 3D shots: each switch between paper and dark is a cut that lands by itself. Draw the line art on those
+  shots with `inkPath` in the shot's `overlay`, so it is a crisp pen line and not the grain of the look.
+- **The drawing becomes the thing.** Trace the subject's lines on paper from the very camera the next shot opens
+  on, match cut, and let the same lines glow over the lit object for half a second before they fade. The viewer
+  sees the plan turn into the object.
 - **Alternate scale and flatness.** Big flat type cards between deep 3D shots give the eye somewhere to rest and
   make the next 3D shot hit harder.
 - **Motion from the start.** Most of the measured films are already moving in their first second. The cover frame
