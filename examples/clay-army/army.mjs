@@ -40,16 +40,15 @@ export const soldierMesh = (p = {}, o = {}) => {
     { mesh: mc.sphereMesh(0.05, { segments: 12, rings: 8 }), at: [-0.1, 0.97 + lean, -0.18] },
     { mesh: mc.sphereMesh(0.05, { segments: 12, rings: 8 }), at: [0.1, 0.97 - lean, -0.18] },
   ];
-  const head = clayHead(p, { segments: near ? 140 : Math.max(24, seg), rings: near ? 110 : Math.max(18, Math.round(seg * 0.75)) });
+  const head = clayHead(p, { resolution: o.resolution ?? (near ? 200 : 64) });
   parts.push({ mesh: mc.transformMesh(head, ([x, y, z]) => [x * 1.05, y * 1.05 + 1.74, z * 1.05 - 0.01]) });
   return mc.mergeMeshes(parts);
 };
 
 export const MOULDS = Array.from({ length: 8 }, (_, k) => ({
-  brow: 0.3 + 0.06 * mc.hash(k, 21, 1),
+  brow: 0.006 * (mc.hash(k, 21, 1) - 0.5),
   nose: 0.8 + 0.45 * mc.hash(k, 21, 2),
-  curl: 0.4 + 1.1 * mc.hash(k, 21, 3),
-  mouth: -0.03 + 0.06 * mc.hash(k, 21, 4),
-  cheek: 0.6 + 0.9 * mc.hash(k, 21, 5),
+  curl: 0.3 + 1.4 * mc.hash(k, 21, 3),
+  jaw: 0.93 + 0.14 * mc.hash(k, 21, 5),
   lean: 0.05 * (mc.hash(k, 21, 6) - 0.5),
 }));
