@@ -89,3 +89,8 @@ test('every card has a unique id and names only real joins and camera moves', ()
     for (const m of c.moves ?? []) assert.ok(mc.MOVE_NAMES.includes(m), `${c.id}: ${m}`);
   }
 });
+
+test('a pinned card is the one the director draws', () => {
+  const d = mc.direct({ ...concept(), seed: 5, cards: ['evidence-draws'] });
+  assert.deepEqual(d.cards.map((c) => c.id), ['evidence-draws']);
+});

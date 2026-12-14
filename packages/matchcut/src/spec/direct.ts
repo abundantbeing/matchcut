@@ -98,9 +98,12 @@ export const CARDS: readonly Card[] = [
   { id: 'before-after', name: 'Split time', ask: 'Show before and after in the same frame, divided by the moving edge of the change.', joins: ['shockwave', 'wipe'] },
   { id: 'ask-first', name: 'Ask first', ask: 'Open on a plain question the viewer cannot answer yet, spend the film answering it, and end on the answer.', joins: ['match', 'zoom'] },
   { id: 'one-number', name: 'One true number', ask: 'Make one real number the hero: count it up, set it huge with its unit small beside it, and let the last beat say what it means.', joins: ['smash', 'match', 'cut'] },
+  { id: 'made-of-it', name: 'Words made of the world', ask: 'Build each word out of what the scene is made of, so a line in ice melts and a line in stone cracks.', joins: ['shatter', 'burn', 'match'] },
   { id: 'one-sentence', name: 'One sentence, many shots', ask: 'Spread one sentence across the beats, two or three words a shot, and land its last word on the payoff.', joins: ['match', 'wipe', 'whip'] },
+  { id: 'too-close', name: 'Too close', ask: 'Cut to the smallest real detail of the subject, almost touching the lens, with everything else melted soft.', joins: ['match', 'zoom'], moves: ['creep', 'push-in'] },
   { id: 'something-we-know', name: 'Something we know', ask: 'Stand the subject beside something everyone knows the size of, so the number turns into a feeling.', joins: ['match', 'dissolve'], moves: ['crane-back', 'pull-out'] },
   { id: 'evidence-draws', name: 'The evidence draws itself', ask: 'Let the proof build on screen: a route grows along the ground, a count climbs, a graph fills while the camera moves.', joins: ['continue', 'match'] },
+  { id: 'ink-on-paper', name: 'Ink on paper', ask: 'Play the film on a bright paper ground in dark ink, and let black arrive only for the one dark moment.', joins: ['burn', 'iris'] },
   { id: 'callback', name: 'Same words, new meaning', ask: 'Say the opening line again at the end, so the film has changed what it means.', joins: ['match', 'dissolve'] },
 ];
 
