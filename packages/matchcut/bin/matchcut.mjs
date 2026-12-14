@@ -24,7 +24,7 @@ Usage: matchcut <command> [options]
   render <scene.mjs>         render a scene to H.264  [--out film.mp4 --from N --to N --stills 0,90]
   frames <scene.mjs>         a sheet of chosen frames without rendering video  [--at 0,90 | --count 8 | --beats --raw --out frames.png --columns 4]
   blender <scene.py>         render a Blender scene to a folder of frames for a plate
-                             [--out plates/name --size 1280x720 --samples 32 --frames 1-48 --only 1,90 --force]
+                             [--out plates/name --size 1280x720 --samples 32 --frames 1-48 --only 1,90 --force --shot name]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
@@ -314,12 +314,13 @@ const commands = {
     console.log(`blender: ${runner.version} (${runner.command})`);
     const r = node.renderBlender({
       scene,
-      out: opt('out', path.join('plates', path.basename(scene).replace(/\.py$/, ''))),
+      out: opt('out', path.join('plates', opt('shot') ?? path.basename(scene).replace(/\.py$/, ''))),
       size: opt('size'),
       samples: opt('samples') === undefined ? undefined : Number(opt('samples')),
       frames: opt('frames'),
       only: opt('only'),
       force: flag('force'),
+      shot: opt('shot'),
       runner,
     });
     console.log(`frames in ${r.out}`);
