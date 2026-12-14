@@ -157,3 +157,15 @@ test('posePoint rotates, scales and then moves a point', () => {
   const p = mc.posePoint({ at: [1, 0, 0], rotate: [0, 0, Math.PI / 2], scale: 2 }, [1, 0, 0]);
   assert.deepEqual(p.map((v) => +v.toFixed(6)), [1, 2, 0]);
 });
+
+test('a heightfield lifts a surface toward the camera and its peak faces it', () => {
+  const dome = (u, v) => Math.max(0, 1 - u * u - v * v);
+  const m = mc.heightfield(dome, { columns: 20, width: 2, height: 3, depth: 0.5 });
+  const b = bounds(m);
+  assert.ok(Math.abs(b.lo[0] + 1) < 1e-6 && Math.abs(b.hi[0] - 1) < 1e-6);
+  assert.ok(Math.abs(b.lo[1] + 1.5) < 1e-6 && Math.abs(b.hi[1] - 1.5) < 1e-6);
+  assert.ok(Math.abs(b.lo[2] + 0.5) < 0.02 && b.hi[2] <= 1e-6);
+  let peak = 0;
+  for (let k = 0; k < m.positions.length; k += 3) if (m.positions[k + 2] < m.positions[peak * 3 + 2]) peak = k / 3;
+  assert.ok(m.normals[peak * 3 + 2] < -0.95, `peak normal z ${m.normals[peak * 3 + 2]}`);
+});
