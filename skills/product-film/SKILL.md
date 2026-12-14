@@ -1,0 +1,73 @@
+---
+name: product-film
+description: Use when a brand needs a launch or product film where the product itself is the hero - a bottle, a chip, a phone, a watch, a shoe, a can, a speaker - lit like a studio shoot and cut like an ad, not an explainer. Renders photoreal product plates in Blender (free, CPU or GPU) with the matchcut studio kit, then lays crisp titles, grade, joins and the lockup over them with matchcut. Covers the product build, studio light, the camera move, titles, render budget and the checks.
+---
+
+# product-film
+
+A product film sells one object in a few seconds. The object is lit the way a studio lights it, the camera
+moves the way a motion-control rig moves, and the words are few, crisp and late. Blender renders the object as a
+**plate** (a folder of frames); matchcut lays the titles, grade and lockup over the plate and renders the film.
+
+```sh
+npx matchcut doctor                                # blender: ok (Blender on PATH, MATCHCUT_BLENDER, or pip install bpy)
+npx matchcut blender scene.py --out plates/hero --size 640x360 --samples 12 --only 1,90,180,216   # test stills
+npx matchcut blender scene.py --out plates/hero --size 1280x720 --samples 14                     # the plate
+npx matchcut frames film.mjs --at 20,100,160,240 --columns 2 --out out/frames.png
+npx matchcut render film.mjs --out out/film.mp4
+```
+
+Two working examples: `examples/fragrance` (glass, liquid and gold on a dark set) and `examples/chip` (brushed
+metal lid, a die that lights up, a lid that lifts away).
+
+## The run
+
+1. **One object, one idea.** Name the object and the one thing the film says about it in under nine words
+   ("eight cores, one chip"). Brands in examples are invented; never imitate a real brand's product or mark.
+2. **Build the object from the kit** (`packages/matchcut/blender/matchcut_studio.py`, imported as
+   `matchcut_studio`): `rounded_box`, `cylinder` (scale it for ovals), `plane`, `text` (3D type, turned into a
+   mesh), and materials `glass`, `liquid`, `metal` (with `anisotropy` for brushed), `plastic`, `floor`,
+   `emission`. Real products are mostly rounded boxes and cylinders with soft bevels; the light does the rest.
+   Small parts sell scale and realism (a collar under a cap, components around a die).
+3. **Light it like a studio** (`references/studio-light.md`): a dark set, two rims, a soft top, reflector cards for
+   anything metal or glass, one coloured glow card behind, and lights kept off the floor with `only_lights`.
+4. **Plan one camera move with three moments** (`references/product-camera.md`): a close detail that is still
+   recognisable, a reveal, a hero frame with room for the lockup. One continuous move reads as one expensive shot;
+   cut only to change idea.
+5. **Test stills before the plate.** Render 3 to 4 frames at 640x360 with `--only` and look at them. Fix framing,
+   light and materials here: a full plate costs about an hour on a 4-core CPU.
+6. **Render the plate** at 1280x720 or more, 24 fps. Frames already in the folder are skipped, so a stopped
+   render resumes.
+7. **Write the film**: one shot whose `underlay` draws the plate (`plate()` from `matchcut/node`), the smooth look
+   with `over: true`, a short hold on the last frame with a slow push, and `title()` for every line of copy.
+8. **Check** with `matchcut frames` at each title's entrance and settle, then render, `sheet` and `qa`.
+
+## Titles
+
+`mc.title(ctx, frame, text, options)` draws crisp type in a shot's `overlay`, after the grade, so it stays sharp.
+
+| Entrance | Reads as | Use for |
+|---|---|---|
+| `focus` | each letter blurs into focus from the middle out | fragrance, fashion, beauty, the product name |
+| `rise` | letters rise out of a line, like a mask reveal | tech, claims, headlines |
+| `track` | wide letter spacing closing in as it fades up | small caps labels, the house name, a date |
+| `fade` | plain fade | body lines |
+
+Rules that hold across brands:
+
+- At most three lines of copy before the lockup, each on screen long enough to read twice.
+- Copy sits on the dark side of the frame, never across the product.
+- The house name and small labels are 18 to 24 px at 1080p, letter-spaced 0.4 to 0.55 em.
+- The lockup arrives on the hero frame, line by line, 6 to 10 frames apart.
+- One family per film, two weights at most; load it from Fontsource.
+
+## Render budget
+
+| Size | Samples | Seconds per frame (4-core CPU) | 9 s at 24 fps |
+|---|---|---|---|
+| 640x360 | 12 | about 4 | test stills only |
+| 1280x720 | 14 | 15 to 18 | about an hour |
+| 1920x1080 | 32 | about 60 | a GPU or a long night |
+
+Cycles denoises, so 12 to 16 samples are enough for glass and metal at 720p. Render one plate at a time: two at
+once on the same CPU take longer than one after the other.
