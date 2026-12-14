@@ -84,3 +84,43 @@ def plastic(color='#202226', roughness=0.4, coat=0.0):
 
 def floor(color='#060605', roughness=0.28):
     return _principled('floor', **{'Base Color': rgb(color), 'Roughness': roughness})
+
+
+def emission(color='#ffffff', strength=4.0):
+    m = bpy.data.materials.new('emission')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = rgb(color)
+    em.inputs['Strength'].default_value = strength
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
+
+
+def glow(color='#ff8a2a', strength=1.2, falloff=(0.25, 1.0), scale=(1.6, 2.2)):
+    m = bpy.data.materials.new('glow')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale[0], scale[1], 1)
+    gr = nt.nodes.new('ShaderNodeTexGradient')
+    gr.gradient_type = 'SPHERICAL'
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation = 'EASE'
+    ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
+    ramp.color_ramp.elements[0].position = falloff[0]
+    ramp.color_ramp.elements[1].color = rgb(color)
+    ramp.color_ramp.elements[1].position = falloff[1]
+    em.inputs['Strength'].default_value = strength
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+    nt.links.new(mp.outputs['Vector'], gr.inputs['Vector'])
+    nt.links.new(gr.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], em.inputs['Color'])
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
