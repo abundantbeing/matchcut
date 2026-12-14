@@ -149,7 +149,7 @@ const HERO_STROKES = faceStrokes(MOULDS[0]);
 
 const faceCam = (frame) => {
   const k = mc.ease.inOut(local('face', frame));
-  return mc.aim(mix(faceCam0.pos, [0.07, HEAD[1] - 0.005, -0.5], k), mix([0, HEAD[1] - 0.04, 0], [0, HEAD[1] - 0.02, 0], k), { focal: lens(85 + 15 * k) });
+  return mc.aim(mix(faceCam0.pos, [0.06, HEAD[1] - 0.0, -0.6], k), mix([0, HEAD[1] - 0.04, 0], [0, HEAD[1] - 0.02, 0], k), { focal: lens(85 + 10 * k) });
 };
 const faceEnd = faceCam(startOf('face') + framesOf('face'));
 const RANKS_END = [0.6, 7.4, -5.6];
@@ -158,7 +158,7 @@ const ranksCam = (frame) => {
   const u = mc.ease.inOut(k);
   const pos = mix(faceEnd.pos, RANKS_END, u);
   const look = mix([0, HEAD[1] - 0.02, 0], [0.4, -0.6, 9.5], mc.ease.inOut(Math.min(1, k * 1.1)));
-  return mc.aim(pos, look, { focal: lens(100 - 62 * u) });
+  return mc.aim(pos, look, { focal: lens(95 - 57 * u) });
 };
 
 const look = { look: 'smooth' };
