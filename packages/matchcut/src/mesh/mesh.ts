@@ -330,6 +330,12 @@ export const heightfield = (fn: (u: number, v: number) => number, o: Heightfield
   return meshFrom(pos, idx, { normalize: false });
 };
 
+export const transformMesh = (mesh: Mesh, fn: (p: [number, number, number]) => readonly [number, number, number]): Mesh => {
+  const pos = new Float32Array(mesh.positions.length);
+  for (let k = 0; k < pos.length; k += 3) pos.set(fn([mesh.positions[k], mesh.positions[k + 1], mesh.positions[k + 2]]), k);
+  return meshFrom(pos, mesh.indices, { normalize: false });
+};
+
 export const boxMesh = (size: readonly [number, number, number], at: readonly [number, number, number] = [0, 0, 0]): Mesh => {
   const [hx, hy, hz] = [size[0] / 2, size[1] / 2, size[2] / 2];
   const pos: number[] = [];

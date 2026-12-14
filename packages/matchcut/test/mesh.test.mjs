@@ -169,3 +169,12 @@ test('a heightfield lifts a surface toward the camera and its peak faces it', ()
   for (let k = 0; k < m.positions.length; k += 3) if (m.positions[k + 2] < m.positions[peak * 3 + 2]) peak = k / 3;
   assert.ok(m.normals[peak * 3 + 2] < -0.95, `peak normal z ${m.normals[peak * 3 + 2]}`);
 });
+
+test('transformMesh moves every vertex and recomputes the normals', () => {
+  const flat = mc.heightfield(() => 0, { columns: 4, width: 2 });
+  const wide = mc.transformMesh(flat, ([x, y, z]) => [x * 3, y, z]);
+  assert.equal(bounds(wide).hi[0], 3);
+  assert.equal(wide.indices.length, flat.indices.length);
+  const turned = mc.transformMesh(flat, ([x, y, z]) => [x, z, -y]);
+  assert.ok(Math.abs(Math.abs(turned.normals[1]) - 1) < 1e-6);
+});
