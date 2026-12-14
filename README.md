@@ -84,6 +84,17 @@ are three prompts built this way in three looks. The subject can be anything:
 [examples/kings-and-queens](examples/kings-and-queens) lights colossal chess pieces against an eclipse until the
 king falls. Both are lit meshes with depth of field and one type system, built from shapes made in code.
 
+For a product that has to look photographed, Blender renders the plate and matchcut does the rest. `matchcut blender`
+runs a scene built with the bundled studio kit into a folder of frames, `plate` draws those frames under a shot, and
+`title` brings film type into focus over them. [examples/fragrance](examples/fragrance) lights a perfume bottle of
+glass, amber liquid and gold, and [examples/chip](examples/chip) lifts a brushed lid off a chip whose cores light up.
+
+```bash
+npx matchcut doctor                                   # finds Blender, or a Python with pip install bpy
+npx matchcut blender scene.py --out plates/hero       # the photoreal plate, frame by frame
+npx matchcut render film.mjs --out out/film.mp4       # titles, grade and lockup over it
+```
+
 The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
 
 ## Install the skills
