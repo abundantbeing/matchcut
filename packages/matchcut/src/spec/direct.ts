@@ -103,7 +103,7 @@ export const CARDS: readonly Card[] = [
   { id: 'too-close', name: 'Too close', ask: 'Cut to the smallest real detail of the subject, almost touching the lens, with everything else melted soft.', joins: ['match', 'zoom'], moves: ['creep', 'push-in'] },
   { id: 'something-we-know', name: 'Something we know', ask: 'Stand the subject beside something everyone knows the size of, so the number turns into a feeling.', joins: ['match', 'dissolve'], moves: ['crane-back', 'pull-out'] },
   { id: 'evidence-draws', name: 'The evidence draws itself', ask: 'Let the proof build on screen: a route grows along the ground, a count climbs, a graph fills while the camera moves.', joins: ['continue', 'match'] },
-  { id: 'ink-on-paper', name: 'Ink on paper', ask: 'Play the film on a bright paper ground in dark ink, and let black arrive only for the one dark moment.', joins: ['burn', 'iris'] },
+  { id: 'ink-on-paper', name: 'Ink on paper', ask: 'Set the flat beats (type, plans, lines) in dark ink on a bright paper ground, and keep the dark ground for the lit 3D beats, so every switch between them lands.', joins: ['wipe', 'cut'] },
   { id: 'callback', name: 'Same words, new meaning', ask: 'Say the opening line again at the end, so the film has changed what it means.', joins: ['match', 'dissolve'] },
 ];
 
