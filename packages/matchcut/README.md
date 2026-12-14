@@ -135,7 +135,7 @@ glyphs match the table they were measured from.
 ## With an agent
 
 The [matchcut repo](https://github.com/abundantbeing/matchcut) has agent skills that use this package: `motion`
-(looks, camera, worlds and launch rules), `brand-kit`, `deliver`, `score`, `ui-reel`, `keyframes` and `clip-prompts`.
+(looks, camera, worlds and launch rules), `product-film`, `brand-kit`, `deliver`, `score`, `ui-reel`, `keyframes` and `clip-prompts`.
 They work with code alone, with recorded product footage, with generated stills or clips, or with all of them.
 
 ## Requirements
