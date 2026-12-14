@@ -85,9 +85,11 @@ const commands = {
       remotion = false;
     }
     rows.push(['remotion', remotion, 'optional', 'only for the Remotion adapter: npm i remotion @remotion/cli']);
+    const blender = node.findBlender();
+    rows.push(['blender', Boolean(blender), blender ? blender.version : '', 'optional, for product plates: install Blender, set MATCHCUT_BLENDER, or pip install bpy']);
     let ok = true;
     for (const [name, pass, detail, fix] of rows) {
-      const optional = name === 'remotion';
+      const optional = name === 'remotion' || name === 'blender';
       console.log(`${pass ? 'ok  ' : optional ? 'skip' : 'MISS'}  ${name.padEnd(9)} ${pass ? detail : fix}`);
       if (!pass && !optional) ok = false;
     }
