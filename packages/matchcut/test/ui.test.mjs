@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mc } from './helpers.mjs';
+import { mc, createCanvas } from './helpers.mjs';
 
 const field = () => mc.createField(1920, 1080, { sampleW: 8, sampleH: 8 });
 
@@ -72,4 +72,34 @@ test('settled and holdFrames grow with the number of words', () => {
   const type = mc.typeSystem({ fps: 30, duration: 0.5, stagger: 0.1 });
   assert.ok(type.settled('a b c d', 0) > type.settled('a', 0));
   assert.ok(type.holdFrames('a b c d') > type.holdFrames('a'));
+});
+
+test('the accent word is drawn in the accent colour and the rest in ink', () => {
+  const brand = { ...mc.neutralBrand, colors: { ...mc.neutralBrand.colors, bg: '#000000', ink: '#ffffff', accent: '#ff2020' } };
+  const pal = mc.palette(brand);
+  const W = 400;
+  const H = 120;
+  const f = mc.createField(W, H, { sampleW: 4, sampleH: 4 });
+  f.labels.push({ x: 20, y: 60, text: 'MM MM', mat: mc.MAT.ink, size: 60, align: 'left', alpha: 1, knockout: 0, font: 'display', weight: 700, accents: [1], accentMat: mc.MAT.accent });
+  const c = createCanvas(W, H);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  mc.drawLabels(ctx, f, pal, 'sans-serif');
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const half = (x0, x1) => {
+    let red = 0;
+    let white = 0;
+    for (let y = 0; y < H; y += 1)
+      for (let x = x0; x < x1; x += 1) {
+        const i = (y * W + x) * 4;
+        if (px[i] > 150 && px[i + 1] < 90) red += 1;
+        else if (px[i] > 150 && px[i + 1] > 150) white += 1;
+      }
+    return { red, white };
+  };
+  const left = half(0, 140);
+  const right = half(165, W);
+  assert.ok(left.white > 200 && left.red < 10, JSON.stringify(left));
+  assert.ok(right.red > 200 && right.white < 10, JSON.stringify(right));
 });

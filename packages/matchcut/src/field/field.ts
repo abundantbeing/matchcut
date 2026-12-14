@@ -20,7 +20,7 @@ export type LabelFont = 'mono' | 'display';
 
 export type Entrance = 'wipe' | 'rise' | 'fade';
 
-export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number; knockout: number; font: LabelFont; weight: number; reveal?: number[]; entrance?: Entrance };
+export type Label = { x: number; y: number; text: string; mat: number; size: number; align: 'left' | 'center' | 'right'; alpha: number; knockout: number; font: LabelFont; weight: number; reveal?: number[]; entrance?: Entrance; accents?: number[]; accentMat?: number };
 
 export type Field = {
   width: number;

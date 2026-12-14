@@ -1,5 +1,5 @@
 import type { Palette } from '../brand/brand.js';
-import type { Field, Label } from '../field/field.js';
+import { MAT, type Field, type Label } from '../field/field.js';
 import { hash } from '../math/hash.js';
 import { css } from '../math/color.js';
 import { colorOf, reusableCanvas, type Ctx2D } from '../looks/look.js';
@@ -96,7 +96,7 @@ export const measureLabel = (ctx: Ctx2D, l: Label, fonts: LabelFonts | string): 
   return w;
 };
 
-const drawRevealed = (ctx: Ctx2D, l: Label): void => {
+const drawRevealed = (ctx: Ctx2D, l: Label, palette: Palette): void => {
   const words = l.text.split(' ');
   const space = ctx.measureText(' ').width;
   const widths = words.map((w) => ctx.measureText(w).width);
@@ -116,6 +116,7 @@ const drawRevealed = (ctx: Ctx2D, l: Label): void => {
       ctx.clip();
       const dy = l.entrance === 'rise' ? (1 - p) * box : l.entrance === 'fade' ? (1 - p) * l.size * 0.08 : 0;
       ctx.globalAlpha = l.entrance === 'fade' ? base * p : base;
+      if (l.accents?.includes(k)) ctx.fillStyle = css(colorOf(palette, l.accentMat ?? MAT.accent, 2));
       ctx.fillText(w, x, l.y + dy);
       ctx.restore();
     }
@@ -131,7 +132,7 @@ export const drawLabels = (ctx: Ctx2D, field: Field, palette: Palette, fonts: La
     ctx.textAlign = l.align;
     ctx.textBaseline = 'middle';
     ctx.fillStyle = css(colorOf(palette, l.mat, 2));
-    if (l.reveal) drawRevealed(ctx, l);
+    if (l.reveal || l.accents) drawRevealed(ctx, l, palette);
     else ctx.fillText(l.text, l.x, l.y);
     ctx.restore();
   }
