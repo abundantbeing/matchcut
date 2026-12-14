@@ -184,7 +184,11 @@ def text(body, font=None, size=0.2, extrude=0.01, bevel=0.002, at=(0, 0, 0), rot
     o.data.align_y = 'CENTER'
     if material is not None:
         o.data.materials.append(material)
-    return o
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.convert(target='MESH')
+    return bpy.context.object
 
 
 def look_at(o, target):
