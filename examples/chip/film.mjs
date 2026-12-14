@@ -33,6 +33,15 @@ const underlay = (ctx, frame) => {
   ctx.translate(-W * 0.4, -H * 0.62);
   arca.draw(ctx, Math.min(frame, last), W, H);
   ctx.restore();
+  const copy = Math.max(mc.clamp01((frame - 110) / 12) * (1 - mc.clamp01((frame - 168) / 10)), mc.clamp01((frame - 190) / 14));
+  if (copy > 0) {
+    const g = ctx.createLinearGradient(0, 0, W * 0.55, 0);
+    g.addColorStop(0, `rgba(0,0,0,${0.72 * copy})`);
+    g.addColorStop(0.55, `rgba(0,0,0,${0.4 * copy})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W * 0.55, H);
+  }
 };
 
 const u = H / 1080;
