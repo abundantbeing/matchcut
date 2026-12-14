@@ -78,6 +78,14 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   wall of glyphs) and `examples/kings-and-queens` (colossal chess pieces, an eclipse, and a king that falls).
 - **Skill reference:** `motion/references/subjects-and-meshes.md`: choosing a subject, meshes, lighting, depth,
   type, and the free 3D sources with their licences.
+- **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
+  with more than one (`one-accent`).
+- **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
+- **Nine new cards** for `direct()`: ask first, one true number, words made of the world, one sentence across the
+  shots, too close, something we know, the evidence draws itself, ink on paper, and the same words with a new
+  meaning.
+- **Skill reference:** `motion/references/story-and-type.md`: story shapes, copy, pictures, and the pace, light and
+  loudness measured across 39 current 45-second launch studies.
 - **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
