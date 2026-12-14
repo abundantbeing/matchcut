@@ -29,6 +29,12 @@ Build shapes in code first; they have no licence to check.
 - `lathe(profile)` turns a list of `[radius, y]` points into a solid of revolution: chess pieces, vases, columns,
   bottles. List a corner point twice to get a crisp edge instead of a rounded one.
 - `relief(mask, { depth })` carves a mask into a slab: a glyph, a logo, a word cut into stone.
+- `heightfield(fn, { width, height, depth, floor })` raises a surface toward the camera from a height function of
+  `u, v` in -1..1: a face, a coin, a seal, a patch of terrain. Sculpt with sums of soft bumps (a brow, sockets, a
+  nose) and drop the flat ground with `floor`. For a full head, wrap the same height function around an ellipsoid
+  instead, so the face has a skull behind it from every side.
+- `transformMesh(mesh, fn)` moves every point and recomputes the light: stretch a sphere into an ear, bend a tube
+  into an arm, or set a limb between two points.
 - `boxMesh`, `sphereMesh` and `mergeMeshes` add the small parts (a cross, a coronet, battlements).
 - `parseMesh(name, bytes)` reads OBJ, STL and PLY when a real scan is worth it. Check its licence first (below).
 - `drawMesh(field, cam, mesh, { pose, mat, gain, light, sweep, clip })` draws with a depth buffer, so nearer
