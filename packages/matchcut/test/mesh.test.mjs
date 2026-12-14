@@ -186,3 +186,21 @@ test('a heightfield floor drops the flat ground around a shape so only the shape
   assert.equal(all.indices.length, 20 * 20 * 6);
   assert.ok(cut.indices.length > 0 && cut.indices.length < all.indices.length * 0.4, `${cut.indices.length}`);
 });
+
+test('sdfMesh turns a signed distance into a closed mesh on its surface, facing out', () => {
+  const m = mc.sdfMesh(mc.sphere(0.5), { min: [-1, -1, -1], max: [1, 1, 1], resolution: 32 });
+  const P = m.positions;
+  const I = m.indices;
+  let worst = 0;
+  for (let i = 0; i < P.length; i += 3) worst = Math.max(worst, Math.abs(Math.hypot(P[i], P[i + 1], P[i + 2]) - 0.5));
+  assert.ok(worst < 0.01);
+  assert.equal(I.length / 3, 2 * (P.length / 3) - 4);
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]];
+    const v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+    const n = mc.cross(u, v);
+    assert.ok(n[0] * P[a] + n[1] * P[a + 1] + n[2] * P[a + 2] > 0);
+  }
+  for (let i = 0; i < P.length; i += 3) assert.ok(m.normals[i] * P[i] + m.normals[i + 1] * P[i + 1] + m.normals[i + 2] * P[i + 2] > 0.4);
+});
