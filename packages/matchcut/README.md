@@ -27,6 +27,11 @@ Every frame is three small steps, so any look works with any world:
 3. **Post** adds bloom, vignette, grain, scan lines and a flash on a cut. Labels are drawn last and the light under
    them is knocked back, so copy reads over a busy world.
 
+Type goes through one `typeSystem` per film: every caption enters the same way, and a word between stars
+(`Write it *once*.`) is set in the accent colour. `counter(from, to, t, digits, ',')` counts a number up with its
+thousands grouped, and `tracePath(field, points, t)` draws a route or a graph line as far as `t` and returns its
+head, so proof can build on screen.
+
 The camera is a real pinhole camera with moves that read like film grammar: `push`, `dolly`, `orbitAround`,
 `craneBack`, `rushThrough`, `fall`, `follow`, `shake`, joined with `sequence`.
 
@@ -68,7 +73,7 @@ its copy, its look and whether it is a hero moment. `beatAt(spec, frame)` tells 
 `checkFilm(spec)` runs the rules that make launch films work:
 
 - the film opens on a cover frame, lands its claim in a hook in the first 3 seconds and shows the brand;
-- every line of copy is short and on screen long enough to read at its word count;
+- every line of copy is short, on screen long enough to read at its word count, and has at most one accent word;
 - nothing holds still for too long, and hero beats sit on bar lines when the film has a tempo;
 - the film ends on what to do next (a URL, a command or a call to action);
 - each platform it is for (`x`, `linkedin`, `youtube`, `shorts`, `reels`, `tiktok`, `producthunt`, `site`) gets a
