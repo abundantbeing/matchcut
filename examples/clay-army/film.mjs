@@ -36,26 +36,57 @@ const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 const HEAD = [0, 1.74, 0];
 const hero = soldierMesh(MOULDS[0], { segments: 48 });
 const moulds = MOULDS.map((p) => soldierMesh(p, { segments: 18 }));
-const COLS = 9;
-const ROWS = 14;
+const distant = MOULDS.map((p) => soldierMesh(p, { segments: 10, resolution: 26 }));
+const STEP = 0.85;
+const CORRIDOR = 4 * STEP + 2.2;
+const corridorOf = (x) => Math.round((x - STEP / 2) / CORRIDOR);
+const WALL_START = 2;
 const ranks = [];
-for (let r = 0; r < ROWS; r += 1) {
-  for (let c = 0; c < COLS; c += 1) {
-    const x = (c - (COLS - 1) / 2) * 1.05 + (mc.hash(r, c, 1) - 0.5) * 0.08;
-    if (r === 0 && c === (COLS - 1) / 2) continue;
-    ranks.push({ at: [x, 0, r * 1.6 + (mc.hash(r, c, 2) - 0.5) * 0.12], mould: Math.floor(mc.hash(r, c, 3) * 8), yaw: (mc.hash(r, c, 4) - 0.5) * 0.16, scale: 0.97 + 0.06 * mc.hash(r, c, 5) });
+const place = (x, z, r, c) => {
+  if (Math.abs(x) < 1e-6 && z === 0) return;
+  const d = Math.hypot(x / 9, (z - 5) / 14);
+  ranks.push({
+    at: [x + (mc.hash(r, c, 1) - 0.5) * 0.07, 0, z + (mc.hash(r, c, 2) - 0.5) * 0.1],
+    mould: Math.floor(mc.hash(r, c, 3) * 8),
+    yaw: (mc.hash(r, c, 4) - 0.5) * 0.14,
+    scale: 0.96 + 0.07 * mc.hash(r, c, 5),
+    gain: (0.78 + 0.26 * mc.hash(r, c, 6)) * (0.5 + 0.5 * Math.exp(-d * d)),
+  });
+};
+for (let r = 0; r < 2; r += 1) for (let c = -14; c <= 14; c += 1) place(c * STEP, r * 1.1, r, c);
+for (let k = -2; k <= 2; k += 1) {
+  for (let r = 2; r < 23; r += 1) {
+    for (let c = -1; c <= 2; c += 1) place(k * CORRIDOR + c * STEP, WALL_START + 0.6 + (r - 2) * 1.1, r, c + 10 * k);
   }
 }
 
-const earth = mc.meshFrom([-60, 0, -12, 60, 0, -12, 60, 0, 60, -60, 0, 60], [0, 2, 1, 0, 3, 2], { normalize: false });
+const smooth = (a, b, x) => {
+  const t = mc.clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const pitHeight = (x, z) => {
+  const k = corridorOf(x);
+  const wx = Math.abs(x - (k * CORRIDOR + STEP / 2 + CORRIDOR / 2));
+  const wx2 = Math.abs(x - (k * CORRIDOR + STEP / 2 - CORRIDOR / 2));
+  const edge = Math.min(wx, wx2);
+  const worn = 0.14 * (mc.fbm3(x * 0.7, 0, z * 0.7, 3, 4) - 0.5);
+  const wall = (1.65 + worn) * (1 - smooth(0.95, 1.35, edge + 0.12 * mc.noise2(z * 1.3, x, 7))) * smooth(WALL_START - 0.6, WALL_START + 0.2, z);
+  const side = 2.4 * smooth(13.4, 14.4, Math.abs(x)) + 2.4 * smooth(-3.6, -4.6, z);
+  return Math.max(wall, side) + 0.03 * (mc.noise2(x * 3, z * 3, 9) - 0.5);
+};
+const pit = mc.transformMesh(
+  mc.heightfield((u, v) => pitHeight(u * 16, 14 + v * 20), { width: 32, height: 40, columns: 230, rows: 290, depth: 1 }),
+  ([x, y, z]) => [x, -z, y + 14],
+);
 const lightAt = (sweep) => ({ key: mc.normalize([-0.85 + 1.2 * sweep, 0.7, -0.35]), keyGain: 0.95, back: mc.normalize([0.8, 0.35, 0.7]), backGain: 1.8, ambient: 0.07, specular: 0.14, fog: 0.025 });
 
 const drawArmy = (f, cam, light, o = {}) => {
-  mc.drawMesh(f, cam, earth, { mat: mc.MAT.deep, light: { ...light, specular: 0 }, gain: 0.35 });
+  mc.drawMesh(f, cam, pit, { mat: mc.MAT.deep, light: { ...light, specular: 0 }, gain: 0.8 });
   for (const s of ranks) {
     const dz = mc.distance(s.at, cam.pos);
     if (dz > 45) continue;
-    mc.drawMesh(f, cam, moulds[s.mould], { pose: { at: s.at, rotate: [0, s.yaw, 0], scale: s.scale }, mat: mc.MAT.brand, light, gain: 0.95 });
+    const mesh = (dz < 7 ? moulds : distant)[s.mould];
+    mc.drawMesh(f, cam, mesh, { pose: { at: s.at, rotate: [0, s.yaw, 0], scale: s.scale }, mat: mc.MAT.brand, light, gain: 0.95 * s.gain });
   }
   mc.drawMesh(f, cam, hero, { mat: mc.MAT.brand, light, gain: o.heroGain ?? 1 });
 };
@@ -117,13 +148,13 @@ const faceCam = (frame) => {
   return mc.aim(mix(faceCam0.pos, [0.07, HEAD[1] - 0.005, -0.5], k), mix([0, HEAD[1] - 0.04, 0], [0, HEAD[1] - 0.02, 0], k), { focal: lens(85 + 15 * k) });
 };
 const faceEnd = faceCam(startOf('face') + framesOf('face'));
-const RANKS_END = [2.4, 3.1, -4.2];
+const RANKS_END = [0.6, 7.4, -5.6];
 const ranksCam = (frame) => {
   const k = local('ranks', frame);
   const u = mc.ease.inOut(k);
   const pos = mix(faceEnd.pos, RANKS_END, u);
-  const look = mix([0, HEAD[1] - 0.02, 0], [0, 0.9, 7], mc.ease.inOut(Math.min(1, k * 1.1)));
-  return mc.aim(pos, look, { focal: lens(100 - 68 * u) });
+  const look = mix([0, HEAD[1] - 0.02, 0], [0.4, -0.6, 9.5], mc.ease.inOut(Math.min(1, k * 1.1)));
+  return mc.aim(pos, look, { focal: lens(100 - 62 * u) });
 };
 
 const look = { look: 'smooth' };
