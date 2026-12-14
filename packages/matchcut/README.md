@@ -125,6 +125,9 @@ individuals and companies of up to three people; check its licence before a larg
 `matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `frameSheet`, `master`, `loudness`, `scanRepo`,
 `scanUrl`, and `fontsource` and `useFonts`, which load an OFL font from a Fontsource npm package so no font file is
 committed.
+`blender` renders a scene into a plate and `plate` draws its frames under a shot (`underlay`), so a product lit in
+Blender sits beneath matchcut's titles, grade and lockup. `matchcut/blender/matchcut_studio.py` is the studio kit the
+scene imports.
 Rendering uses [`@napi-rs/canvas`](https://github.com/Brooooooklyn/canvas) (MIT); install it next to matchcut. The
 ASCII look ships [Space Mono](https://fonts.google.com/specimen/Space+Mono) under the SIL Open Font License, so its
 glyphs match the table they were measured from.
