@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as mc from 'matchcut';
 import { fontsource, nodeCanvas, useFonts } from 'matchcut/node';
 import { MOULDS, soldierMesh } from './army.mjs';
+import { outline } from './head.mjs';
 
 await nodeCanvas();
 const here = import.meta.url;
@@ -67,30 +68,28 @@ const facePoint = (u, v) => {
   return [x, y, z];
 };
 const arc = (n, fn) => Array.from({ length: n + 1 }, (_, k) => fn(k / n));
+const uv = (pts) => pts.map(([x, y]) => [x / 0.078, y / 0.13]);
 const faceStrokes = (p) => {
-  const brow = p.brow ?? 0.33;
-  const curl = p.curl ?? 0.9;
-  const m = p.mouth ?? 0;
-  const eye = brow - 0.17;
-  const strokes = [];
-  strokes.push(arc(48, (t) => {
-    const a = -Math.PI * 0.5 + t * Math.PI * 2;
-    const s = Math.sin(a);
-    const y = s > 0 ? 0.125 * s : 0.14 * s;
-    const low = Math.max(0, -s);
-    return [(0.078 * Math.cos(a) * (1 - 0.4 * low ** 1.6)) / 0.078, y / 0.13];
-  }));
-  strokes.push(arc(20, (t) => [-0.85 + 1.7 * t, 0.5 + 0.12 * (1 - (1.7 * t - 0.85) ** 2)]));
-  for (const side of [-1, 1]) {
-    strokes.push(arc(12, (t) => [side * (0.16 + 0.48 * t), brow + 0.03 - 0.09 * (0.32 - 0.48 * t + 0.16) ** 2 - 0.02 * t]));
-    strokes.push(arc(12, (t) => [side * (0.24 + 0.27 * t), eye + 0.05 * Math.sin(Math.PI * t)]));
-    strokes.push(arc(10, (t) => [side * (0.24 + 0.27 * t), eye - 0.025 * Math.sin(Math.PI * t)]));
-    strokes.push(arc(14, (t) => [side * (0.07 + 0.45 * t), -0.37 + curl * (0.07 + 0.45 * t) ** 2 - 0.02 * Math.sin(Math.PI * t)]));
+  const b = p.brow ?? 0;
+  const curl = p.curl ?? 1;
+  const nose = p.nose ?? 1;
+  const ey = 0.012 + b * 0.5;
+  const shape = outline(p, { top: 0.12, bottom: -0.113, rows: 44 });
+  const strokes = [[...shape, shape[0]]];
+  strokes.push(arc(24, (t) => [0.026 + 0.024 * Math.cos(Math.PI * (1.08 - 1.16 * t)), 0.113 + 0.024 * Math.sin(Math.PI * (1.08 - 1.16 * t))]));
+  strokes.push(arc(20, (t) => [-0.064 + 0.128 * t, 0.04 + 0.006 * Math.sin(Math.PI * t) - 0.01 * (2 * t - 1) ** 4]));
+  for (const s of [-1, 1]) {
+    strokes.push(arc(12, (t) => [s * (0.011 + 0.04 * t), 0.03 + b + 0.004 * Math.sin(Math.PI * (0.25 + 0.75 * t)) - 0.003 * t]));
+    strokes.push(arc(12, (t) => [s * (0.016 + 0.029 * t), ey + 0.0068 * Math.sin(Math.PI * t) ** 0.8]));
+    strokes.push(arc(10, (t) => [s * (0.017 + 0.027 * t), ey - 0.0042 * Math.sin(Math.PI * t)]));
+    strokes.push([[s * 0.004, -0.048], [s * 0.013, -0.0535], [s * 0.023, -0.054], [s * 0.031, -0.049], [s * 0.035, -0.04 + 0.006 * (curl - 1)]]);
   }
-  strokes.push([[-0.05, brow - 0.1], [-0.08, -0.12], [-0.13, -0.24], [-0.06, -0.29], [0, -0.27], [0.06, -0.29], [0.13, -0.24]]);
-  strokes.push(arc(12, (t) => [-0.22 + 0.44 * t, -0.5 - m + 0.015 * Math.sin(Math.PI * t)]));
-  strokes.push(arc(10, (t) => [-0.16 + 0.32 * t, -0.62 - m - 0.03 * Math.sin(Math.PI * t)]));
-  return strokes;
+  const tip = 0.012 + 0.002 * (nose - 1);
+  strokes.push([[-0.008, 0.02], [-0.009, -0.01], [-0.012, -0.03], [-0.02, -0.039], [-0.017, -0.046], [-0.007, -0.0455], [0, -0.034 - tip], [0.007, -0.0455], [0.017, -0.046], [0.02, -0.039], [0.012, -0.03]]);
+  strokes.push(arc(12, (t) => [-0.018 + 0.036 * t, -0.063 + 0.0012 * Math.sin(Math.PI * t)]));
+  strokes.push(arc(10, (t) => [-0.013 + 0.026 * t, -0.071 - 0.006 * Math.sin(Math.PI * t)]));
+  strokes.push(arc(10, (t) => [-0.016 + 0.032 * t, -0.094 - 0.003 * Math.sin(Math.PI * t)]));
+  return strokes.map(uv);
 };
 
 const eachStroke = (strokes, map, t, fn) => {
@@ -191,7 +190,7 @@ const shots = {
         for (let c = 0; c < GRID.cols; c += 1) {
           const n = r * GRID.cols + c;
           const p = MOULDS[n % 8];
-          const map = (u, v) => [x0 + c * cell * 0.82 + u * cell * 0.3, y0 + r * cell * 1.08 - v * cell * 0.36];
+          const map = (u, v) => [x0 + c * cell * 0.82 + u * cell * 0.2, y0 + r * cell * 1.08 - v * cell * 0.34];
           const t = mc.clamp01((k - 0.04 * (n % 8) - 0.012 * n) / 0.45);
           inkStrokes(ctx, faceStrokes({ ...p, curl: p.curl * (0.85 + 0.3 * mc.hash(n, 9, 1)) }), map, t, { width: H * 0.0022, head: H * 0.003 });
         }
