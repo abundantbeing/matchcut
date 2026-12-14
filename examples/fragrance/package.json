@@ -1,0 +1,13 @@
+{
+  "name": "matchcut-fragrance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plate": "matchcut blender scene.py --out plates/amber",
+    "frames": "matchcut frames film.mjs --at 20,90,130,200,250 --columns 3 --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "5.3.1"
+  }
+}
