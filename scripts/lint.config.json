@@ -158,5 +158,11 @@
     "exclude": [
       "**/node_modules/**/*"
     ]
+  },
+  "blender-apply-scale-only": {
+    "include": [
+      "**/*.py"
+    ],
+    "exclude": []
   }
 }

@@ -234,6 +234,12 @@ const rules = {
     const calls = [...text.matchAll(/\btypeSystem\(/g)];
     if (calls.length > 1) report('one-type-system', file, lineOf(text, calls[1].index), 'set every line of a film with one typeSystem, so the copy enters one way');
   },
+  'blender-apply-scale-only': (file, text) => {
+    for (const m of text.matchAll(/transform_apply\(([^)]*)\)/g)) {
+      if (!/location\s*=\s*False/.test(m[1]) || !/rotation\s*=\s*False/.test(m[1]))
+        report('blender-apply-scale-only', file, lineOf(text, m.index), 'transform_apply bakes location and rotation by default, which strands animated objects at the origin: pass location=False, rotation=False');
+    }
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
