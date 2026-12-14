@@ -317,3 +317,29 @@ def orbit(center, radius, height, start, end, ease=ease_in_out):
         return (c.x + radius * math.sin(a), c.y - radius * math.cos(a), height)
 
     return at
+
+
+def frames_from_env(default):
+    raw = os.environ.get('MATCHCUT_FRAMES')
+    if not raw:
+        return default
+    if '-' in raw:
+        a, b = raw.split('-')
+        return int(a), int(b)
+    k = int(raw)
+    return k, k
+
+
+def render(out_dir):
+    sc = bpy.context.scene
+    os.makedirs(out_dir, exist_ok=True)
+    first, last = frames_from_env((sc.frame_start, sc.frame_end))
+    only = os.environ.get('MATCHCUT_ONLY')
+    picks = [int(x) for x in only.split(',')] if only else range(first, last + 1)
+    for f in picks:
+        target = os.path.join(out_dir, f'{f:04d}.png')
+        if os.path.exists(target) and not os.environ.get('MATCHCUT_FORCE'):
+            continue
+        sc.frame_set(f)
+        sc.render.filepath = target
+        bpy.ops.render.render(write_still=True)
