@@ -35,6 +35,7 @@
   "files": [
     "dist",
     "bin",
+    "blender",
     "fonts",
     "starters",
     "README.md"
