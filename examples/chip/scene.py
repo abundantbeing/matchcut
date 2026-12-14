@@ -142,7 +142,7 @@ def lift(t):
     return s.ease_in_out((t - 0.36) / 0.34)
 
 
-def path(t):
+def hero_path(t):
     a = s.ease_in_out(t / 0.45)
     b = s.ease_in_out((t - 0.42) / 0.58)
     push = s.mix((-1.15, -1.75, 1.15), (-0.62, -1.15, 0.72), a)
@@ -155,20 +155,78 @@ def path(t):
     return pos, look, lens
 
 
-def focus(t):
+def hero_focus(t):
     b = s.ease_in_out((t - 0.42) / 0.58)
     return s.mix((-0.1, -0.05, 0.16), (0, -0.05, 0.2), b)
 
 
-s.shoot(cam, path, focus=focus)
-s.animate(lid, lambda t: {'location': (0, 0.22 * lift(t), 0.13 + 0.5 * lift(t)), 'rotation_euler': (math.radians(-22) * lift(t), 0, math.radians(8) * lift(t))})
-s.animate(streak, lambda t: {'location': (-3 + 6 * s.ease_in_out(t / 0.45), 1.6, 1.4)})
-socket = trace.node_tree.nodes['Emission'].inputs['Strength']
-for f in range(1, FRAMES + 1):
-    t = (f - 1) / (FRAMES - 1)
-    socket.default_value = 12.0 * s.ease_out((t - 0.5) / 0.25)
-    socket.keyframe_insert('default_value', frame=f)
-    glow_in = dim.node_tree.nodes['Emission'].inputs['Strength']
-    glow_in.default_value = 2.5 * s.ease_out((t - 0.42) / 0.3)
-    glow_in.keyframe_insert('default_value', frame=f)
-s.render(os.environ.get('MATCHCUT_OUT', 'plates/arca'))
+def keyed(socket, fn):
+    for f in range(1, FRAMES + 1):
+        t = (f - 1) / (FRAMES - 1)
+        socket.default_value = fn(t)
+        socket.keyframe_insert('default_value', frame=f)
+
+
+core_glow = trace.node_tree.nodes['Emission'].inputs['Strength']
+fabric_glow = dim.node_tree.nodes['Emission'].inputs['Strength']
+radius = s.wave_radius(energy)
+
+
+def lid_off():
+    for o in (lid, mark, model):
+        o.hide_render = True
+
+
+if SHOT == 'hero':
+    traces.hide_render = True
+    s.shoot(cam, hero_path, focus=hero_focus)
+    s.animate(lid, lambda t: {'location': (0, 0.22 * lift(t), 0.13 + 0.5 * lift(t)), 'rotation_euler': (math.radians(-22) * lift(t), 0, math.radians(8) * lift(t))})
+    s.animate(streak, lambda t: {'location': (-3 + 6 * s.ease_in_out(t / 0.45), 1.6, 1.4)})
+    keyed(core_glow, lambda t: 12.0 * s.ease_out((t - 0.5) / 0.25))
+    keyed(fabric_glow, lambda t: 2.5 * s.ease_out((t - 0.42) / 0.3))
+    keyed(radius, lambda t: 0.3 + 1.2 * s.ease_out((t - 0.5) / 0.5))
+elif SHOT == 'pulse':
+    cam.data.dof.aperture_fstop = 4.0
+    s.shoot(cam, lambda t: (s.mix((0.36, -1.12, 0.5), (0.5, -1.02, 0.42), s.ease_out(t)), s.mix((0.42, -0.56, 0.07), (0.52, -0.5, 0.07), s.ease_out(t)), 42), focus=lambda t: s.mix((0.42, -0.56, 0.07), (0.52, -0.5, 0.07), s.ease_out(t)))
+    s.animate(streak, lambda t: {'location': (-3 + 6 * s.ease_in_out(t), 1.6, 1.4)})
+    keyed(core_glow, lambda t: 0.0)
+    keyed(fabric_glow, lambda t: 0.0)
+    keyed(radius, lambda t: 0.25 + 1.5 * t)
+elif SHOT == 'core':
+    lid_off()
+    cam.data.dof.aperture_fstop = 2.8
+    s.shoot(cam, lambda t: (s.mix((-0.34, -0.12, 0.34), (0.1, -0.06, 0.3), s.ease_in_out(t)), s.mix((-0.13, 0.2, 0.1), (0.02, 0.24, 0.1), s.ease_in_out(t)), 70), focus=lambda t: s.mix((-0.13, 0.2, 0.1063), (0.02, 0.24, 0.1063), s.ease_in_out(t)))
+    keyed(core_glow, lambda t: 2.2 + 1.6 * math.sin(t * math.pi))
+    keyed(fabric_glow, lambda t: 0.5)
+    keyed(radius, lambda t: 0.2 + 0.9 * t)
+elif SHOT == 'inward':
+    lid_off()
+    cam.data.dof.aperture_fstop = 8.0
+
+    def top(t):
+        a = math.radians(-18 + 36 * s.ease_in_out(t))
+        h = 2.35 - 0.35 * s.ease_in_out(t)
+        return (0.02 * math.sin(a), -0.02 * math.cos(a), h), (0, 0, 0.08), 50
+
+    s.shoot(cam, top)
+    s.animate(cam, lambda t: {'rotation_euler': (0, 0, math.radians(-18 + 36 * s.ease_in_out(t)))})
+    keyed(core_glow, lambda t: 6.0 + 8.0 * s.ease_in_out(t))
+    keyed(fabric_glow, lambda t: 2.5)
+    keyed(radius, lambda t: 1.3 - 1.2 * t)
+elif SHOT == 'run':
+    lid_off()
+    cam.data.dof.aperture_fstop = 4.0
+
+    def run(t):
+        a = s.ease_in_out(min(1.0, t / 0.62))
+        b = s.ease_in_out((t - 0.55) / 0.45)
+        skim = s.mix((-0.95, -0.82, 0.19), (0.2, 0.28, 0.2), a)
+        rise = s.mix(skim, (0.55, -1.25, 1.05), b)
+        look = s.mix(s.mix((-0.2, -0.1, 0.09), (0.6, 0.9, 0.1), a), (0, 0, 0.1), b)
+        return rise, look, 28 + 14 * b
+
+    s.shoot(cam, run, focus=lambda t: s.mix((-0.2, -0.1, 0.09), (0, 0, 0.1), s.ease_in_out(t)))
+    keyed(core_glow, lambda t: 12.0)
+    keyed(fabric_glow, lambda t: 2.5)
+    keyed(radius, lambda t: 0.2 + 2.4 * t)
+s.render(os.environ.get('MATCHCUT_OUT', f'plates/{SHOT}'))
