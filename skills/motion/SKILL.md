@@ -56,6 +56,10 @@ npm run check && npm run render && npm run sheet && npm run qa
    one type system from `references/subjects-and-meshes.md`, which also lists the free 3D sources and their
    licences.
 
+   Shape the story and the copy with `references/story-and-type.md`: a question and its answer, one true number,
+   one sentence across the shots, one accent word per line (`*word*`), and the pace measured across current
+   launch films.
+
 7. **Look before rendering it all.** `npx matchcut frames film.mjs --beats` writes a still of every beat without
    rendering video (`--raw` shows a shot with no join over it). `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.

@@ -13,7 +13,9 @@ npx matchcut direct concept.json --seed 41  # the same plan again
 ```
 
 `direct()` draws two cards from `CARDS`, a deck of ways to see a subject (scale jump, start inside, the camera is a
-piece of it, freeze then release, the words feel it, one continuous take...). Read both before writing anything.
+piece of it, freeze then release, the words feel it, one continuous take...) and of ways to tell it (ask first, one
+true number, one sentence across the shots, the same words with a new meaning; `references/story-and-type.md`).
+Read both before writing anything.
 Write three one-line concepts for the prompt: one plain, one built on each card. Pick the one you would not have
 thought of without the cards, unless it fights the claim. Write the chosen line at the top of `film.json` notes.
 
