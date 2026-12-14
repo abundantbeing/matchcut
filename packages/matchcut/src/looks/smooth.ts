@@ -1,6 +1,6 @@
 import { fillBackground, ramp, reusableCanvas, type Look } from './look.js';
 
-export type SmoothOptions = { sample?: number; transparent?: boolean };
+export type SmoothOptions = { sample?: number; transparent?: boolean; over?: boolean };
 
 export const smooth = (opts: SmoothOptions = {}): Look => {
   const s = opts.sample ?? 3;
@@ -8,7 +8,7 @@ export const smooth = (opts: SmoothOptions = {}): Look => {
     name: 'smooth',
     geometry: () => ({ sampleW: s, sampleH: s }),
     paint: (ctx, field, palette) => {
-      fillBackground(ctx, field, palette, opts.transparent);
+      if (!opts.over) fillBackground(ctx, field, palette, opts.transparent);
       const canvas = reusableCanvas('smooth', field.cols, field.rows);
       const g = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
       const img = g.createImageData(field.cols, field.rows);
