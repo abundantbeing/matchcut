@@ -1,4 +1,5 @@
 import { checkBrand } from '../brand/brand.js';
+import { accented } from '../ui/caption.js';
 import { barSeconds, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
 import { FORMATS, PLATFORMS } from './platforms.js';
 
@@ -14,6 +15,7 @@ export const WORDS_PER_SECOND = 3;
 export const MAX_HARD_CUT_SHARE = 1 / 3;
 export const MAX_KIND_SHARE = 1 / 2;
 export const MIN_ENERGY_RANGE = 0.35;
+export const MAX_ACCENTS = 1;
 
 const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -79,6 +81,13 @@ export const RULES: Record<string, Rule> = {
       const need = n / WORDS_PER_SECOND + 0.5;
       if (b.duration < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need.toFixed(1)} s to read but gets ${b.duration.toFixed(1)} s.`, beat: b.id });
       return out;
+    }),
+  'one-accent': (s) =>
+    s.beats.flatMap((b) => {
+      const n = b.copy ? accented(b.copy).accents.length : 0;
+      return n > MAX_ACCENTS
+        ? [{ rule: 'one-accent', level: 'warn' as const, message: `${n} accent words in one line. Mark the one word the line turns on; two accents cancel each other out.`, beat: b.id }]
+        : [];
     }),
   'still-hold': (s) =>
     s.beats

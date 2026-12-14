@@ -44,6 +44,16 @@ test('copy that cannot be read in time is an error', () => {
   assert.ok(rules(mc.checkFilm(s)).includes('copy-length'));
 });
 
+test('a line with two accent words is flagged and one accent is fine', () => {
+  const s = good();
+  s.beats[1].copy = 'Your *launch*, rendered.';
+  assert.ok(!rules(mc.checkFilm(s)).includes('one-accent'));
+  s.beats[1].copy = 'Your *launch*, *rendered*.';
+  const hit = mc.checkFilm(s).filter((f) => f.rule === 'one-accent');
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].beat, 'hook');
+});
+
 test('hero beats off the bar line are flagged', () => {
   const s = good();
   s.beats[2].start = 4.3;
