@@ -140,7 +140,7 @@ def rounded_box(size, at=(0, 0, 0), bevel=0.02, segments=6, material=None, name=
     o = bpy.context.object
     o.name = name
     o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bevel > 0:
         b = o.modifiers.new('bevel', 'BEVEL')
         b.width = bevel
