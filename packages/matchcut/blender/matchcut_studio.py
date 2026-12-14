@@ -185,3 +185,45 @@ def text(body, font=None, size=0.2, extrude=0.01, bevel=0.002, at=(0, 0, 0), rot
     if material is not None:
         o.data.materials.append(material)
     return o
+
+
+def look_at(o, target):
+    d = Vector(target) - o.location
+    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+
+def area(at, target=(0, 0, 0), size=(1, 1), energy=50, color='#ffffff', name='light', camera_visible=False):
+    bpy.ops.object.light_add(type='AREA', location=at)
+    o = bpy.context.object
+    o.name = name
+    o.data.shape = 'RECTANGLE'
+    o.data.size = size[0]
+    o.data.size_y = size[1]
+    o.data.energy = energy
+    o.data.color = rgb(color)[:3]
+    o.visible_camera = camera_visible
+    o.visible_transmission = False
+    look_at(o, target)
+    return o
+
+
+def dark_studio(ground='#060605', roughness=0.28, size=40):
+    return plane((size, size), material=floor(ground, roughness), name='ground')
+
+
+def rim_pair(target=(0, 0, 0.4), spread=1.4, depth=0.9, height=0.6, energy=40, color='#fff2e2', length=2.0):
+    t = Vector(target)
+    return [area((t.x + s * spread, t.y + depth, height), target, (0.1, length), energy, color, f'rim{s}') for s in (-1, 1)]
+
+
+def top_soft(target=(0, 0, 0.4), height=2.4, energy=14, color='#fff8ee', size=(1.2, 0.6)):
+    t = Vector(target)
+    return area((t.x, t.y + 0.2, height), target, size, energy, color, 'top')
+
+
+def reflector(at, target=(0, 0, 0.4), size=(1.5, 1.0), strength=2.0, color='#ffffff'):
+    p = plane(size, at=at, material=emission(color, strength), name='reflector', camera_visible=False)
+    p.visible_transmission = False
+    look_at(p, target)
+    p.rotation_euler.rotate_axis('X', math.pi)
+    return p
