@@ -142,6 +142,7 @@ They work with code alone, with recorded product footage, with generated stills 
 
 Node 22 or newer and ffmpeg with ffprobe on the PATH. Python 3 with numpy, scipy and soundfile only for the score
 skill's music.
+Blender 4.2 or newer, or Python with `pip install bpy`, only for product plates.
 
 ## Licence
 
