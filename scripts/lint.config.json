@@ -164,5 +164,11 @@
       "**/*.py"
     ],
     "exclude": []
+  },
+  "blender-text-as-mesh": {
+    "include": [
+      "**/*.py"
+    ],
+    "exclude": []
   }
 }

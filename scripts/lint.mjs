@@ -240,6 +240,12 @@ const rules = {
         report('blender-apply-scale-only', file, lineOf(text, m.index), 'transform_apply bakes location and rotation by default, which strands animated objects at the origin: pass location=False, rotation=False');
     }
   },
+  'blender-text-as-mesh': (file, text) => {
+    for (const m of text.matchAll(/\btext_add\(/g)) {
+      if (!/convert\(target='MESH'\)/.test(text.slice(m.index, m.index + 900)))
+        report('blender-text-as-mesh', file, lineOf(text, m.index), 'Cycles in the bpy module renders no font objects: convert the text to a mesh, or use the studio kit text()');
+    }
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
