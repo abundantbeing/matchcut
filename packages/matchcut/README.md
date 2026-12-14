@@ -30,7 +30,9 @@ Every frame is three small steps, so any look works with any world:
 Type goes through one `typeSystem` per film: every caption enters the same way, and a word between stars
 (`Write it *once*.`) is set in the accent colour. `counter(from, to, t, digits, ',')` counts a number up with its
 thousands grouped, and `tracePath(field, points, t)` draws a route or a graph line as far as `t` and returns its
-head, so proof can build on screen.
+head, so proof can build on screen. On a light paper shot, draw line art in the shot's `overlay` with
+`inkPath(ctx, points, t, { color, width })` instead: it strokes a crisp vector line, where a field line breaks into
+the grain of the look.
 
 The camera is a real pinhole camera with moves that read like film grammar: `push`, `dolly`, `orbitAround`,
 `craneBack`, `rushThrough`, `fall`, `follow`, `shake`, joined with `sequence`.
