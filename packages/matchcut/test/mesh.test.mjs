@@ -178,3 +178,11 @@ test('transformMesh moves every vertex and recomputes the normals', () => {
   const turned = mc.transformMesh(flat, ([x, y, z]) => [x, z, -y]);
   assert.ok(Math.abs(Math.abs(turned.normals[1]) - 1) < 1e-6);
 });
+
+test('a heightfield floor drops the flat ground around a shape so only the shape is drawn', () => {
+  const dome = (u, v) => Math.max(0, 1 - 4 * (u * u + v * v));
+  const all = mc.heightfield(dome, { columns: 20 });
+  const cut = mc.heightfield(dome, { columns: 20, floor: 0 });
+  assert.equal(all.indices.length, 20 * 20 * 6);
+  assert.ok(cut.indices.length > 0 && cut.indices.length < all.indices.length * 0.4, `${cut.indices.length}`);
+});

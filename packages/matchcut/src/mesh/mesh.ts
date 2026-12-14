@@ -303,7 +303,7 @@ export const relief = (m: Mask, o: ReliefOptions = {}): Mesh => {
   return meshFrom(pos, idx, { normalize: false });
 };
 
-export type HeightfieldOptions = { columns?: number; rows?: number; width?: number; height?: number; depth?: number };
+export type HeightfieldOptions = { columns?: number; rows?: number; width?: number; height?: number; depth?: number; floor?: number };
 
 export const heightfield = (fn: (u: number, v: number) => number, o: HeightfieldOptions = {}): Mesh => {
   const cols = Math.max(2, Math.round(o.columns ?? 120));
@@ -313,18 +313,24 @@ export const heightfield = (fn: (u: number, v: number) => number, o: Heightfield
   const depth = o.depth ?? 1;
   const pos: number[] = [];
   const idx: number[] = [];
+  const raw: number[] = [];
   for (let r = 0; r <= rows; r += 1) {
     for (let c = 0; c <= cols; c += 1) {
       const u = (c / cols) * 2 - 1;
       const v = 1 - (r / rows) * 2;
-      pos.push((u * w) / 2, (v * h) / 2, -fn(u, v) * depth);
+      const z = fn(u, v);
+      raw.push(z);
+      pos.push((u * w) / 2, (v * h) / 2, -z * depth);
     }
   }
   const stride = cols + 1;
+  const floor = o.floor;
+  const keep = (...k: number[]): boolean => floor === undefined || k.some((i) => raw[i] > floor);
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       const a = r * stride + c;
-      idx.push(a, a + 1, a + stride, a + 1, a + stride + 1, a + stride);
+      if (keep(a, a + 1, a + stride)) idx.push(a, a + 1, a + stride);
+      if (keep(a + 1, a + stride + 1, a + stride)) idx.push(a + 1, a + stride + 1, a + stride);
     }
   }
   return meshFrom(pos, idx, { normalize: false });
