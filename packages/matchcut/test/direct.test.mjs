@@ -79,3 +79,13 @@ test('an unknown action is refused with the actions it accepts', () => {
   c.beats[0].action = 'explode';
   assert.throws(() => mc.direct(c), /Use one of calm/);
 });
+
+test('every card has a unique id and names only real joins and camera moves', () => {
+  const ids = mc.CARDS.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const c of mc.CARDS) {
+    assert.ok(c.name && c.ask.endsWith('.'), c.id);
+    for (const j of c.joins ?? []) assert.ok(mc.TRANSITION_KINDS.includes(j), `${c.id}: ${j}`);
+    for (const m of c.moves ?? []) assert.ok(mc.MOVE_NAMES.includes(m), `${c.id}: ${m}`);
+  }
+});
