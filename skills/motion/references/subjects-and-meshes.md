@@ -31,8 +31,13 @@ Build shapes in code first; they have no licence to check.
 - `relief(mask, { depth })` carves a mask into a slab: a glyph, a logo, a word cut into stone.
 - `heightfield(fn, { width, height, depth, floor })` raises a surface toward the camera from a height function of
   `u, v` in -1..1: a face, a coin, a seal, a patch of terrain. Sculpt with sums of soft bumps (a brow, sockets, a
-  nose) and drop the flat ground with `floor`. For a full head, wrap the same height function around an ellipsoid
-  instead, so the face has a skull behind it from every side.
+  nose) and drop the flat ground with `floor`.
+- `sdfMesh(sdf, { min, max, resolution })` turns a signed-distance shape into a closed mesh, for anything that
+  must hold up from every side and close to the lens: a sculpted head, a hand, a statue. Blend it from
+  `ellipsoid`, `sphere` and `capsule` with `smoothUnion`, cut sockets and mouths with `smoothSubtract`, and use
+  small blend radii (a few millimetres on a head) for lids, lips and ears so they stay crisp. Resolution 160 to 200
+  for a hero close-up (about 10 s), 60 to 80 for a crowd. Bumps made by a height function wrapped on an ellipsoid
+  read as a cartoon at close range; a shape built from parts reads as sculpture.
 - `transformMesh(mesh, fn)` moves every point and recomputes the light: stretch a sphere into an ear, bend a tube
   into an arm, or set a limb between two points.
 - `boxMesh`, `sphereMesh` and `mergeMeshes` add the small parts (a cross, a coronet, battlements).
