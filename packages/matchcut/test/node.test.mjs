@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -174,4 +174,20 @@ test('sheet and still write into folders that do not exist yet', { skip: !hasFfm
   const still = node.still(v, 1, path.join(dir, 'new-b', 'still.png'));
   assert.ok(existsSync(sheet.out));
   assert.ok(existsSync(still));
+});
+
+test('findBlender answers nothing for a Blender that is not there', () => {
+  assert.equal(node.findBlender({ MATCHCUT_BLENDER: '/no/such/blender' }), undefined);
+});
+
+test('renderBlender hands the scene its folder, size, samples and the studio kit', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-blender-'));
+  const scene = path.join(dir, 'scene.sh');
+  writeFileSync(scene, 'mkdir -p "$MATCHCUT_OUT" && printf "%s|%s|%s" "$MATCHCUT_SIZE" "$MATCHCUT_SAMPLES" "$PYTHONPATH" > "$MATCHCUT_OUT/seen.txt"\n');
+  const out = path.join(dir, 'plates');
+  node.renderBlender({ scene, out, size: '640x360', samples: 8, runner: { kind: 'python', command: 'sh', version: 'test' } });
+  const [size, samples, pythonPath] = readFileSync(path.join(out, 'seen.txt'), 'utf8').split('|');
+  assert.equal(size, '640x360');
+  assert.equal(samples, '8');
+  assert.ok(existsSync(path.join(pythonPath.split(path.delimiter)[0], 'matchcut_studio.py')));
 });
