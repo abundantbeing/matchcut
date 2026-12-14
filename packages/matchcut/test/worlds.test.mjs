@@ -117,3 +117,10 @@ test('ellipsoid is zero on its axes and negative inside', () => {
   assert.ok(e([0, 0, 0]) < 0);
   assert.ok(e([0, 0, 0.2]) > 0);
 });
+
+test('smoothSubtract hollows one shape out of another', () => {
+  const s = mc.smoothSubtract(mc.sphere(0.5), mc.sphere(0.3), 0.05);
+  assert.ok(s([0, 0, 0]) > 0);
+  assert.ok(s([0.45, 0, 0]) < 0);
+  assert.ok(s([0.6, 0, 0]) > 0);
+});
