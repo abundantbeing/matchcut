@@ -1,69 +1,55 @@
 import * as mc from 'matchcut';
-const g = (x, s) => Math.exp(-((x / s) ** 2));
-const cl = mc.clamp01;
-const features = (p) => (u, v) => {
-  const au = Math.abs(u);
-  const brow = p.brow ?? 0.33;
-  let d = 0;
-  d += 0.006 * g(v - brow, 0.08) * g(au, 0.75);
-  d -= 0.012 * g(au - 0.38, 0.22) * g(v - (brow - 0.17), 0.12);
-  d += 0.009 * g(au - 0.38, 0.15) * g(v - (brow - 0.18), 0.065);
-  d -= 0.0028 * g(au - 0.38, 0.16) * g(v - (brow - 0.13), 0.018);
-  d += 0.0016 * g(au - 0.38, 0.12) * g(v - (brow - 0.215), 0.03);
-  d += 0.0055 * g(au - 0.37, 0.1) * g(v - (brow - 0.175), 0.04);
-  const t = cl((brow - 0.05 - v) / 0.55);
-  const bridge = cl((brow - 0.02 - v) / 0.12);
-  const nose = (p.nose ?? 1) * (v > -0.27 ? bridge * (0.003 + 0.021 * t ** 1.3) : 0.024 * g(v + 0.27, 0.05));
-  d += nose * g(u, 0.14 + 0.1 * t);
-  d += 0.006 * g(au - 0.2, 0.07) * g(v + 0.25, 0.05);
-  const c = -0.37 + (p.curl ?? 0.9) * u * u;
-  d += 0.0045 * g(v - c, 0.04) * g(au - 0.26, 0.16) * cl((au - 0.05) / 0.05);
-  const m = p.mouth ?? 0;
-  d += 0.006 * g(u, 0.3) * g(v + 0.46 + m, 0.035);
-  d -= 0.004 * g(u, 0.24) * g(v + 0.5 + m, 0.014);
-  d += 0.007 * g(u, 0.24) * g(v + 0.56 + m, 0.04);
-  d -= 0.004 * g(u, 0.26) * g(v + 0.65 + m, 0.035);
-  d += 0.004 * (p.cheek ?? 1) * g(au - 0.62, 0.22) * g(v + 0.02, 0.18);
-  d += 0.011 * g(u, 0.32) * g(v + 0.8, 0.1);
-  return d;
+
+const at = (s, p) => (q) => s([q[0] - p[0], q[1] - p[1], q[2] - p[2]]);
+const E = (r, p) => at(mc.ellipsoid(r), p);
+const S = (r, p) => at(mc.sphere(r), p);
+const C = (a, b, r) => mc.capsule(a, b, r);
+const both = (fn) => [fn(1), fn(-1)];
+const blend = (k, ...parts) => parts.reduce((a, b) => mc.smoothUnion(a, b, k));
+const chain = (pts, r) => pts.slice(1).map((p, k) => C(pts[k], p, r));
+
+export const headSdf = (p = {}, o = {}) => {
+  const curl = p.curl ?? 1;
+  const nose = p.nose ?? 1;
+  const jaw = p.jaw ?? 1;
+  const brow = p.brow ?? 0;
+  const skull = blend(0.03, E([0.074, 0.084, 0.094], [0, 0.03, 0.012]), E([0.066 * jaw, 0.07, 0.074], [0, -0.028, -0.016]));
+  const chin = E([0.03 * jaw, 0.022, 0.026], [0, -0.09, -0.056]);
+  const cheeks = both((s) => E([0.024, 0.017, 0.02], [s * 0.04, -0.012, -0.05]));
+  const browRidge = C([-0.04, 0.029 + brow, -0.073], [0.04, 0.029 + brow, -0.073], 0.0085);
+  let head = blend(0.016, skull, chin, ...cheeks, browRidge);
+  for (const s of [1, -1]) head = mc.smoothSubtract(head, E([0.018, 0.0095, 0.013], [s * 0.03, 0.013 + brow * 0.5, -0.09]), 0.015);
+  const eyes = both((s) => E([0.0145, 0.0072, 0.012], [s * 0.03, 0.012 + brow * 0.5, -0.0805]));
+  const lids = both((s) => [E([0.0152, 0.0036, 0.0105], [s * 0.03, 0.0168 + brow * 0.5, -0.0812]), E([0.0125, 0.0026, 0.009], [s * 0.03, 0.0074 + brow * 0.5, -0.0808])]);
+  const bridge = C([0, 0.024, -0.088], [0, -0.03, -0.103 - 0.006 * (nose - 1)], 0.0075 + 0.001 * nose);
+  const tip = S(0.012 + 0.002 * (nose - 1), [0, -0.034, -0.1 - 0.006 * (nose - 1)]);
+  const alae = both((s) => E([0.011, 0.0085, 0.01], [s * 0.0135, -0.039, -0.092]));
+  const lipU = E([0.022, 0.0065, 0.012], [0, -0.0585, -0.084]);
+  const lipL = E([0.019, 0.0075, 0.012], [0, -0.0685, -0.081]);
+  const tash = both((s) => [E([0.015, 0.0055, 0.0065], [s * 0.012, -0.0505, -0.0905]), ...chain([[s * 0.023, -0.0515, -0.087], [s * 0.031, -0.047, -0.0825], [s * 0.034, -0.039 + 0.006 * (curl - 1), -0.078]], 0.0046)]);
+  const ears = both((s) => E([0.009, 0.025, 0.015], [s * 0.071, 0.002, 0.012]));
+  const neck = C([0, -0.06, 0.018], [0, -0.17, 0.022], 0.045);
+  head = blend(0.006, head, ...eyes);
+  head = blend(0.0045, head, ...lids.flat());
+  head = blend(0.01, head, bridge, tip, ...alae);
+  head = blend(0.005, head, lipU, lipL);
+  head = mc.smoothSubtract(head, at(mc.box([0.017, 0.0009, 0.02], 0.0006), [0, -0.063, -0.092]), 0.002);
+  head = blend(0.005, head, ...tash.flat());
+  head = blend(0.008, head, ...ears, neck);
+  const knot = blend(0.01, E([0.03, 0.026, 0.03], [0.026, 0.112, 0.036]), at(mc.torus(0.024, 0.006), [0.026, 0.096, 0.036]));
+  head = blend(0.012, head, knot);
+  const hairline = (q) => mc.clamp01((q[1] - 0.04 + 0.6 * Math.max(0, q[2] + 0.02)) / 0.012);
+  return (q) => {
+    const d = head(q);
+    const h = hairline(q);
+    if (h <= 0 || o.grooves === false) return d;
+    const a = Math.atan2(q[0], -q[2]);
+    return d - h * (0.0015 + 0.00035 * Math.sin(a * 90 + q[1] * 40));
+  };
 };
+
 export const clayHead = (p = {}, o = {}) => {
-  const seg = o.segments ?? 160;
-  const rings = o.rings ?? 120;
-  const F = features(p);
-  const pos = [];
-  const idx = [];
-  for (let r = 0; r <= rings; r += 1) {
-    const phi = -Math.PI / 2 + (r / rings) * Math.PI;
-    const s = Math.sin(phi);
-    const c = Math.cos(phi);
-    const y = s > 0 ? 0.125 * s : 0.14 * s;
-    const low = Math.max(0, -s);
-    const a = 0.078 * c * (1 - 0.4 * low ** 1.6);
-    const b = 0.098 * c * (1 - 0.12 * low ** 2);
-    for (let k = 0; k <= seg; k += 1) {
-      const th = (k / seg) * Math.PI * 2 - Math.PI;
-      const sx = Math.sin(th);
-      const cz = Math.cos(th);
-      const x = a * sx;
-      let z = -b * cz + 0.012;
-      const front = cl((cz - 0.15) / 0.45);
-      const u = x / 0.078;
-      const v = y / 0.13;
-      const hairline = cl((v - 0.47 + 0.25 * (1 - front)) / 0.05);
-      let d = front * F(u, v) + hairline * (0.003 + 0.0006 * Math.sin(th * 90 + v * 6));
-      pos.push(x + sx * d, y, z - cz * d);
-    }
-  }
-  const stride = seg + 1;
-  for (let r = 0; r < rings; r += 1) {
-    for (let k = 0; k < seg; k += 1) {
-      const a = r * stride + k;
-      idx.push(a, a + 1, a + stride, a + 1, a + stride + 1, a + stride);
-    }
-  }
-  const skin = mc.meshFrom(pos, idx, { normalize: false });
-  const ear = mc.transformMesh(mc.sphereMesh(1, { segments: 16, rings: 10 }), ([x, y, z]) => [x * 0.008, y * 0.027, z * 0.016]);
-  const knot = mc.transformMesh(mc.sphereMesh(1, { segments: 24, rings: 12 }), ([x, y, z]) => [x * 0.03, y * 0.028, z * 0.032]);
-  return mc.mergeMeshes([{ mesh: skin }, { mesh: ear, at: [0.074, -0.005, 0.022] }, { mesh: ear, at: [-0.074, -0.005, 0.022] }, { mesh: knot, at: [0.032, 0.125, 0.035] }]);
+  const resolution = o.resolution ?? 160;
+  return mc.sdfMesh(headSdf(p, { grooves: resolution >= 120 }), { min: [-0.1, -0.17, -0.13], max: [0.1, 0.15, 0.13], resolution });
 };
+
