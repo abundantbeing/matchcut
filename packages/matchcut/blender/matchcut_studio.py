@@ -323,6 +323,10 @@ def orbit(center, radius, height, start, end, ease=ease_in_out):
     return at
 
 
+def shot(default):
+    return os.environ.get('MATCHCUT_SHOT', default)
+
+
 def frames_from_env(default):
     raw = os.environ.get('MATCHCUT_FRAMES')
     if not raw:
