@@ -20,6 +20,7 @@ export type Shot = {
   draw: Draw;
   post?: PostOptions | false | ((frame: number) => PostOptions | false);
   overlay?: (ctx: Ctx2D, frame: number) => void;
+  underlay?: (ctx: Ctx2D, frame: number) => void;
   brand?: Brand;
 };
 
@@ -365,6 +366,7 @@ export const edit = (o: EditOptions): Edit => {
   };
   const paintShot = (ctx: Ctx2D, shot: Shot, frame: number, layer: string) => {
     const look = valueAt(shot.look, frame);
+    shot.underlay?.(ctx, frame);
     renderFrame(ctx, stageFor(layer, look, shot), frame, shot.draw, shot.post === undefined ? {} : valueAt(shot.post, frame));
     shot.overlay?.(ctx, frame);
   };
