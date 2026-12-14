@@ -1,0 +1,13 @@
+{
+  "name": "matchcut-chip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plate": "matchcut blender scene.py --out plates/arca",
+    "frames": "matchcut frames film.mjs --at 30,110,160,230,260 --columns 3 --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4"
+  },
+  "devDependencies": {
+    "@fontsource/inter-tight": "5.3.1"
+  }
+}
