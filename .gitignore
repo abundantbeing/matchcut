@@ -9,3 +9,5 @@ examples/demo/film/public/scenes/*.mp4
 examples/demo/music/
 .lint-private.json
 dist/
+# Blender plates are rendered by npm run plate in each product example
+plates/
