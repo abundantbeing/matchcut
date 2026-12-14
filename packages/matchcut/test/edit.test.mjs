@@ -119,3 +119,13 @@ test('a continue join is one take: no window, a cut marked continue, and the nex
   assert.equal(e.cuts.length, 1);
   assert.equal(e.cuts[0].kind, 'continue');
 });
+
+test('an underlay shows through a smooth look painted over it', () => {
+  const under = (ctx) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+  };
+  const film = (over) => mc.edit({ width: W, height: H, fps: 30, shots: [{ id: 'a', frames: 10, look: { look: 'smooth', over }, draw: dark, underlay: under, post: false }] });
+  assert.ok(shade(film(true), 0) > 0.9);
+  assert.ok(shade(film(false), 0) < 0.1);
+});
