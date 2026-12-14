@@ -1,0 +1,210 @@
+import { readFileSync } from 'node:fs';
+import * as mc from 'matchcut';
+import { fontsource, nodeCanvas, useFonts } from 'matchcut/node';
+import { MOULDS, soldierMesh } from './army.mjs';
+
+await nodeCanvas();
+const here = import.meta.url;
+const fonts = await useFonts([fontsource('@fontsource/fraunces', { weight: 600, from: here })]);
+
+const concept = JSON.parse(readFileSync(new URL('./concept.json', here), 'utf8'));
+const seed = process.env.MATCHCUT_SEED ? Number(process.env.MATCHCUT_SEED) : concept.seed;
+const draft = process.env.MATCHCUT_DRAFT === '1';
+
+const brand = mc.mergeBrand({
+  name: 'The Clay Army',
+  colors: { bg: '#060608', ink: '#efe4d4', primary: '#a8704d', accent: '#7cc4ae', danger: '#d8443a' },
+  fonts: { display: 'Fraunces' },
+});
+const paper = mc.mergeBrand({ ...brand, colors: { bg: '#f2ece1', ink: '#17130e', primary: '#46566a', accent: '#c2431b', danger: '#8f2fb0' } });
+const direction = mc.direct({ ...concept, seed, brand });
+const spec = direction.spec;
+const W = draft ? 960 : 1920;
+const H = draft ? 540 : 1080;
+const fps = spec.fps;
+const type = mc.typeSystem({ fps, entrance: 'rise', duration: 0.8, stagger: 0.08, weight: 600, curve: 'expoOut' });
+
+const beat = (id) => spec.beats.find((b) => b.id === id);
+const startOf = (id) => Math.round(beat(id).start * fps);
+const framesOf = (id) => Math.round(beat(id).duration * fps);
+const local = (id, frame) => mc.clamp01((frame - startOf(id)) / framesOf(id));
+const copy = (id) => beat(id).copy;
+const lens = (mm) => mc.focalForMm(mm, H);
+const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+
+const HEAD = [0, 1.74, 0];
+const hero = soldierMesh(MOULDS[0], { segments: 48 });
+const moulds = MOULDS.map((p) => soldierMesh(p, { segments: 18 }));
+const COLS = 9;
+const ROWS = 14;
+const ranks = [];
+for (let r = 0; r < ROWS; r += 1) {
+  for (let c = 0; c < COLS; c += 1) {
+    const x = (c - (COLS - 1) / 2) * 1.05 + (mc.hash(r, c, 1) - 0.5) * 0.08;
+    if (r === 0 && c === (COLS - 1) / 2) continue;
+    ranks.push({ at: [x, 0, r * 1.6 + (mc.hash(r, c, 2) - 0.5) * 0.12], mould: Math.floor(mc.hash(r, c, 3) * 8), yaw: (mc.hash(r, c, 4) - 0.5) * 0.16, scale: 0.97 + 0.06 * mc.hash(r, c, 5) });
+  }
+}
+
+const earth = mc.meshFrom([-60, 0, -12, 60, 0, -12, 60, 0, 60, -60, 0, 60], [0, 2, 1, 0, 3, 2], { normalize: false });
+const lightAt = (sweep) => ({ key: mc.normalize([-0.85 + 1.2 * sweep, 0.7, -0.35]), keyGain: 0.95, back: mc.normalize([0.8, 0.35, 0.7]), backGain: 1.8, ambient: 0.07, specular: 0.14, fog: 0.025 });
+
+const drawArmy = (f, cam, light, o = {}) => {
+  mc.drawMesh(f, cam, earth, { mat: mc.MAT.deep, light: { ...light, specular: 0 }, gain: 0.35 });
+  for (const s of ranks) {
+    const dz = mc.distance(s.at, cam.pos);
+    if (dz > 45) continue;
+    mc.drawMesh(f, cam, moulds[s.mould], { pose: { at: s.at, rotate: [0, s.yaw, 0], scale: s.scale }, mat: mc.MAT.brand, light, gain: 0.95 });
+  }
+  mc.drawMesh(f, cam, hero, { mat: mc.MAT.brand, light, gain: o.heroGain ?? 1 });
+};
+
+const faceCam0 = mc.aim([0.02, HEAD[1] + 0.01, -0.95], [0, HEAD[1] - 0.04, 0], { focal: lens(85) });
+const facePoint = (u, v) => {
+  const x = u * 0.078 * 1.05;
+  const y = HEAD[1] + v * 0.13 * 1.05;
+  const z = -0.1 * Math.sqrt(Math.max(0, 1 - u * u * 0.9)) - 0.01;
+  return [x, y, z];
+};
+const arc = (n, fn) => Array.from({ length: n + 1 }, (_, k) => fn(k / n));
+const faceStrokes = (p) => {
+  const brow = p.brow ?? 0.33;
+  const curl = p.curl ?? 0.9;
+  const m = p.mouth ?? 0;
+  const eye = brow - 0.17;
+  const strokes = [];
+  strokes.push(arc(48, (t) => {
+    const a = -Math.PI * 0.5 + t * Math.PI * 2;
+    const s = Math.sin(a);
+    const y = s > 0 ? 0.125 * s : 0.14 * s;
+    const low = Math.max(0, -s);
+    return [(0.078 * Math.cos(a) * (1 - 0.4 * low ** 1.6)) / 0.078, y / 0.13];
+  }));
+  strokes.push(arc(20, (t) => [-0.85 + 1.7 * t, 0.5 + 0.12 * (1 - (1.7 * t - 0.85) ** 2)]));
+  for (const side of [-1, 1]) {
+    strokes.push(arc(12, (t) => [side * (0.16 + 0.48 * t), brow + 0.03 - 0.09 * (0.32 - 0.48 * t + 0.16) ** 2 - 0.02 * t]));
+    strokes.push(arc(12, (t) => [side * (0.24 + 0.27 * t), eye + 0.05 * Math.sin(Math.PI * t)]));
+    strokes.push(arc(10, (t) => [side * (0.24 + 0.27 * t), eye - 0.025 * Math.sin(Math.PI * t)]));
+    strokes.push(arc(14, (t) => [side * (0.07 + 0.45 * t), -0.37 + curl * (0.07 + 0.45 * t) ** 2 - 0.02 * Math.sin(Math.PI * t)]));
+  }
+  strokes.push([[-0.05, brow - 0.1], [-0.08, -0.12], [-0.13, -0.24], [-0.06, -0.29], [0, -0.27], [0.06, -0.29], [0.13, -0.24]]);
+  strokes.push(arc(12, (t) => [-0.22 + 0.44 * t, -0.5 - m + 0.015 * Math.sin(Math.PI * t)]));
+  strokes.push(arc(10, (t) => [-0.16 + 0.32 * t, -0.62 - m - 0.03 * Math.sin(Math.PI * t)]));
+  return strokes;
+};
+
+const eachStroke = (strokes, map, t, fn) => {
+  const n = strokes.length;
+  strokes.forEach((s, k) => {
+    const u = mc.clamp01((t - (k / n) * 0.55) / 0.45);
+    if (u > 0) fn(s.map(([a, b]) => map(a, b)).filter(Boolean), mc.ease.inOut(u));
+  });
+};
+const drawStrokes = (f, strokes, map, t, o) => eachStroke(strokes, map, t, (pts, u) => mc.tracePath(f, pts, u, { lum: o.lum ?? 1, mat: o.mat ?? mc.MAT.ink, width: o.width }));
+const INK = paper.colors.ink;
+const inkStrokes = (ctx, strokes, map, t, o) => eachStroke(strokes, map, t, (pts, u) => mc.inkPath(ctx, pts, u, { color: INK, width: o.width, head: o.head }));
+
+const onCam = (cam) => {
+  const b = mc.basis(cam, W, H);
+  return (u, v) => {
+    const s = mc.project(b, facePoint(u, v));
+    return s ? [s[0], s[1]] : null;
+  };
+};
+const HERO_STROKES = faceStrokes(MOULDS[0]);
+
+const faceCam = (frame) => {
+  const k = mc.ease.inOut(local('face', frame));
+  return mc.aim(mix(faceCam0.pos, [0.07, HEAD[1] - 0.005, -0.5], k), mix([0, HEAD[1] - 0.04, 0], [0, HEAD[1] - 0.02, 0], k), { focal: lens(85 + 15 * k) });
+};
+const faceEnd = faceCam(startOf('face') + framesOf('face'));
+const RANKS_END = [2.4, 3.1, -4.2];
+const ranksCam = (frame) => {
+  const k = local('ranks', frame);
+  const u = mc.ease.inOut(k);
+  const pos = mix(faceEnd.pos, RANKS_END, u);
+  const look = mix([0, HEAD[1] - 0.02, 0], [0, 0.9, 7], mc.ease.inOut(Math.min(1, k * 1.1)));
+  return mc.aim(pos, look, { focal: lens(100 - 68 * u) });
+};
+
+const look = { look: 'smooth' };
+const post = { bloom: 0.6, vignette: 0.55, grain: 0.035 };
+const flat = { bloom: 0, vignette: 0.15, grain: 0.03 };
+const GRID = { cols: 8, rows: 3 };
+
+const shots = {
+  ask: {
+    look,
+    post: flat,
+    brand: paper,
+    subject: () => [0.5, 0.47, 0.5],
+    overlay: (ctx, frame) => {
+      const k = local('ask', frame);
+      inkStrokes(ctx, HERO_STROKES, onCam(faceCam0), mc.clamp01((k - 0.05) / 0.85), { width: H * 0.0035, head: H * 0.0045 });
+    },
+    draw: (f, frame) => {
+      type.caption(f, frame, W / 2, H * 0.88, copy('ask'), { at: startOf('ask') + Math.round(0.3 * fps), role: 'title', size: H * 0.064, mat: mc.MAT.ink });
+    },
+  },
+  face: {
+    look,
+    post,
+    subject: () => [0.5, 0.47, 0.5],
+    draw: (f, frame) => {
+      const k = local('face', frame);
+      const cam = faceCam(frame);
+      drawArmy(f, cam, lightAt(mc.ease.inOut(k)));
+      mc.haze(f, { start: 3, density: 0.03 });
+      mc.defocus(f, { focus: mc.distance(cam.pos, HEAD) - 0.09, aperture: 2.2, max: 8 });
+      const ghost = 1 - mc.ease.out(mc.clamp01((frame - startOf('face')) / (0.5 * fps)));
+      if (ghost > 0) drawStrokes(f, HERO_STROKES, onCam(cam), 1, { width: H * 0.004, lum: 0.9 * ghost, mat: mc.MAT.accent });
+      mc.graduate(f, { edge: 'bottom', start: 0.6, amount: 0.7 });
+      type.caption(f, frame, W / 2, H * 0.88, copy('face'), { at: startOf('face') + Math.round(0.6 * fps), until: startOf('face') + framesOf('face') - Math.round(0.2 * fps), role: 'title', size: H * 0.064, mat: mc.MAT.ink });
+    },
+  },
+  ranks: {
+    look,
+    post,
+    subject: () => [0.5, 0.5, 6],
+    draw: (f, frame) => {
+      const k = local('ranks', frame);
+      const cam = ranksCam(frame);
+      drawArmy(f, cam, lightAt(1 - 0.4 * k));
+      mc.haze(f, { start: 4, density: 0.022 });
+      const soft = 1 - mc.ease.inOut(mc.clamp01(k / 0.45));
+      if (soft > 0) mc.defocus(f, { focus: mc.distance(cam.pos, HEAD) - 0.09, aperture: 2.2 * soft, max: 8 });
+      mc.graduate(f, { edge: 'bottom', start: 0.55, amount: 0.75 });
+      type.caption(f, frame, W / 2, H * 0.88, copy('ranks'), { at: startOf('ranks') + Math.round(0.35 * framesOf('ranks')), role: 'title', size: H * 0.064, mat: mc.MAT.ink });
+    },
+  },
+  line: {
+    look,
+    post: flat,
+    brand: paper,
+    subject: () => [0.5, 0.42, 0.5],
+    overlay: (ctx, frame) => {
+      const k = local('line', frame);
+      const cell = H * 0.22 * (1 + 0.05 * mc.ease.inOut(k));
+      const x0 = W / 2 - ((GRID.cols - 1) / 2) * cell * 0.82;
+      const y0 = H * 0.42 - ((GRID.rows - 1) / 2) * cell * 1.08;
+      for (let r = 0; r < GRID.rows; r += 1) {
+        for (let c = 0; c < GRID.cols; c += 1) {
+          const n = r * GRID.cols + c;
+          const p = MOULDS[n % 8];
+          const map = (u, v) => [x0 + c * cell * 0.82 + u * cell * 0.3, y0 + r * cell * 1.08 - v * cell * 0.36];
+          const t = mc.clamp01((k - 0.04 * (n % 8) - 0.012 * n) / 0.45);
+          inkStrokes(ctx, faceStrokes({ ...p, curl: p.curl * (0.85 + 0.3 * mc.hash(n, 9, 1)) }), map, t, { width: H * 0.0022, head: H * 0.003 });
+        }
+      }
+    },
+    draw: (f, frame) => {
+      type.caption(f, frame, W / 2, H * 0.88, copy('line'), { at: startOf('line') + Math.round(0.3 * framesOf('line')), role: 'title', size: H * 0.064, mat: mc.MAT.ink });
+    },
+  },
+};
+
+const film = mc.filmEdit(spec, shots, { width: W, height: H, plan: mc.joinPlan(direction) });
+film.fonts = fonts;
+
+export { spec, direction };
+export default film;
