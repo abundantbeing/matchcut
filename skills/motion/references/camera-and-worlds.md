@@ -30,7 +30,7 @@ Lenses: `FOCAL_50MM_1080` is natural; `focalForMm(24)` is wide and fast, `focalF
 | `swarm(f, cam, pair(from, to), { progress })` | particles forming the name, a logo, a shape | `pointsFromMask` makes the targets |
 | `extrude(f, cam, mask)` | a 3D wordmark or logo | `reveal` 0 to 1 writes it in |
 | `shards(f, cam, points, { progress })` | a burst, a break, an impact | on a hero beat |
-| `march(f, cam, scene([...]))` | any 3D shape from SDFs | `torus`, `box`, `sphere`, `capsule`, `smoothUnion`, `twist` |
+| `march(f, cam, scene([...]))` | any 3D shape from SDFs | `torus`, `box`, `sphere`, `ellipsoid`, `capsule`, `smoothUnion`, `smoothSubtract`, `twist` |
 | `disperse(f, amount)` | the end of a beat: lit samples swirl out | the transition out of a busy shot |
 
 Text: `maskFromText` for shapes made of words; `label` for copy (crisp, in the brand's mono face, knocked out
