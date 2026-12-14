@@ -145,6 +145,10 @@ def wave(color='#59d8ff', peak=30.0, base=0.12, width=0.03, spacing=0.4, center=
     return m
 
 
+def wave_radius(material):
+    return material.node_tree.nodes['radius'].outputs[0]
+
+
 def glow(color='#ff8a2a', strength=1.2, falloff=(0.25, 1.0), scale=(1.6, 2.2)):
     m = bpy.data.materials.new('glow')
     m.use_nodes = True
