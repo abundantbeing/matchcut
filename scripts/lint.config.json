@@ -172,5 +172,11 @@
       "**/*.py"
     ],
     "exclude": []
+  },
+  "plate-local-frames": {
+    "include": [
+      "examples/**/*.mjs"
+    ],
+    "exclude": []
   }
 }
