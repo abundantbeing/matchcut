@@ -14,7 +14,7 @@ const W = draft ? 960 : 1920;
 const H = draft ? 540 : 1080;
 const fps = 24;
 const root = process.env.MATCHCUT_PLATES ?? fileURLToPath(new URL('./plates', here));
-const [hero, silhouette, glide, ember] = await Promise.all(['hero', 'silhouette', 'glide', 'ember'].map((name) => plate(`${root}/${name}`)));
+const [hero, silhouette, glide, ember, resin] = await Promise.all(['hero', 'silhouette', 'glide', 'ember', 'resin'].map((name) => plate(`${root}/${name}`)));
 
 const cream = '#f4e7d3';
 const gold = '#e3b672';
@@ -169,7 +169,7 @@ const baseShot = {
   post,
   underlay: (ctx, frame) => {
     black(ctx);
-    framed(ctx, 1.3, W * 0.62, H * 0.6, () => ember.draw(ctx, ember.frames - 1 - frame, W, H));
+    resin.draw(ctx, frame, W, H);
     shade(ctx, 0.6);
     floor(ctx, 1);
   },
