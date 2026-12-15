@@ -63,8 +63,10 @@ npm run check && npm run render && npm run sheet && npm run qa
 7. **Look before rendering it all.** `npx matchcut frames film.mjs --beats` writes a still of every beat without
    rendering video (`--raw` shows a shot with no join over it). `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
-8. **Joins, render, sheet, QA.** `npx matchcut joins film.mjs`, `npm run render`, `npm run sheet`, `npm run qa`.
-   `joins` fails a flat or washed join. QA fails a film that opens black, holds still past 2.5 s, flashes more than
+8. **Text, joins, render, sheet, QA.** `npx matchcut text film.mjs`, `npx matchcut joins film.mjs`, `npm run render`,
+   `npm run sheet`, `npm run qa`. `text` reads every line of type the film draws and fails a line held over another
+   line or copy held off the frame (its sheet boxes the clash in red); lines too small for a phone are listed as a
+   warning. `joins` fails a flat or washed join. QA fails a film that opens black, holds still past 2.5 s, flashes more than
    3 times a second, or puts content on the frame's edge.
 9. **Sound and master** (`score`, then `deliver`): `npx matchcut cues film.mjs --out out/cues.json` is the brief;
    real licensed music and recorded sound go on it (the `score` skill, part A), then `npx matchcut master --video
