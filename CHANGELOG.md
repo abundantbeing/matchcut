@@ -127,6 +127,10 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   drawn one at a time read as one line, the glyphs a look paints are picture, and a word cut by the frame inside a
   zoomed world is framing. Lines too small for a phone are summed up as a warning. Its sheet boxes the clash in red.
   The motion and editor skills run it before every render; a test holds Autoplan to it.
+- **Windows:** the tests, the commit check and the doctor run on Windows: film modules load by file URL, `npm` runs
+  through a shell, the commit check needs no links or `npx`, tests draw with the bundled fonts as a render does, and
+  `doctor` checks the Python that has the score's modules, or `MATCHCUT_PYTHON`, and says where it is. Lint rules
+  (`import-by-file-url`, `windows-spawn`, `tests-draw-like-a-render`, `python-from-env`) keep each fix in place.
 - **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
   because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
   first, a produced song second, and the code band last, as a temp track. Node 22 or newer is required (Node 20 is
