@@ -419,6 +419,13 @@ const placed = (b, frame, from) => {
 };
 
 const SORT = 96;
+const REPLAN = 66;
+const drift = (ctx, k) => {
+  const s = 1 + 0.08 * mc.ease.inOut(k);
+  ctx.translate(W * 0.56, H * 0.62);
+  ctx.scale(s, s);
+  ctx.translate(-W * 0.56, -H * 0.62);
+};
 const sortShot = {
   id: 'sort',
   frames: SORT,
@@ -428,6 +435,8 @@ const sortShot = {
   post,
   underlay: (ctx, frame) => {
     fill(ctx, paper);
+    ctx.save();
+    drift(ctx, Math.max(0, frame) / (SORT + REPLAN));
     grid(ctx, mc.clamp01((frame - 4) / 10));
     const live = [];
     for (const b of TASKS) {
@@ -441,6 +450,7 @@ const sortShot = {
     }
     live.sort((a, b) => b[0] - a[0]);
     for (const [k, b, box] of live) block(ctx, b, box, { chip: 1 - mc.smoothstep(0.55, 0.9, k) });
+    ctx.restore();
   },
   overlay: (ctx, frame) => {
     mc.title(ctx, frame, 'Every task finds its time.', { ...head, x: G.x, y: H * 0.13, size: 76 * u, at: 10, until: SORT - 4, out: 6 });
@@ -448,7 +458,6 @@ const sortShot = {
 };
 
 const board = { k: 99, day: 1, start: 10, dur: 1.5, name: 'Board meeting', color: hue.board };
-const REPLAN = 66;
 const moved = (b, frame) => {
   if (b.day === 1 && b.name === 'Design review') return { day: 1, start: mix(10, 11.5, mc.ease.inOut(mc.clamp01((frame - 16) / 14))), lift: 0 };
   if (b.day === 1 && b.name === 'Q3 deck') {
@@ -490,7 +499,10 @@ const replanShot = {
   post,
   underlay: (ctx, frame) => {
     fill(ctx, paper);
+    ctx.save();
+    drift(ctx, (SORT + frame) / (SORT + REPLAN));
     week(ctx, frame);
+    ctx.restore();
   },
   overlay: (ctx, frame) => {
     mc.title(ctx, frame, 'Plans change.', { ...head, x: G.x, y: H * 0.13, size: 76 * u, at: 2, until: REPLAN - 4, out: 6 });
@@ -514,6 +526,7 @@ const focusShot = {
     const cx = mix(W / 2, deep.x + deep.w / 2, k);
     const cy = mix(H / 2, deep.y + deep.h / 2, k);
     ctx.save();
+    drift(ctx, 1 - k);
     ctx.translate(W * 0.62, H * 0.58);
     ctx.scale(s, s);
     ctx.translate(-mix(W * 0.62, cx, k), -mix(H * 0.58, cy, k));
