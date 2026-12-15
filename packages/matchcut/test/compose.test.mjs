@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mc } from './helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const films = [path.join(root, 'starters', 'scene'), path.join(root, '..', '..', 'examples', 'launch-film')].filter((dir) => existsSync(path.join(dir, 'shots.mjs')));
 const read = (dir, name) => JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
 const load = async (dir) => {
-  const { createFilm } = await import(path.join(dir, 'shots.mjs'));
+  const { createFilm } = await import(pathToFileURL(path.join(dir, 'shots.mjs')).href);
   return createFilm(read(dir, 'film.json'), read(dir, 'brand.json'));
 };
 
