@@ -8,6 +8,7 @@ export type QaOptions = {
   cover?: boolean;
   margin?: number;
   maxStill?: number;
+  maxFast?: number;
   maxFlashesPerSecond?: number;
   maxFlat?: number;
   loudnessTarget?: number;
@@ -149,6 +150,18 @@ export const qa = (o: QaOptions): QaReport => {
     }
   }
 
+  const maxFast = o.maxFast ?? 0.75;
+  let fastFrom = -1;
+  for (let k = 1; k <= frames.length; k += 1) {
+    const fast = k < frames.length && diff(frames[k], frames[k - 1]) > 0.1;
+    if (fast && fastFrom < 0) fastFrom = k;
+    if (!fast && fastFrom >= 0) {
+      const len = (k - fastFrom) / fps;
+      if (len >= maxFast) findings.push({ check: 'pans', level: 'warn', at: t(fastFrom), detail: `${len.toFixed(1)} s where most of the frame changes every frame; a fast move over fine detail strobes at ${Math.round(fps)} fps, so slow it or shorten its travel` });
+      fastFrom = -1;
+    }
+  }
+
   const swings: number[] = [];
   for (let k = 2; k < means.length; k += 1) {
     const up = means[k - 1] - means[k - 2];
@@ -212,7 +225,7 @@ export const qa = (o: QaOptions): QaReport => {
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'flashes', 'washes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const names = ['cover-first', 'black', 'still', 'pans', 'flashes', 'washes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
