@@ -21,7 +21,7 @@ npx matchcut frames film.mjs --at 20,100,160,240 --columns 2 --out out/frames.pn
 npx matchcut render film.mjs --out out/film.mp4
 ```
 
-Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and gold on a dark set, four plates),
+Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and gold on a dark set, five plates),
 `examples/chip` (a 27 s launch: brushed lid, cores that light up, pulses running along traces, five plates) and
 `examples/autoplan` (a 25 s feature film for an app, drawn wholly in code on a light ground).
 
