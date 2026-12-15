@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,16 +8,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const range = process.argv[2] ?? 'origin/main..HEAD';
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26 });
 const commits = git(root, 'rev-list', '--reverse', range).split('\n').filter(Boolean);
+const tsc = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 
-if (!existsSync(path.join(root, 'node_modules'))) {
+if (!existsSync(tsc)) {
   console.log('check-commits: run npm install first');
   process.exit(1);
 }
 
-const dir = mkdtempSync(path.join(tmpdir(), 'matchcut-commits-'));
+const dir = path.join(root, 'node_modules', '.cache', 'matchcut-commits');
 const tree = path.join(dir, 'tree');
+rmSync(dir, { recursive: true, force: true });
+git(root, 'worktree', 'prune');
+mkdirSync(dir, { recursive: true });
 git(root, 'worktree', 'add', '--detach', '--quiet', tree, commits[0] ?? 'HEAD');
-symlinkSync(path.join(root, 'node_modules'), path.join(tree, 'node_modules'));
 
 const failed = [];
 try {
@@ -26,7 +28,7 @@ try {
     git(tree, 'checkout', '--quiet', '--detach', sha);
     const title = git(tree, 'log', '-1', '--format=%h %s').trim();
     try {
-      execFileSync('npx', ['tsc', '-p', '.', '--noEmit'], { cwd: path.join(tree, 'packages', 'matchcut'), encoding: 'utf8', stdio: 'pipe' });
+      execFileSync(process.execPath, [tsc, '-p', '.', '--noEmit'], { cwd: path.join(tree, 'packages', 'matchcut'), encoding: 'utf8', stdio: 'pipe' });
       console.log(`ok    ${title}`);
     } catch (e) {
       failed.push(title);
