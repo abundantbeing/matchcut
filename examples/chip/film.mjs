@@ -76,7 +76,7 @@ const pulseShot = {
   },
   overlay: (ctx, frame) => {
     mark(ctx, frame, 8);
-    mc.title(ctx, frame, 'Every answer your AI ever gave you', { ...light, x: L, y: H * 0.82, size: 40 * u, at: 30, until: PULSE - 8, out: 8 });
+    mc.title(ctx, frame, 'Every answer your AI ever gave you', { ...light, x: L, y: H * 0.82, size: 50 * u, at: 30, until: PULSE - 8, out: 8 });
     black(ctx, 1 - mc.clamp01(frame / 14));
   },
 };
