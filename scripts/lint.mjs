@@ -290,6 +290,10 @@ const rules = {
     for (const m of text.matchAll(/\bsymlinkSync\(/g))
       report('windows-spawn', file, lineOf(text, m.index), 'links need admin or Developer Mode on Windows and can be left broken: work inside the repo so node resolves its node_modules');
   },
+  'tests-draw-like-a-render': (file, text) => {
+    for (const m of text.matchAll(/\bsetCanvasFactory\(/g))
+      report('tests-draw-like-a-render', file, lineOf(text, m.index), 'a canvas made here skips the bundled fonts and falls back to the system font: call nodeCanvas() from matchcut/node');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);

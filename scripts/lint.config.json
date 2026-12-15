@@ -204,6 +204,15 @@
       "scripts/lint.mjs"
     ]
   },
+  "tests-draw-like-a-render": {
+    "include": [
+      "packages/matchcut/test/**/*.mjs",
+      "examples/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**"
+    ]
+  },
   "post-names-bloom": {
     "include": [
       "examples/**/*.mjs"
