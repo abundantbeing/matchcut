@@ -28,6 +28,7 @@ Usage: matchcut <command> [options]
   board <scene.mjs>          a timed board: one still per shot, held for its length, to cut to music before motion
                              [--out board.mp4 --audio track.wav --key 0.5 --keys hero:40,core:12]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
+  text <scene.mjs>           read every line of type: overlaps, text off the frame, too small for a phone  [--every 4 --out text.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
@@ -252,6 +253,26 @@ const commands = {
       console.log(`stills of every join: ${out}`);
     }
     if (readings.some((r) => r.verdict === 'flat' || r.verdict === 'washed' || r.verdict === 'jump')) process.exitCode = 1;
+  },
+  async text() {
+    const file = positional();
+    if (!file) fail('give a scene module: matchcut text film.mjs');
+    const node = await load('node/index.js');
+    const scene = (await loadUser(file)).default;
+    if (!scene?.draw && !scene?.paint) fail(`${file} has no default export with a draw function`);
+    const every = Number(opt('every', 4));
+    if (!(every >= 1)) fail('--every takes a whole number of frames, such as 4');
+    const report = await node.textAudit(scene, { every, from: opt('from') && Number(opt('from')), to: opt('to') && Number(opt('to')) });
+    const fps = scene.fps ?? 30;
+    if (flag('json')) console.log(JSON.stringify(report.findings, null, 2));
+    else {
+      for (const f of report.findings) console.log(`${f.level.padEnd(5)} ${f.kind.padEnd(9)} ${(f.from / fps).toFixed(2).padStart(6)}-${(f.to / fps).toFixed(2).padEnd(6)} s  ${f.note}`);
+      const errors = report.findings.filter((f) => f.level === 'error').length;
+      console.log(`${report.frames.length} frames read, every ${every}: ${errors} error${errors === 1 ? '' : 's'}, ${report.findings.length - errors} warning${report.findings.length - errors === 1 ? '' : 's'}`);
+      const sheet = await node.textSheet(scene, report, opt('out', 'out/text.png'));
+      if (sheet) console.log(`the worst frames, boxed: ${sheet}`);
+    }
+    if (report.findings.some((f) => f.level === 'error')) process.exitCode = 1;
   },
   async direct() {
     const file = positional();
