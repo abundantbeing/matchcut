@@ -10,3 +10,4 @@ export * from './frames.js';
 export * from './blender.js';
 export * from './plate.js';
 export * from './board.js';
+export * from './text.js';
