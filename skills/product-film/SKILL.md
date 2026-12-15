@@ -38,9 +38,10 @@ Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and g
    keyframe the socket `wave_radius()` returns to move them.
 3. **Light it like a studio** (`references/studio-light.md`): a dark set, two rims, a soft top, reflector cards for
    anything metal or glass, one coloured glow card behind, and lights kept off the floor with `only_lights`.
-4. **Plan one camera move with three moments** (`references/product-camera.md`): a close detail that is still
-   recognisable, a reveal, a hero frame with room for the lockup. One continuous move reads as one expensive shot;
-   cut only to change idea.
+4. **Plan the shots** (`references/film-structure.md`, `references/product-camera.md`): one hero move with a
+   close detail, a reveal and a hero frame with room for the lockup, plus one shot per act around it at a different
+   scale each time. Put every shot in one `scene.py` and read the one to build with
+   `shot('hero')`; `matchcut blender --shot core` sets it and names the plate folder after it.
 5. **Test stills before the plate.** Render 3 to 4 frames at 640x360 with `--only` and look at them. Fix framing,
    light and materials here: a full plate costs about an hour on a 4-core CPU.
 6. **Render the plate** at 1280x720 or more, 24 fps. Frames already in the folder are skipped, so a stopped
