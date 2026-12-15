@@ -28,6 +28,17 @@ const inScope = (rule, file) => matches(file, config[rule].include) && !matches(
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
+const callAt = (text, at) => {
+  let depth = 1;
+  let end = at;
+  while (end < text.length && depth) {
+    if (text[end] === '(') depth += 1;
+    if (text[end] === ')') depth -= 1;
+    end += 1;
+  }
+  return text.slice(at, end);
+};
+
 const scanCLike = (text) => {
   const hits = [];
   const stack = [];
@@ -267,16 +278,17 @@ const rules = {
     for (const m of text.matchAll(/\bimport\(\s*/g)) {
       const at = m.index + m[0].length;
       if (/['"`]/.test(text[at])) continue;
-      let depth = 1;
-      let end = at;
-      while (end < text.length && depth) {
-        if (text[end] === '(') depth += 1;
-        if (text[end] === ')') depth -= 1;
-        end += 1;
-      }
-      if (!/\bpathToFileURL\(/.test(text.slice(at, end)))
+      if (!/\bpathToFileURL\(/.test(callAt(text, at)))
         report('import-by-file-url', file, lineOf(text, m.index), 'import() of a path fails on Windows (d: is not a URL scheme): import(pathToFileURL(p).href)');
     }
+  },
+  'windows-spawn': (file, text) => {
+    for (const m of text.matchAll(/\b(?:spawnSync|spawn|execFileSync|execFile)\(\s*(?:['"`](?:npm|npx|pnpm|yarn)(?:\.cmd)?['"`]|npm|npx)\s*,/g)) {
+      if (!/\bshell:/.test(callAt(text, m.index + m[0].length)))
+        report('windows-spawn', file, lineOf(text, m.index), 'npm and npx are .cmd files on Windows and cannot be spawned alone: pass shell: process.platform === \'win32\', or run node with the tool\'s own script');
+    }
+    for (const m of text.matchAll(/\bsymlinkSync\(/g))
+      report('windows-spawn', file, lineOf(text, m.index), 'links need admin or Developer Mode on Windows and can be left broken: work inside the repo so node resolves its node_modules');
   },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;

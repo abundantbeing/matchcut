@@ -192,6 +192,18 @@
       "scripts/lint.mjs"
     ]
   },
+  "windows-spawn": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**",
+      "scripts/lint.mjs"
+    ]
+  },
   "post-names-bloom": {
     "include": [
       "examples/**/*.mjs"
