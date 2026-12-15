@@ -93,6 +93,10 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   them land. `matchcut blender --shot` renders one named shot of a scene into `plates/<shot>`, `wave()` is a
   material whose rings of light travel out from a centre, and a shot with `local: true` counts frames from its own
   start, so a film can cut between plates.
+- **The timed board:** `matchcut board` holds one still per shot for its length, with its name and timecode burned
+  in, over a track, and writes the shot list beside it, so a film is timed to its music before motion is built.
+  The `editor` skill runs a whole film around it: the brief, working back from the payoff, three openings,
+  numbered cuts, a log of usable fragments, reading holds, note rounds and the handover.
 - **Product examples:** `examples/fragrance` (a 25 second launch for an invented perfume: glass, amber and gold),
   `examples/chip` (a 27 second launch for an invented chip whose lid lifts away as its cores light up) and
   `examples/autoplan` (a 25 second feature film for an invented calendar app, drawn in code on a light ground).
