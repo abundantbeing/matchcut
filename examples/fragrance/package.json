@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "plate": "matchcut blender scene.py --shot hero && matchcut blender scene.py --shot silhouette && matchcut blender scene.py --shot glide && matchcut blender scene.py --shot ember",
+    "plate": "matchcut blender scene.py --shot hero && matchcut blender scene.py --shot silhouette && matchcut blender scene.py --shot glide && matchcut blender scene.py --shot ember && matchcut blender scene.py --shot resin",
     "frames": "matchcut frames film.mjs --at 40,100,175,240,300,380,460,580 --columns 4 --out out/frames.png",
     "render": "matchcut render film.mjs --out out/film.mp4"
   },
