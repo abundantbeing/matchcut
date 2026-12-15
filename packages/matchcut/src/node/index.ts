@@ -9,3 +9,4 @@ export * from './fonts.js';
 export * from './frames.js';
 export * from './blender.js';
 export * from './plate.js';
+export * from './board.js';
