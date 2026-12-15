@@ -395,8 +395,14 @@ export const edit = (o: EditOptions): Edit => {
     }
     finish(ctx, frame);
   };
-  const draw: Draw = (f: Field, frame: number) => shotAt(frame).shot.draw(f, frame);
-  const look = (frame: number) => valueAt(shotAt(frame).shot.look, frame);
+  const draw: Draw = (f: Field, frame: number) => {
+    const { shot } = shotAt(frame);
+    return shot.draw(f, frameIn(shot, frame));
+  };
+  const look = (frame: number) => {
+    const { shot } = shotAt(frame);
+    return valueAt(shot.look, frameIn(shot, frame));
+  };
   return { width, height, fps: o.fps ?? 30, frames, brand: o.brand, look, post: false, draw, paint, raw, shotAt, windowAt, starts, windows, cuts };
 };
 
