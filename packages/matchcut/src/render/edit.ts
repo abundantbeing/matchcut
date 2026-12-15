@@ -22,6 +22,7 @@ export type Shot = {
   overlay?: (ctx: Ctx2D, frame: number) => void;
   underlay?: (ctx: Ctx2D, frame: number) => void;
   brand?: Brand;
+  local?: boolean;
 };
 
 
@@ -364,11 +365,13 @@ export const edit = (o: EditOptions): Edit => {
     }
     return s;
   };
+  const frameIn = (shot: Shot, frame: number) => (shot.local ? frame - starts[shot.id] : frame);
   const paintShot = (ctx: Ctx2D, shot: Shot, frame: number, layer: string) => {
-    const look = valueAt(shot.look, frame);
-    shot.underlay?.(ctx, frame);
-    renderFrame(ctx, stageFor(layer, look, shot), frame, shot.draw, shot.post === undefined ? {} : valueAt(shot.post, frame));
-    shot.overlay?.(ctx, frame);
+    const at = frameIn(shot, frame);
+    const look = valueAt(shot.look, at);
+    shot.underlay?.(ctx, at);
+    renderFrame(ctx, stageFor(layer, look, shot), at, shot.draw, shot.post === undefined ? {} : valueAt(shot.post, at));
+    shot.overlay?.(ctx, at);
   };
   const finish = (ctx: Ctx2D, frame: number) => {
     const post = o.post === undefined ? false : valueAt(o.post, frame);
