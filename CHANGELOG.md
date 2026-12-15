@@ -115,7 +115,8 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
 - **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
-  executable and a plugin manifest that drifts from the skills; tests that run the README example and check what the
+  executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
+  (`plate-local-frames`) and post options that leave bloom at its default (`post-names-bloom`); tests that run the README example and check what the
   npm package ships.
 - **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
   because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
