@@ -75,6 +75,17 @@ test('qa finds a black opening, a long hold and flashing', { skip: !hasFfmpeg },
   for (const c of ['cover-first', 'still', 'flashes']) assert.ok(hit.has(c), c);
 });
 
+test('qa finds a fast pan over fine detail and leaves a slow move alone', { skip: !hasFfmpeg }, () => {
+  const fast = path.join(dir, 'fast.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=gray:size=320x180:rate=24:duration=2', '-vf', "geq=lum='128+110*sin((X+N*37)/2.3)':cb=128:cr=128", '-pix_fmt', 'yuv420p', fast);
+  assert.ok(node.qa({ file: fast }).findings.some((f) => f.check === 'pans'));
+  const slow = path.join(dir, 'slow.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=gray:size=320x180:rate=24:duration=2', '-vf', "geq=lum='128+110*sin((X+N*0.6)/9)':cb=128:cr=128", '-pix_fmt', 'yuv420p', slow);
+  const r = node.qa({ file: slow });
+  assert.ok(!r.findings.some((f) => f.check === 'pans'), JSON.stringify(r.findings));
+  assert.ok(r.checks.some((c) => c.name === 'pans'));
+});
+
 test('qa finds content on the frame edge', { skip: !hasFfmpeg }, () => {
   const edge = path.join(dir, 'edge.mp4');
   ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-vf', 'drawbox=x=0:y=0:w=320:h=6:color=white:t=fill', '-pix_fmt', 'yuv420p', edge);
