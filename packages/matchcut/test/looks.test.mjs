@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { brightness, createCanvas, mc } from './helpers.mjs';
+import { createCanvas, inked, mc } from './helpers.mjs';
 
 const W = 640;
 const H = 360;
@@ -17,7 +17,7 @@ for (const look of mc.LOOK_NAMES) {
     const stage = mc.createStage({ width: W, height: H, look: { look } });
     mc.renderFrame(lit.getContext('2d'), stage, 0, draw, false);
     mc.renderFrame(dark.getContext('2d'), stage, 0, () => {}, false);
-    assert.ok(brightness(lit) > brightness(dark) + 0.01, `${look} lit ${brightness(lit)} vs empty ${brightness(dark)}`);
+    assert.ok(inked(lit) > 0.01 && inked(dark) === 0, `${look} inks ${inked(lit)} of a lit frame and ${inked(dark)} of an empty one`);
   });
 }
 
