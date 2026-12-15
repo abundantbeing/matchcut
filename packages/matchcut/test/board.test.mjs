@@ -20,3 +20,13 @@ test('shotList gives each shot its place, length and a board frame inside it', (
   assert.equal(node.shotList(scene(), { keys: { hero: 99 } })[1].key, 19);
   assert.throws(() => node.shotList(scene(), { keys: { nope: 1 } }), /no shot named "nope"/);
 });
+
+test('renderBoard holds one still per shot for exactly the length of the film and writes the shot list', async () => {
+  const out = path.join(mkdtempSync(path.join(tmpdir(), 'mc-board-')), 'board.mp4');
+  const r = await node.renderBoard(scene(), { out });
+  const count = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out], { encoding: 'utf8' }).stdout.trim();
+  assert.equal(Number(count), 20);
+  const table = readFileSync(r.list, 'utf8');
+  assert.match(table, /\| 1 \| tease \| 0:00.00 \| 0:01.20 \| 1.20 \| 6 \|/);
+  assert.match(table, /\| 2 \| hero \| 0:01.20 \| 0:02.00 \| 0.80 \| 16 \|/);
+});
