@@ -1,4 +1,5 @@
 import { neutralBrand, palette as makePalette, type Brand, type Palette } from '../brand/brand.js';
+import { asTexture } from '../canvas.js';
 import { clearField, createField, knockoutLabels, type Field } from '../field/field.js';
 import { makeLook, type Look, type LookSpec } from '../looks/index.js';
 import type { Ctx2D } from '../looks/look.js';
@@ -35,7 +36,7 @@ export const renderFrame = (ctx: Ctx2D, stage: Stage, frame: number, draw: Draw,
   clearField(stage.field);
   draw(stage.field, frame);
   if (stage.field.labels.length) knockoutLabels(stage.field, (l) => measureLabel(ctx, l, stage.fonts));
-  stage.look.paint(ctx, stage.field, stage.palette, frame);
+  asTexture(() => stage.look.paint(ctx, stage.field, stage.palette, frame));
   if (stage.field.labels.length) drawLabels(ctx, stage.field, stage.palette, stage.fonts);
   if (post !== false) applyPost(ctx, stage.width, stage.height, frame, post, stage.palette);
 };

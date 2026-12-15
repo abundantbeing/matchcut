@@ -20,3 +20,16 @@ export const setCanvasFactory = (next: CanvasFactory | null): void => {
 };
 
 export const createCanvas = (width: number, height: number): AnyCanvas => factory(width, height);
+
+let texture = 0;
+
+export const paintingTexture = (): boolean => texture > 0;
+
+export const asTexture = <T>(paint: () => T): T => {
+  texture += 1;
+  try {
+    return paint();
+  } finally {
+    texture -= 1;
+  }
+};
