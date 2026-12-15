@@ -221,6 +221,20 @@ const commands = {
     const out = await node.frameSheet(scene, frames, opt('out', 'frames.png'), { columns: Number(opt('columns', 4)), labels, raw: flag('raw') });
     console.log(`${out}: ${frames.length} frames (${frames.join(', ')})`);
   },
+  async board() {
+    const file = positional();
+    if (!file) fail('give a scene module: matchcut board film.mjs');
+    const node = await load('node/index.js');
+    const scene = (await loadUser(file)).default;
+    if (!scene?.starts) fail(`${file} has no edit: export an edit() or filmEdit() as the default`);
+    const keys = Object.fromEntries((opt('keys') ?? '').split(',').filter(Boolean).map((p) => p.split(':')).map(([id, n]) => [id, Number(n)]));
+    if (Object.values(keys).some((n) => !Number.isInteger(n))) fail('--keys takes shot:frame pairs such as hero:40,core:12');
+    const key = Number(opt('key', 0.5));
+    if (!(key >= 0 && key <= 1)) fail('--key is a share of each shot from 0 to 1, such as 0.5');
+    const r = await node.renderBoard(scene, { out: opt('out', 'out/board.mp4'), audio: opt('audio'), key, keys });
+    process.stdout.write(node.shotTable(r.shots));
+    console.log(`${r.out}: one still per shot, held for its length; shot list in ${r.list}`);
+  },
   async joins() {
     const file = positional();
     if (!file) fail('give a scene module: matchcut joins film.mjs');
