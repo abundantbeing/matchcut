@@ -178,5 +178,11 @@
       "examples/**/*.mjs"
     ],
     "exclude": []
+  },
+  "post-names-bloom": {
+    "include": [
+      "examples/**/*.mjs"
+    ],
+    "exclude": []
   }
 }
