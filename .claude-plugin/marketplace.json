@@ -12,6 +12,7 @@
       "source": "./",
       "skills": [
         "./skills/matchcut",
+        "./skills/editor",
         "./skills/motion",
         "./skills/brand-kit",
         "./skills/deliver",
