@@ -25,6 +25,8 @@ Usage: matchcut <command> [options]
   frames <scene.mjs>         a sheet of chosen frames without rendering video  [--at 0,90 | --count 8 | --beats --raw --out frames.png --columns 4]
   blender <scene.py>         render a Blender scene to a folder of frames for a plate
                              [--out plates/name --size 1280x720 --samples 32 --frames 1-48 --only 1,90 --force --shot name]
+  board <scene.mjs>          a timed board: one still per shot, held for its length, to cut to music before motion
+                             [--out board.mp4 --audio track.wav --key 0.5 --keys hero:40,core:12]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
