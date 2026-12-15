@@ -107,6 +107,7 @@ list of past films can steer away from.
 | `matchcut direct <concept.json> [--seed N]` | plans an original film from a prompt and its beats: two cards that change how the subject is seen, timings, a camera move per beat and a join per beat, different on every seed |
 | `matchcut board <scene.mjs>` | a timed board before motion is built: one still per shot held for its length, its name and timecode burned in, over `--audio track.wav`, with the shot list beside it as Markdown; `--keys hero:40` picks a shot's frame |
 | `matchcut joins <scene.mjs>` | stills across every join, hard cuts included, and how each one lands (`strong`, `soft`, `flat`, `washed`, and `seamless` or `jump` for a `continue`); fails on flat, washed or jump |
+| `matchcut text <scene.mjs>` | reads every line of type the film draws, every 4th frame outside the joins: fails a line held over another line for half a second or copy held off the frame, sums up the lines too small for a phone, and boxes the worst frames on a sheet (`--every`, `--out`, `--json`) |
 | `matchcut frames <scene.mjs>` | stills of chosen frames without rendering video: `--at 0,90`, `--count 8` or `--beats`; `--raw` shows a shot with no join over it |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
