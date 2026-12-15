@@ -68,7 +68,8 @@ Rules that hold across brands:
 
 - At most three lines of copy before the lockup, each on screen long enough to read twice.
 - Copy sits on the dark side of the frame, never across the product.
-- The house name and small labels are 18 to 24 px at 1080p, letter-spaced 0.4 to 0.55 em.
+- The house name and small labels are 22 to 28 px at 1080p, letter-spaced 0.4 to 0.55 em; smaller vanishes on a phone.
+- On a light ground set `post: { bloom: 0 }`: the default bloom of 0.8 washes paper to grey (lint `post-names-bloom`).
 - The lockup arrives on the hero frame, line by line, 6 to 10 frames apart.
 - One family per film, two weights at most; load it from Fontsource.
 
