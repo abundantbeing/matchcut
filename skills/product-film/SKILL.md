@@ -33,7 +33,9 @@ Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and g
    `matchcut_studio`): `rounded_box`, `cylinder` (scale it for ovals), `plane`, `text` (3D type, turned into a
    mesh), and materials `glass`, `liquid`, `metal` (with `anisotropy` for brushed), `plastic`, `floor`,
    `emission`. Real products are mostly rounded boxes and cylinders with soft bevels; the light does the rest.
-   Small parts sell scale and realism (a collar under a cap, components around a die).
+   Small parts sell scale and realism (a collar under a cap, components around a die). `wave()` is an emissive
+   material whose rings of light travel out from a centre, for pulses along traces or ripples across a surface;
+   keyframe the socket `wave_radius()` returns to move them.
 3. **Light it like a studio** (`references/studio-light.md`): a dark set, two rims, a soft top, reflector cards for
    anything metal or glass, one coloured glow card behind, and lights kept off the floor with `only_lights`.
 4. **Plan one camera move with three moments** (`references/product-camera.md`): a close detail that is still
