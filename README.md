@@ -76,6 +76,7 @@ seed. `joins` then reads every join from the frames and fails one that lands fla
 ```bash
 npx matchcut direct concept.json      # "a moon exploding": cards, timings, camera moves and joins
 npx matchcut joins film.mjs           # stills across every join and how hard each one lands
+npx matchcut text film.mjs            # every line of type: none held on another, none off the frame
 ```
 
 [examples/moon](examples/moon), [examples/seed-city](examples/seed-city) and [examples/message](examples/message)
