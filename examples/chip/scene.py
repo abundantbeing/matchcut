@@ -195,7 +195,7 @@ elif SHOT == 'pulse':
 elif SHOT == 'core':
     lid_off()
     cam.data.dof.aperture_fstop = 2.8
-    s.shoot(cam, lambda t: (s.mix((-0.34, -0.12, 0.34), (0.1, -0.06, 0.3), s.ease_in_out(t)), s.mix((-0.13, 0.2, 0.1), (0.02, 0.24, 0.1), s.ease_in_out(t)), 70), focus=lambda t: s.mix((-0.13, 0.2, 0.1063), (0.02, 0.24, 0.1063), s.ease_in_out(t)))
+    s.shoot(cam, lambda t: (s.mix((-0.14, -0.1, 0.33), (0.02, -0.07, 0.31), t), s.mix((-0.05, 0.21, 0.1), (0.02, 0.24, 0.1), t), 70), focus=lambda t: s.mix((-0.05, 0.21, 0.1063), (0.02, 0.24, 0.1063), t))
     keyed(core_glow, lambda t: 2.2 + 1.6 * math.sin(t * math.pi))
     keyed(fabric_glow, lambda t: 0.5)
     keyed(radius, lambda t: 0.2 + 0.9 * t)
