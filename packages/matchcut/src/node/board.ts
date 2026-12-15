@@ -69,6 +69,7 @@ export const renderBoard = async (scene: Edit, o: BoardOptions): Promise<{ out: 
   ff.stdin.end();
   await done;
   const list = o.out.replace(/\.[^./\\]+$/, '') + '.md';
+  mkdirSync(path.dirname(path.resolve(list)), { recursive: true });
   writeFileSync(list, shotTable(shots));
   return { out: o.out, list, shots };
 };
