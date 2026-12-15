@@ -246,6 +246,17 @@ const rules = {
         report('blender-text-as-mesh', file, lineOf(text, m.index), 'Cycles in the bpy module renders no font objects: convert the text to a mesh, or use the studio kit text()');
     }
   },
+  'plate-local-frames': (file, text) => {
+    if (!/\bplate\(/.test(text)) return;
+    const list = text.match(/shots:\s*\[([^\]]*)\]/);
+    if (!list || list[1].split(',').filter((s) => s.trim()).length < 2) return;
+    for (const m of text.matchAll(/^const (\w+) = \{\n\s+id: '/gm)) {
+      const end = text.indexOf('\n};', m.index);
+      const body = text.slice(m.index, end < 0 ? undefined : end);
+      if (/underlay:|overlay:/.test(body) && !/\blocal: true\b/.test(body))
+        report('plate-local-frames', file, lineOf(text, m.index), `shot ${m[1]} draws by frame in a film of several shots: set local: true so its plates and titles count from the shot's own start`);
+    }
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
