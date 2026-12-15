@@ -179,6 +179,19 @@
     ],
     "exclude": []
   },
+  "import-by-file-url": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.tsx"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**",
+      "scripts/lint.mjs"
+    ]
+  },
   "post-names-bloom": {
     "include": [
       "examples/**/*.mjs"

@@ -263,6 +263,21 @@ const rules = {
         report('post-names-bloom', file, lineOf(text, m.index), 'post options without bloom get the default 0.8, which washes a light frame out to grey: give bloom a value, 0 for light films');
     }
   },
+  'import-by-file-url': (file, text) => {
+    for (const m of text.matchAll(/\bimport\(\s*/g)) {
+      const at = m.index + m[0].length;
+      if (/['"`]/.test(text[at])) continue;
+      let depth = 1;
+      let end = at;
+      while (end < text.length && depth) {
+        if (text[end] === '(') depth += 1;
+        if (text[end] === ')') depth -= 1;
+        end += 1;
+      }
+      if (!/\bpathToFileURL\(/.test(text.slice(at, end)))
+        report('import-by-file-url', file, lineOf(text, m.index), 'import() of a path fails on Windows (d: is not a URL scheme): import(pathToFileURL(p).href)');
+    }
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
