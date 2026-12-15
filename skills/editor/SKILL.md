@@ -84,3 +84,22 @@ For each note write the time range in the last approved cut, the problem, the sm
 Look in the log and the unused plates before making anything new. Apply the clear notes to the next cut, render
 the changed passage with a second either side (`render --from --to`), check it against the last cut and list
 exactly what moved. Never change an approved concept to solve an editing note; when two notes disagree, ask.
+
+## Sound
+
+Build the cue sheet from the edit (`matchcut cues`): time, action, sound, file, in, out. Hits land on contacts and
+cuts, tails are trimmed, every line of type has room. Judge sound with measurements and `earshot`, never by
+claiming to hear it.
+
+## Handover
+
+Watch the shipped master through, then the phone copy muted. Check the claim, the exact copy, the opening, the
+lockup, sync and loudness (`qa`). Hand over the master, the phone copy, the cover, the board and shot list, the
+cue sheet, the scene source, the decisions and the version log, with the last approved cut marked. Say plainly
+what could not be checked. Publishing is theirs.
+
+## Other tools
+
+An editing app (Premiere, Resolve, Kdenlive), a video model or a paid render service can sit anywhere in this
+loop. Use one only when it is there and allowed, check the cost before any paid step, and never claim to have
+opened, heard or rendered anything that was not.
