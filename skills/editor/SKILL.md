@@ -33,3 +33,24 @@ a few lines and ask only for what the work cannot go on without.
   25 to 30 s. With no format, match the main footage, else 16:9.
 - **Music, references, tools, budget.** Anything that costs money waits for their yes.
 - **Locked** (keep unchanged) and **private** (keep out of the film).
+
+## Find the film: work back from the payoff
+
+1. Name the payoff frame: the one picture where the product does the promised thing. Every shot before it exists
+   to make that frame land.
+2. Write **three openings** in a line each: the first picture, what in it makes the viewer want the next shot, and
+   why the payoff only works for this product. Make one of them a literal reading of a word in the brief.
+3. Pick one and give one reason. Lay it into the five acts of `product-film/references/film-structure.md`.
+4. Test the order with stills before building motion: render each plate as a few test frames
+   (`blender --only`), then `matchcut board film.mjs --audio track.wav`.
+
+## The board
+
+`matchcut board` holds one still per shot for exactly that shot's length, with the shot's name and timecode
+burned in, over the track, and writes the shot list beside it (`board.md`). Watch it with sound and look for
+three things: a stretch where nothing new arrives for more than 3 to 5 s, a line that leaves before it can be
+read, and a hit that does not fall on the music. Move shot lengths here, where a change costs seconds, not render
+hours. `--keys hero:40` picks which frame of a shot stands for it.
+
+Shot names are the shot `id`s in the edit. Once a shot is on a board its name never changes: notes, logs, cue
+sheets and plates all refer to it.
