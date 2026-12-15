@@ -129,3 +129,23 @@ test('an underlay shows through a smooth look painted over it', () => {
   assert.ok(shade(film(true), 0) > 0.9);
   assert.ok(shade(film(false), 0) < 0.1);
 });
+
+test('a local shot gets frames counted from its own start, and other shots keep the film frame', () => {
+  const seen = { a: [], b: [] };
+  const log = (id) => (ctx, frame) => seen[id].push(frame);
+  const e = mc.edit({
+    width: W,
+    height: H,
+    fps: 30,
+    shots: [
+      { id: 'a', frames: 30, look: { look: 'smooth' }, draw: dark, post: false, overlay: log('a') },
+      { id: 'b', frames: 30, look: { look: 'smooth' }, draw: dark, post: false, overlay: log('b'), local: true },
+    ],
+  });
+  const c = createCanvas(W, H);
+  e.paint(c.getContext('2d'), 12);
+  e.paint(c.getContext('2d'), 30);
+  e.paint(c.getContext('2d'), 47);
+  assert.deepEqual(seen.a, [12]);
+  assert.deepEqual(seen.b, [0, 17]);
+});
