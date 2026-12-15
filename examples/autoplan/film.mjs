@@ -152,7 +152,7 @@ const chipBox = (ctx, b, cx, cy) => {
 };
 const lerpBox = (a, b, t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) });
 
-const grid = (ctx, alpha = 1) => {
+const grid = (ctx, alpha = 1, labels = 1) => {
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -170,6 +170,7 @@ const grid = (ctx, alpha = 1) => {
     ctx.lineTo(G.x + d * colW, G.y + G.h);
     ctx.stroke();
   }
+  ctx.globalAlpha = alpha * labels;
   ctx.fillStyle = muted;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -467,7 +468,7 @@ const moved = (b, frame) => {
   return { day: b.day, start: b.start, lift: 0 };
 };
 const week = (ctx, frame, o = {}) => {
-  grid(ctx);
+  grid(ctx, 1, 1 - (o.focus ?? 0));
   for (const b of TASKS) {
     const m = moved(b, frame);
     const box = slot(m.day, m.start, b.dur);
