@@ -198,7 +198,7 @@ const runShot = {
     floor(ctx, 0.8);
   },
   overlay: (ctx, frame) => {
-    mc.title(ctx, frame, 'All day on one charge.', { ...light, x: W * 0.5, y: H * 0.14, align: 'center', size: 44 * u, at: 14, until: RUN - 10, out: 10 });
+    mc.title(ctx, frame, 'All day on one charge.', { ...light, x: W * 0.5, y: H * 0.14, align: 'center', size: 58 * u, at: 14, until: RUN - 10, out: 10 });
     black(ctx, mc.clamp01((frame - (RUN - 10)) / 10));
   },
 };
