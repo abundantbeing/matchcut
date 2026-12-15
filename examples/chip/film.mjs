@@ -176,7 +176,7 @@ const inwardShot = {
   underlay: (ctx, frame) => {
     black(ctx);
     inward.draw(ctx, frame + 8, W, H);
-    shade(ctx, 0.8, 0.6);
+    shade(ctx, 1.2, 0.62);
   },
   overlay: (ctx, frame) => {
     mc.title(ctx, frame, 'Nothing leaves', { ...head, x: L, y: H * 0.4, size: 84 * u, at: 2, frames: 14, until: INWARD - 8, out: 8 });
