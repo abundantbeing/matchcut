@@ -3,7 +3,9 @@ import os
 
 import matchcut_studio as s
 
-FRAMES = 216
+SHOT = s.shot('hero')
+LENGTHS = {'hero': 216, 'silhouette': 84, 'glide': 72, 'ember': 72}
+FRAMES = LENGTHS[SHOT]
 s.reset(size=(1280, 720), frames=FRAMES, samples=32)
 s.dark_studio('#030302', 0.3)
 
