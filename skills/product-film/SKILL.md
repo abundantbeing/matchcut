@@ -43,7 +43,9 @@ Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and g
    scale each time. Put every shot in one `scene.py` and read the one to build with
    `shot('hero')`; `matchcut blender --shot core` sets it and names the plate folder after it.
 5. **Test stills before the plate.** Render 3 to 4 frames at 640x360 with `--only` and look at them. Fix framing,
-   light and materials here: a full plate costs about an hour on a 4-core CPU.
+   light and materials here: a full plate costs about an hour on a 4-core CPU. With a test frame in every shot,
+   `matchcut board film.mjs --audio track.wav` plays the film as held stills at its real timing, so shot lengths
+   can be moved before any plate is rendered in full (see the `editor` skill).
 6. **Render the plate** at 1280x720 or more, 24 fps. Frames already in the folder are skipped, so a stopped
    render resumes.
 7. **Write the film**: one matchcut shot per act or proof, each with an `underlay` that draws its plate
