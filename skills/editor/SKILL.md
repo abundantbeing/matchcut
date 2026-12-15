@@ -54,3 +54,19 @@ hours. `--keys hero:40` picks which frame of a shot stands for it.
 
 Shot names are the shot `id`s in the edit. Once a shot is on a board its name never changes: notes, logs, cue
 sheets and plates all refer to it.
+
+## Cuts are numbered and kept
+
+Every playable film is a cut: `cuts/v01/`, `cuts/v02/` and so on, each holding the film, the master, the board,
+the shot list, the cue sheet and a `notes.md` of what changed and why. Never overwrite a cut. The person can
+always be shown the last two side by side.
+
+## Log what is usable
+
+Renders and generations fail in parts. Before re-rendering a plate or asking for a paid generation, read the log.
+
+| Plate or clip | Shot | Frames in to out | Usable for | Why kept or dropped |
+|---|---|---|---|---|
+
+A plate whose camera strobes in its middle may still hold a clean first second. After three failed attempts at
+one shot, show the best take and a simpler way to get the picture.
