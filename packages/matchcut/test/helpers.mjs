@@ -1,7 +1,8 @@
 import { createCanvas } from '@napi-rs/canvas';
 import * as mc from '../dist/index.js';
+import { nodeCanvas } from '../dist/node/index.js';
 
-mc.setCanvasFactory((w, h) => createCanvas(w, h));
+await nodeCanvas();
 
 export { mc, createCanvas };
 
