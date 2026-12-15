@@ -224,8 +224,8 @@ const lockShot = {
   },
   overlay: (ctx, frame) => {
     mc.title(ctx, frame, 'ARCA A1', { ...head, x: L, y: H * 0.2, size: 132 * u, tracking: -0.02, at: 6, frames: 22 });
-    mc.title(ctx, frame, 'The 3 nm chip built for AI that runs on device.', { ...light, x: L + 4 * u, y: H * 0.2 + 70 * u, size: 30 * u, at: 20 });
-    mc.title(ctx, frame, 'SHIPS SPRING 2027', { ...label, x: L + 4 * u, y: H * 0.2 + 128 * u, size: 22 * u, color: cyan, at: 32, frames: 22 });
+    mc.title(ctx, frame, 'The 3 nm chip built for AI that runs on device.', { ...light, x: L + 4 * u, y: H * 0.2 + 74 * u, size: 34 * u, at: 20 });
+    mc.title(ctx, frame, 'SHIPS SPRING 2027', { ...label, x: L + 4 * u, y: H * 0.2 + 136 * u, size: 24 * u, color: cyan, at: 32, frames: 22 });
     mark(ctx, frame, 40);
     black(ctx, Math.max(1 - mc.clamp01(frame / 8), mc.clamp01((frame - (LOCK - 14)) / 14)));
   },
