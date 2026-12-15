@@ -149,7 +149,7 @@ const coreShot = {
   underlay: (ctx, frame) => {
     black(ctx);
     core.draw(ctx, frame, W, H);
-    shade(ctx, 0.9, 0.6);
+    shade(ctx, 1.25, 0.66);
   },
   overlay: (ctx, frame) => {
     const n = Math.round(45 * mc.ease.out(mc.clamp01((frame - 6) / 34)));
@@ -161,7 +161,7 @@ const coreShot = {
     ctx.font = `600 ${300 * u}px "Inter Tight"`;
     ctx.fillText(String(n), L - 12 * u, H * 0.42);
     ctx.restore();
-    mc.title(ctx, frame, 'TRILLION OPERATIONS A SECOND', { ...label, x: L, y: H * 0.42 + 190 * u, size: 24 * u, color: cyan, at: 20, until: CORE - 8, out: 8 });
+    mc.title(ctx, frame, 'TRILLION OPERATIONS A SECOND', { ...label, x: L, y: H * 0.42 + 190 * u, size: 28 * u, color: cyan, at: 20, until: CORE - 8, out: 8 });
   },
 };
 
