@@ -76,7 +76,9 @@ one shot, show the best take and a simpler way to get the picture.
 For each line or graphic decide where the eye starts, what must stay readable, and where the eye goes after the
 cut. Set its start and end, timing, easing and **reading hold**: at least the time to read it twice, about 0.3 s
 per word plus 0.5 s. Watch the phone copy muted, at phone size: any line read twice because it moved is fixed.
-Keep type and product picture as separate layers so either can change alone.
+Run `npx matchcut text film.mjs` on every cut: no line may sit on another line or hang off the frame, and its list
+of small lines says what a phone cannot read. Keep type and product picture as separate layers so either can change
+alone.
 
 ## Notes rounds
 
