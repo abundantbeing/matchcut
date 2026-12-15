@@ -122,6 +122,11 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
   (`plate-local-frames`) and post options that leave bloom at its default (`post-names-bloom`); tests that run the README example and check what the
   npm package ships.
+- **`matchcut text`:** reads every line of type a frame draws, every 4th frame outside the joins, and fails a line
+  held over another line for half a second or copy held off the frame. A card drawn over a line hides it, letters
+  drawn one at a time read as one line, the glyphs a look paints are picture, and a word cut by the frame inside a
+  zoomed world is framing. Lines too small for a phone are summed up as a warning. Its sheet boxes the clash in red.
+  The motion and editor skills run it before every render; a test holds Autoplan to it.
 - **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
   because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
   first, a produced song second, and the code band last, as a temp track. Node 22 or newer is required (Node 20 is
