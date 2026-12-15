@@ -70,3 +70,17 @@ Renders and generations fail in parts. Before re-rendering a plate or asking for
 
 A plate whose camera strobes in its middle may still hold a clean first second. After three failed attempts at
 one shot, show the best take and a simpler way to get the picture.
+
+## Motion and type
+
+For each line or graphic decide where the eye starts, what must stay readable, and where the eye goes after the
+cut. Set its start and end, timing, easing and **reading hold**: at least the time to read it twice, about 0.3 s
+per word plus 0.5 s. Watch the phone copy muted, at phone size: any line read twice because it moved is fixed.
+Keep type and product picture as separate layers so either can change alone.
+
+## Notes rounds
+
+For each note write the time range in the last approved cut, the problem, the smallest fix and what stays locked.
+Look in the log and the unused plates before making anything new. Apply the clear notes to the next cut, render
+the changed passage with a second either side (`render --from --to`), check it against the last cut and list
+exactly what moved. Never change an approved concept to solve an editing note; when two notes disagree, ask.
