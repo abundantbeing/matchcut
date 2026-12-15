@@ -294,6 +294,10 @@ const rules = {
     for (const m of text.matchAll(/\bsetCanvasFactory\(/g))
       report('tests-draw-like-a-render', file, lineOf(text, m.index), 'a canvas made here skips the bundled fonts and falls back to the system font: call nodeCanvas() from matchcut/node');
   },
+  'python-from-env': (file, text) => {
+    for (const m of text.matchAll(/\b(?:spawnSync|spawn|execFileSync|execFile|execSync|run)\(\s*['"`](?:python3?|py)\b/g))
+      report('python-from-env', file, lineOf(text, m.index), 'a machine can have several Pythons and python3 is often not the one with the modules: try MATCHCUT_PYTHON first, then the first that imports what the script needs');
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);

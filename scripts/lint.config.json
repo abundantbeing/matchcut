@@ -213,6 +213,20 @@
       "**/node_modules/**"
     ]
   },
+  "python-from-env": {
+    "include": [
+      "scripts/**/*.mjs",
+      "packages/matchcut/test/**/*.mjs",
+      "packages/matchcut/src/**/*.ts",
+      "packages/matchcut/bin/**/*.mjs",
+      "skills/**/*.mjs",
+      "examples/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "scripts/lint.mjs"
+    ]
+  },
   "post-names-bloom": {
     "include": [
       "examples/**/*.mjs"
