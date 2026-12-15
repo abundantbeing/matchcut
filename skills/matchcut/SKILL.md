@@ -12,6 +12,7 @@ cut like a trailer, with its own music.
 
 | Part | Skill |
 |---|---|
+| Running the whole film as its editor: brief, payoff, timed board, numbered cuts, note rounds, handover | `editor` |
 | Motion graphics made in code: worlds, camera, looks, particles, 3D type (the `matchcut` npm package) | `motion` |
 | The brand: name, colours, fonts and logo read from the repo or site | `brand-kit` |
 | Stills: style, cast, shots, the hero object (any image model) | `keyframes` |
