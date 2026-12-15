@@ -1,6 +1,6 @@
 ---
 name: matchcut
-description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers motion graphics films made entirely in code (3D worlds, ASCII, dither, halftone, pixel, line and smooth looks) for any brand, films built from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to motion, brand-kit, keyframes, clip-prompts, ui-reel, score and deliver.
+description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers motion graphics films made entirely in code (3D worlds, ASCII, dither, halftone, pixel, line and smooth looks) for any brand, films built from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to editor, motion, brand-kit, keyframes, clip-prompts, ui-reel, score and deliver.
 ---
 
 # matchcut
