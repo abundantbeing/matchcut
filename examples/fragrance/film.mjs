@@ -75,7 +75,7 @@ const hookShot = {
   },
   overlay: (ctx, frame) => {
     mc.title(ctx, frame, 'MAISON ILVARE', { ...label, x: W * 0.5, y: H * 0.86, align: 'center', size: 26 * u, at: 14, until: HOOK - 6, out: 10 });
-    black(ctx, 1 - mc.clamp01(frame / 18));
+    black(ctx, 1 - mc.clamp01(frame / 8));
   },
 };
 
