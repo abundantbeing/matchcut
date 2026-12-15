@@ -15,7 +15,8 @@ hook, tease, reveal, three proofs, payoff. Plan that shape first with `reference
 ```sh
 npx matchcut doctor                                # blender: ok (Blender on PATH, MATCHCUT_BLENDER, or pip install bpy)
 npx matchcut blender scene.py --out plates/hero --size 640x360 --samples 12 --only 1,90,180,216   # test stills
-npx matchcut blender scene.py --out plates/hero --size 1280x720 --samples 14                     # the plate
+npx matchcut blender scene.py --shot hero --size 1280x720 --samples 14                           # plates/hero
+npx matchcut blender scene.py --shot core --size 1280x720 --samples 14                           # plates/core
 npx matchcut frames film.mjs --at 20,100,160,240 --columns 2 --out out/frames.png
 npx matchcut render film.mjs --out out/film.mp4
 ```
