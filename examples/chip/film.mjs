@@ -92,7 +92,7 @@ const awayShot = {
   post: { ...post, bloom: 0.5 },
   underlay: (ctx, frame) => {
     black(ctx);
-    const t = frame / AWAY;
+    const t = 0.3 + 0.7 * (frame / AWAY);
     const sx = W * 0.74;
     const sy = -H * 0.1;
     ctx.lineCap = 'round';
