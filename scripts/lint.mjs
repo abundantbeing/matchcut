@@ -257,6 +257,12 @@ const rules = {
         report('plate-local-frames', file, lineOf(text, m.index), `shot ${m[1]} draws by frame in a film of several shots: set local: true so its plates and titles count from the shot's own start`);
     }
   },
+  'post-names-bloom': (file, text) => {
+    for (const m of text.matchAll(/\bpost(?:\s*=|:)\s*\{([^{}]*)\}/g)) {
+      if (!/\bbloom\b|\.\.\./.test(m[1]))
+        report('post-names-bloom', file, lineOf(text, m.index), 'post options without bloom get the default 0.8, which washes a light frame out to grey: give bloom a value, 0 for light films');
+    }
+  },
   'no-unpinned-remotion': (file, text) => {
     if (!file.endsWith('package.json')) return;
     const pkg = JSON.parse(text);
