@@ -46,8 +46,11 @@ Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and g
    light and materials here: a full plate costs about an hour on a 4-core CPU.
 6. **Render the plate** at 1280x720 or more, 24 fps. Frames already in the folder are skipped, so a stopped
    render resumes.
-7. **Write the film**: one shot whose `underlay` draws the plate (`plate()` from `matchcut/node`), the smooth look
-   with `over: true`, a short hold on the last frame with a slow push, and `title()` for every line of copy.
+7. **Write the film**: one matchcut shot per act or proof, each with an `underlay` that draws its plate
+   (`plate()` from `matchcut/node`), the smooth look with `over: true`, and `title()` for every line of copy. Give
+   every shot `local: true` so its plate and titles count frames from the shot's own start (lint
+   `plate-local-frames`). Join the shots with transitions keyed by the outgoing shot, add a half-second breath, and
+   end on the hero frame with a slow push and the lockup.
 8. **Check** with `matchcut frames` at each title's entrance and settle, then render, `sheet` and `qa`.
 
 ## Titles
