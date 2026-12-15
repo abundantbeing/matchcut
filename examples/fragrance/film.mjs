@@ -169,7 +169,10 @@ const baseShot = {
   post,
   underlay: (ctx, frame) => {
     black(ctx);
+    ctx.save();
+    ctx.translate(W * 0.22, 0);
     resin.draw(ctx, frame, W, H);
+    ctx.restore();
     shade(ctx, 0.6);
     floor(ctx, 1);
   },
