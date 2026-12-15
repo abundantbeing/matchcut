@@ -7,12 +7,12 @@ A 25 second launch film for an invented perfume house, Maison Ilvare, cut in fiv
 3. **Reveal:** the bottle stands in the dark as a silhouette, the back light comes up through the juice and the rim
    lights catch the glass while the camera turns.
 4. **Proof:** three notes, each on its own shot: the gold cap gliding past a light card (top note), the shoulder of the
-   bottle (heart note), the liquid again, closer and reversed (base note).
+   bottle (heart note), and the amber column seen from the floor as its rim lights rise (base note).
 5. **Payoff:** a breath of black, the camera's slow orbit of the whole bottle, and the lockup.
 
 ```bash
 npm install
-npm run plate    # Blender renders the four shots into plates/<shot> at 1280 x 720
+npm run plate    # Blender renders the five shots into plates/<shot> at 1280 x 720
 npm run frames   # stills of the cut
 npm run render   # out/film.mp4 at 1920 x 1080
 ```
