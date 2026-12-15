@@ -125,7 +125,7 @@ const revealShot = {
     silhouette.draw(ctx, frame, W, H);
   },
   overlay: (ctx, frame) => {
-    mc.title(ctx, frame, 'Ambre Nocturne', { ...italic, x: W * 0.5, y: H * 0.925, align: 'center', size: 60 * u, at: 30, frames: 30, until: REVEAL - 6, out: 10 });
+    mc.title(ctx, frame, 'Ambre Nocturne', { ...italic, x: W * 0.685, y: H * 0.54, size: 76 * u, at: 30, frames: 30, until: REVEAL - 6, out: 10 });
   },
 };
 
