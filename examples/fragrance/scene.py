@@ -4,7 +4,7 @@ import os
 import matchcut_studio as s
 
 SHOT = s.shot('hero')
-LENGTHS = {'hero': 216, 'silhouette': 84, 'glide': 72, 'ember': 72}
+LENGTHS = {'hero': 216, 'silhouette': 84, 'glide': 72, 'ember': 72, 'resin': 72}
 FRAMES = LENGTHS[SHOT]
 s.reset(size=(1280, 720), frames=FRAMES, samples=32)
 s.dark_studio('#030302', 0.3)
@@ -95,4 +95,14 @@ elif SHOT == 'ember':
     s.shoot(cam, lambda t: (s.mix((0.4, -1.5, 0.5), (0.28, -1.35, 0.64), s.ease_in_out(t)), s.mix((0.02, 0, 0.56), (0.0, 0, 0.64), s.ease_in_out(t)), 135), focus=lambda t: s.mix((0.06, -0.14, 0.58), (0.04, -0.14, 0.63), s.ease_in_out(t)))
     energy(back, lambda t: 45 + 20 * math.sin(math.pi * t))
     sweep_at(lambda t: -2.4)
+elif SHOT == 'resin':
+    cam.data.dof.aperture_fstop = 3.2
+    s.shoot(cam, lambda t: (s.mix((1.2, -3.4, 0.04), (0.6, -2.9, 0.16), s.ease_in_out(t)), s.mix((0.0, 0, 0.3), (0.0, 0, 0.4), s.ease_in_out(t)), 100), focus=lambda t: (0.0, -0.17, 0.3))
+    energy(back, lambda t: 30 + 50 * s.ease_in_out(t))
+    for light in rims:
+        energy(light, lambda t: 14 + 26 * s.ease_in_out(t))
+    for card in cards:
+        glow(card, lambda t: 0.0)
+    sweep_at(lambda t: -2.4)
+    glow(sweep, lambda t: 0.0)
 s.render(os.environ.get('MATCHCUT_OUT', f'plates/{SHOT}'))
