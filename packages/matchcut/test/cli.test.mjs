@@ -15,7 +15,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'ma
 test('help lists every command', () => {
   const r = cli('--help');
   assert.equal(r.status, 0);
-  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'joins', 'direct', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
+  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'board', 'joins', 'direct', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
 });
 
 test('an unknown command fails with a hint', () => {
@@ -110,6 +110,15 @@ test('direct writes the planned film spec, which passes the checks', () => {
   assert.equal(cli('direct', moonConcept, '--seed', '2', '--out', out).status, 0);
   const r = cli('check', out);
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('board refuses a module that is not an edit, and a --keys it cannot read', () => {
+  const r = cli('board', path.join(root, 'test', 'helpers.mjs'));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /has no edit/);
+  const k = cli('board', path.join(root, 'starters', 'scene', 'film.mjs'), '--keys', 'hero');
+  assert.equal(k.status, 1);
+  assert.match(k.stderr, /shot:frame pairs/);
 });
 
 test('joins refuses a module that is not an edit', () => {
