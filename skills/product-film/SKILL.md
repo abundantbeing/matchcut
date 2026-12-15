@@ -5,9 +5,12 @@ description: Use when a brand needs a launch or product film where the product i
 
 # product-film
 
-A product film sells one object in a few seconds. The object is lit the way a studio lights it, the camera
-moves the way a motion-control rig moves, and the words are few, crisp and late. Blender renders the object as a
-**plate** (a folder of frames); matchcut lays the titles, grade and lockup over the plate and renders the film.
+A product film sells one object. The object is lit the way a studio lights it, the camera moves the way a
+motion-control rig moves, and the words are few, crisp and late. Blender renders each shot as a **plate** (a folder
+of frames); matchcut lays the titles, grade, joins and lockup over the plates and renders the film.
+
+A single plate is a shot, not a film. Anything a brand will post is 25 to 60 seconds of several shots in five acts:
+hook, tease, reveal, three proofs, payoff. Plan that shape first with `references/film-structure.md`.
 
 ```sh
 npx matchcut doctor                                # blender: ok (Blender on PATH, MATCHCUT_BLENDER, or pip install bpy)
