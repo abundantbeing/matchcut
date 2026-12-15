@@ -135,7 +135,6 @@ const heroShot = {
     mc.title(ctx, frame, 'right here.', { ...head, x: L, y: H * 0.2 + 96 * u, size: 84 * u, at: 30, until: 102, out: 10, color: cyan });
     mc.title(ctx, frame, 'Eight cores.', { ...head, x: L, y: H * 0.2, size: 84 * u, at: 122, until: 168, out: 10 });
     mc.title(ctx, frame, 'One chip.', { ...head, x: L, y: H * 0.2 + 96 * u, size: 84 * u, at: 134, until: 170, out: 10, color: cyan });
-    black(ctx, 1 - mc.clamp01(frame / 10));
   },
 };
 
@@ -239,6 +238,7 @@ const film = mc.edit({
   brand,
   shots: [pulseShot, awayShot, heroShot, coreShot, inwardShot, runShot, breathShot, lockShot],
   transitions: {
+    away: { kind: 'dissolve', frames: 12 },
     hero: { kind: 'zoom', frames: 12, at: [0.42, 0.5] },
     core: { kind: 'whip', frames: 8, angle: 0 },
   },
