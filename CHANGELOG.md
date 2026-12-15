@@ -88,8 +88,14 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   holds sharp and leaves with a blur.
 - **The `product-film` skill:** the object, studio light, camera moves, titles and render budget for launch and
   product films where the product is the hero, with references for studio light and product camera moves.
-- **Product examples:** `examples/fragrance` (an invented perfume, glass, amber and gold) and `examples/chip` (an
-  invented chip whose lid lifts away as its cores light up).
+- **Full-length films:** `product-film/references/film-structure.md` is the shape of a 25 to 60 second launch or
+  feature film: five acts (hook, tease, reveal, three proofs, payoff), the pace inside them and the rules that make
+  them land. `matchcut blender --shot` renders one named shot of a scene into `plates/<shot>`, `wave()` is a
+  material whose rings of light travel out from a centre, and a shot with `local: true` counts frames from its own
+  start, so a film can cut between plates.
+- **Product examples:** `examples/fragrance` (a 25 second launch for an invented perfume: glass, amber and gold),
+  `examples/chip` (a 27 second launch for an invented chip whose lid lifts away as its cores light up) and
+  `examples/autoplan` (a 25 second feature film for an invented calendar app, drawn in code on a light ground).
 - **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
   with more than one (`one-accent`).
 - **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
