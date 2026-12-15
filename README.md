@@ -87,7 +87,10 @@ king falls. Both are lit meshes with depth of field and one type system, built f
 For a product that has to look photographed, Blender renders the plate and matchcut does the rest. `matchcut blender`
 runs a scene built with the bundled studio kit into a folder of frames, `plate` draws those frames under a shot, and
 `title` brings film type into focus over them. [examples/fragrance](examples/fragrance) lights a perfume bottle of
-glass, amber liquid and gold, and [examples/chip](examples/chip) lifts a brushed lid off a chip whose cores light up.
+glass, amber liquid and gold over 25 seconds, and [examples/chip](examples/chip) cuts a 27 second launch for a chip
+whose lid lifts away as its cores light up. Both are five acts: a hook, the tension, the reveal, three proofs and the
+payoff. [examples/autoplan](examples/autoplan) is the same structure as a feature film drawn wholly in code, where an
+app plans a jammed week.
 
 ```bash
 npx matchcut doctor                                   # finds Blender, or a Python with pip install bpy
