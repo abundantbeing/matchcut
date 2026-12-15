@@ -30,3 +30,14 @@ test('renderBoard holds one still per shot for exactly the length of the film an
   assert.match(table, /\| 1 \| tease \| 0:00.00 \| 0:01.20 \| 1.20 \| 6 \|/);
   assert.match(table, /\| 2 \| hero \| 0:01.20 \| 0:02.00 \| 0.80 \| 16 \|/);
 });
+
+test('renderBoard lays the track under the board so the cut can be timed to the music', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-board-'));
+  const track = path.join(dir, 'track.wav');
+  spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=5', track]);
+  const out = path.join(dir, 'board.mp4');
+  await node.renderBoard(scene(), { out, audio: track });
+  const info = node.videoInfo(out);
+  assert.ok(info.audio);
+  assert.ok(Math.abs(info.duration - 2) < 0.1);
+});
