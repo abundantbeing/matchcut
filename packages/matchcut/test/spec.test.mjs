@@ -44,6 +44,40 @@ test('copy that cannot be read in time is an error', () => {
   assert.ok(rules(mc.checkFilm(s)).includes('copy-length'));
 });
 
+const checkCopy = (copyWindow, fps = 30, copy = 'Find every take in seconds.') => {
+  const s = good();
+  s.fps = fps;
+  s.beats[3] = { ...s.beats[3], duration: 3, copy, copyWindow };
+  return mc.checkFilm(s, ['copy-length']);
+};
+
+test('only clear frames count when a line enters late and leaves early', () => {
+  assert.deepEqual(checkCopy(), []);
+  assert.deepEqual(checkCopy([0, 90]), []);
+  const findings = checkCopy([24, 75]);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].beat, 'proof');
+  assert.equal(findings[0].level, 'error');
+  assert.match(findings[0].message, /65 clear frames.*51.*14/);
+});
+
+test('copy windows start at local frame zero, exclude the end and round the required hold up', () => {
+  for (const [fps, need] of [[24, 52], [25, 55], [30, 65], [60, 130]]) {
+    assert.deepEqual(checkCopy([8, 8 + need], fps), []);
+    assert.equal(mc.passes(checkCopy([8, 8 + need - 1], fps)), false);
+  }
+});
+
+test('an invalid copy window is an error, never a fallback to the full beat', () => {
+  for (const range of [null, 75, '0,75', {}, [], [0], [0, 75, 90], [-1, 80], [0, 91], [4, 4], [85, 10], [0.5, 80], [0, 75.5], ['0', 80]]) {
+    const findings = checkCopy(range);
+    assert.equal(findings.length, 1, JSON.stringify(range));
+    assert.equal(findings[0].level, 'error');
+    assert.match(findings[0].message, /copyWindow/);
+  }
+  assert.equal(mc.passes(checkCopy([0, 90], 30, '')), false);
+});
+
 test('a line with two accent words is flagged and one accent is fine', () => {
   const s = good();
   s.beats[1].copy = 'Your *launch*, rendered.';
