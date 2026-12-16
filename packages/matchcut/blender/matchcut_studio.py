@@ -27,7 +27,9 @@ def reset(size=(1920, 1080), fps=24, frames=192, samples=48):
     sc.cycles.device = 'CPU'
     sc.cycles.samples = int(os.environ.get('MATCHCUT_SAMPLES', samples))
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = bool(sc.cycles.denoiser)
+    if not sc.cycles.use_denoising:
+        print('matchcut: Cycles has no default denoiser. Rendering without denoising; raise --samples for cleaner plates.')
     sc.cycles.max_bounces = 16
     sc.cycles.transmission_bounces = 16
     sc.cycles.glossy_bounces = 8
