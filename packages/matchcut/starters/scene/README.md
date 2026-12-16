@@ -17,5 +17,9 @@ npm run cues
 npm run master -- --audio mix.wav
 ```
 
-Change the copy and timing in `film.json` first, then the shots in `shots.mjs`. `npm run cues` writes the brief for
-the music and sound; put real licensed music and recorded sound on it.
+Change the copy and timing in `film.json` first, then the shots in `shots.mjs`. Keep each `copyWindow` in sync
+with the animation: count from zero within the beat, starting at the first whole, clear line and stopping just
+before the outgoing join. The hook decodes by local frame 26 and the wipe starts at 71, leaving 45 frames for
+three words at 30 fps. For a longer hook, finish the decode sooner or give it more room before the wipe. Check
+the result with `npm run check`. `npm run cues` writes the brief for the music and sound; put real licensed music
+and recorded sound on it.
