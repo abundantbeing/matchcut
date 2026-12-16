@@ -69,7 +69,7 @@ export const master = (o: MasterOptions): MasterReport => {
   let graph = o.cover
     ? `[0:v]scale=${v.width}:${v.height}:force_original_aspect_ratio=increase,crop=${v.width}:${v.height},${norm}[c];[1:v]${norm}[f];[c][f]xfade=transition=fade:duration=${fade}:offset=${hold}[v]`
     : `[0:v]${norm}[v]`;
-  if (audioMaster) graph += o.cover ? `;[${ai}:a]adelay=${Math.round(hold * 1000)}:all=1[a]` : `;[${ai}:a]anull[a]`;
+  if (audioMaster) graph += o.cover ? `;[${ai}:a]adelay=${Math.round(hold * 1000)}:all=1,apad[a]` : `;[${ai}:a]apad[a]`;
   ffmpeg([
     ...inputs,
     '-filter_complex', graph,
