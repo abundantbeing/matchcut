@@ -16,7 +16,7 @@ export const has = (bin: string): boolean => {
 
 export const ffmpeg = (args: readonly string[]) => run('ffmpeg', ['-y', '-hide_banner', '-v', 'error', ...args]);
 
-export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number };
+export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number; disposition?: { default?: number } };
 
 export type Probe = { streams: Stream[]; format: { duration: string; size: string; bit_rate?: string } };
 
@@ -32,8 +32,11 @@ export const videoInfo = (file: string) => {
 
 export type Loudness = { I: number; LRA: number; TP: number };
 
-export const loudness = (file: string): Loudness => {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 28 });
+export const loudness = (file: string, options: { audioStream?: number; mono?: boolean } = {}): Loudness => {
+  const map = options.audioStream === undefined ? [] : ['-map', `0:a:${options.audioStream}`];
+  const meter = options.mono ? 'aformat=channel_layouts=mono,ebur128=peak=true' : 'ebur128=peak=true';
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-xerror', '-i', file, '-vn', ...map, '-af', meter, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (r.error || r.status !== 0) return { I: NaN, LRA: NaN, TP: NaN };
   const summary = String(r.stderr ?? '').split('Summary:').pop() ?? '';
   const num = (re: RegExp): number => {
     const m = summary.match(re);
