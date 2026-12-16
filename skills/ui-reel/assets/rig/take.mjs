@@ -5,12 +5,13 @@ const { TAKES } = await import(pathToFileURL(path.resolve(process.env.TAKES || '
 
 const name = process.argv[2];
 const dry = process.argv.includes('--dry');
+if (!name || !Object.hasOwn(TAKES, name)) throw new Error('no take ' + name + ': ' + Object.keys(TAKES).join(', '));
+if (name === '.' || name === '..' || name.includes('/') || name.includes('\\')) throw new Error('use a single folder name for a take');
+const take = TAKES[name];
 const K = Number(process.env.SLOW || 4);
 const port = process.env.CDP_PORT || 9447;
 const targetId = fs.readFileSync('out/target.txt', 'utf8').trim();
 const outDir = `out/rec/${name}`;
-fs.rmSync(outDir, { recursive: true, force: true });
-fs.mkdirSync(outDir, { recursive: true });
 
 const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const target = list.find(t => t.id === targetId);
@@ -148,8 +149,6 @@ const SHIM = `(() => { if (window.__setK) return; let k = 1; const pn = performa
   const st = window.setTimeout.bind(window); window.setTimeout = (f, d, ...a) => st(f, (d || 0) * k, ...a);
   const si = window.setInterval.bind(window); window.setInterval = (f, d, ...a) => si(f, (d || 0) * k, ...a); })()`;
 await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
-const take = TAKES[name];
-if (!take) throw new Error('no take ' + name + ': ' + Object.keys(TAKES).join(', '));
 await take.setup(api);
 if (!(await api.eval('!!window.__setK'))) throw new Error('time shim missing: setup must reload the page');
 await api.eval(`(window.__setK(${K}), true)`);
@@ -158,6 +157,8 @@ await send('Animation.setPlaybackRate', { playbackRate: 1 / K });
 slow = K;
 await realSleep(400);
 if (!dry) {
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
   await send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1, maxWidth: W * 2, maxHeight: H * 2 });
   recording = true;
   for (let i = 0; i < 100 && t0 === null; i++) await sleep(20);
@@ -170,8 +171,8 @@ if (!dry) {
   recording = false;
   await send('Page.stopScreencast');
   fs.writeFileSync(path.join(outDir, 'frames.json'), JSON.stringify(frames));
+  fs.writeFileSync(path.join(outDir, 'take.json'), JSON.stringify({ name, w: W, h: H, pointer, marks, keys }));
 }
-fs.writeFileSync(path.join(outDir, 'take.json'), JSON.stringify({ name, w: W, h: H, pointer, marks, keys }));
 const dur = frames.length ? frames[frames.length - 1].t : 0;
 console.log(`${name}: ${frames.length} frames over ${dur.toFixed(2)}s (${(frames.length / Math.max(dur, 0.01)).toFixed(1)} fps)`);
 ws.close();
