@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { has } from '../dist/node/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const starterFilm = path.join(root, 'starters', 'scene', 'film.json');
@@ -126,3 +127,29 @@ test('joins refuses a module that is not an edit', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /has no edit/);
 });
+
+const hasFfmpeg = has('ffmpeg') && has('ffprobe');
+
+for (const [result, color, status, levels] of [
+  ['clean', '0x101010', 0, []],
+  ['warning', '0x5a5a5a', 0, ['warn']],
+  ['failure', 'black', 1, ['error']],
+]) {
+  test(`qa --json prints one complete report and preserves the text exit code: ${result}`, { skip: !hasFfmpeg }, (t) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'mc-qa-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = path.join(dir, 'test clip.mp4');
+    const clip = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', `color=c=${color}:size=160x90:rate=10:duration=1`, file], { encoding: 'utf8' });
+    assert.equal(clip.status, 0, clip.stderr);
+    const json = cli('qa', file, '--json');
+    assert.equal(json.status, status, json.stderr);
+    const report = JSON.parse(json.stdout);
+    assert.equal(report.file, file);
+    assert.deepEqual(report.findings.map((f) => f.level), levels);
+    assert.equal(report.checks.some((c) => !c.pass), status === 1);
+    const text = cli('qa', file);
+    assert.equal(text.status, status, text.stderr);
+    assert.ok(text.stdout.startsWith(`${file}: `));
+    assert.match(text.stdout, status === 1 ? /^FAIL  cover-first/m : /^pass  cover-first/m);
+  });
+}
