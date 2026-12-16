@@ -1,6 +1,6 @@
 import { checkBrand } from '../brand/brand.js';
 import { accented } from '../ui/caption.js';
-import { barSeconds, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
+import { barSeconds, filmLength, toFrames, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
 import { FORMATS, PLATFORMS } from './platforms.js';
 
 export type Level = 'error' | 'warn';
@@ -18,6 +18,12 @@ export const MIN_ENERGY_RANGE = 0.35;
 export const MAX_ACCENTS = 1;
 
 const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
+
+const readTime = (count: number, unitsPerSecond = 1): number => (count * unitsPerSecond) / WORDS_PER_SECOND + unitsPerSecond / 2;
+
+const withinBeat = (range: unknown, frames: number): boolean =>
+  Array.isArray(range) && range.length === 2 && Number.isSafeInteger(range[0]) && Number.isSafeInteger(range[1]) &&
+  0 <= range[0] && range[0] < range[1] && range[1] <= frames;
 
 const sorted = (beats: readonly Beat[]): Beat[] => [...beats].sort((a, b) => a.start - b.start);
 
@@ -73,13 +79,26 @@ export const RULES: Record<string, Rule> = {
     return [];
   },
   'copy-length': (s) =>
-    s.beats.flatMap((b) => {
+    s.beats.flatMap((b): Finding[] => {
+      const range = b.copyWindow;
+      if (range !== undefined && !b.copy?.trim()) return [{ rule: 'copy-length', level: 'error', message: 'A copyWindow needs a line of copy.', beat: b.id }];
       if (!b.copy) return [];
       const n = words(b.copy);
       const out: Finding[] = [];
       if (n > MAX_WORDS) out.push({ rule: 'copy-length', level: 'warn', message: `${n} words on screen; keep a line to ${MAX_WORDS} or fewer.`, beat: b.id });
-      const need = n / WORDS_PER_SECOND + 0.5;
-      if (b.duration < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need.toFixed(1)} s to read but gets ${b.duration.toFixed(1)} s.`, beat: b.id });
+      if (range === undefined) {
+        const need = readTime(n);
+        if (b.duration < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need.toFixed(1)} s to read but gets ${b.duration.toFixed(1)} s.`, beat: b.id });
+        return out;
+      }
+      const frames = Math.max(1, toFrames(s, b.duration));
+      if (!withinBeat(range, frames)) {
+        out.push({ rule: 'copy-length', level: 'error', message: `Set copyWindow to [start, end] in whole local frames with 0 <= start < end <= ${frames}. The end is exclusive.`, beat: b.id });
+        return out;
+      }
+      const clear = range[1] - range[0];
+      const need = Math.ceil(readTime(n, s.fps));
+      if (clear < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need} clear frames but gets ${clear} (${need - clear}f short). Let it settle earlier or trim the line.`, beat: b.id });
       return out;
     }),
   'one-accent': (s) =>
