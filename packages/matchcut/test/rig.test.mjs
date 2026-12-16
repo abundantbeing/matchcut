@@ -25,9 +25,11 @@ globalThis.WebSocket = class {
   send(data) {
     const { id, method, params } = JSON.parse(data);
     if (method.startsWith('Input.')) console.log(JSON.stringify({ method, params }));
-    if (method === 'Page.startScreencast') setTimeout(() => this.onmessage({ data: JSON.stringify({
-      method: 'Page.screencastFrame', params: { data: '', metadata: { timestamp: 1 }, sessionId: 1 },
-    }) }), 5);
+    if (method === 'Page.startScreencast') setTimeout(() => {
+      for (const [sessionId, timestamp] of [1, 1.25, 1.125].entries()) this.onmessage({ data: JSON.stringify({
+        method: 'Page.screencastFrame', params: { data: '', metadata: { timestamp }, sessionId },
+      }) });
+    }, 5);
     queueMicrotask(() => this.onmessage({ data: JSON.stringify({ id, result: { result: { value: true } } }) }));
   }
   close() {}
@@ -78,4 +80,16 @@ test('tap rejects a desktop take or a point outside the phone', (t) => {
     assert.match(r.stderr, message);
     assert.doesNotMatch(r.stdout, /dispatchTouchEvent/);
   }
+});
+
+test('late screencast frames are indexed in presentation order without renaming the images', (t) => {
+  const { rec, run } = fixture(t);
+  const r = run('hero');
+  assert.equal(r.status, 0, r.stderr);
+  const frames = JSON.parse(readFileSync(path.join(rec, 'hero', 'frames.json'), 'utf8'));
+  assert.deepEqual(frames, [
+    { file: 'f00000.jpg', t: 0 },
+    { file: 'f00002.jpg', t: 0.125 },
+    { file: 'f00001.jpg', t: 0.25 },
+  ]);
 });
