@@ -117,6 +117,12 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
+- **Cuts that read (`editor/references/cuts-that-read.md`):** what gets a cut approved after rounds of notes: a
+  locked list of approved copy (with its animation), liked moments and structure, diffed against every cut; a
+  recipe for each kind of picture (one made asset per named subject, sameness shown through shared tells, screens
+  that arrive on the beat and gather in depth, collages that zoom in and are flown through, a product's fix shown in
+  steps, the name only at the start and the end); what common notes mean; and a true 60 fps master from a timeline
+  written at 30 fps.
 - **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
   executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
