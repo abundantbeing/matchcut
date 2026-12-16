@@ -39,8 +39,10 @@ npm run check && npm run render && npm run sheet && npm run qa
    `npx matchcut joins` (`references/joins.md`) across a few seeds before the full render.
 5. **Write the beats** in `film.json` and get a yes on them before building: cover, hook by 3 s, brand by 5 s,
    the reveal (a hero), the feature doing its job, proof if there is any, the end on a URL or a command. Copy is
-   nine words or fewer per line and gets 1 s per 3 words plus half a second. Run `npx matchcut check film.json`
-   until it has no errors.
+   nine words or fewer per line and gets 1 s per 3 words plus half a second. When a reveal or a join hides
+   part of the line, mark `"copyWindow": [24, 75]` on the beat using the actual local frames: the first clear
+   frame and the first no longer clear. That example counts 24 through 74. Without it the whole beat counts.
+   Run `npx matchcut check film.json` until it has no errors.
 6. **Build each shot** in `shots.mjs` from `references/camera-and-worlds.md`: a world for the place, a move for the
    camera, the product's own shape or name for the subject. Use what the person has:
 
@@ -62,7 +64,10 @@ npm run check && npm run render && npm run sheet && npm run qa
 
 7. **Look before rendering it all.** `npx matchcut frames film.mjs --beats` writes a still of every beat without
    rendering video (`--raw` shows a shot with no join over it). `npx matchcut looks film.mjs --frame N` shows one frame in every look;
-   `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size.
+   `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size. Verify each
+   `copyWindow` with joins on: add the beat's start frame to each boundary. For a beat starting at frame 90,
+   check the example above with `npx matchcut frames film.mjs --at 113,114,164,165`. If the words blur or
+   disappear too soon, fix the shot or shorten the copy, update the window and run `check` again.
 8. **Text, joins, render, sheet, QA.** `npx matchcut text film.mjs`, `npx matchcut joins film.mjs`, `npm run render`,
    `npm run sheet`, `npm run qa`. `text` reads every line of type the film draws and fails a line held over another
    line or copy held off the frame (its sheet boxes the clash in red); lines too small for a phone are listed as a

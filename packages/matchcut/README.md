@@ -88,6 +88,16 @@ its copy, its look and whether it is a hero moment. `beatAt(spec, frame)` tells 
   format it prefers (`landscape`, `square`, `portrait`, `vertical`), a length under its limit, and on-screen words
   where it autoplays muted.
 
+When a line animates in or out, mark its uninterrupted reading time on the beat in `film.json`. Set
+`"copyWindow": [24, 75]` if the whole line first reads at frame 24 and starts disappearing at frame 75.
+Count whole frames from zero within this beat, not from the start of the film. The end is exclusive and can
+equal the beat's frame count. Without this field, `copy-length` uses the full duration as before.
+
+At 30 fps, a three-second beat has 90 frames. That window leaves 51 clear frames. "Find every take in seconds."
+needs 65 at three words per second plus half a second. Finish the entrance at frame 10 instead of 24, or cut
+the line to "Find every take." Update the window to match the shot: it tells `checkFilm` what to check, not
+the renderer when to draw.
+
 `checkBrand(brand)` warns about ink that will not read on the ground, a primary that disappears, an accent too close
 to the primary and a missing name or mark. `scoreFromFilm(spec)` writes a plan for the soundtrack from the beats:
 energy per beat, hits on the heroes, a stop before the first reveal and the end card, in a key and palette that a
