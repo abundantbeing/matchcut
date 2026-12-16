@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,6 +129,23 @@ test('joins refuses a module that is not an edit', () => {
 });
 
 const hasFfmpeg = has('ffmpeg') && has('ffprobe');
+
+test('render accepts a paint-only scene after preview', { skip: !hasFfmpeg }, (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-paint-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scene = path.join(dir, 'plate.mjs');
+  writeFileSync(scene, `export default { width: 64, height: 96, frames: 2, paint(ctx) {
+    ctx.fillStyle = '#d83210';
+    ctx.fillRect(0, 0, 64, 96);
+  } };`);
+  const preview = cli('frames', scene, '--at', '0', '--out', path.join(dir, 'preview.png'));
+  assert.equal(preview.status, 0, preview.stderr);
+  const out = path.join(dir, 'plate.mp4');
+  const rendered = cli('render', scene, '--out', out);
+  assert.equal(rendered.status, 0, rendered.stderr);
+  assert.match(rendered.stdout, /2 frames/);
+  assert.ok(existsSync(out));
+});
 
 for (const [result, color, status, levels] of [
   ['clean', '0x101010', 0, []],
