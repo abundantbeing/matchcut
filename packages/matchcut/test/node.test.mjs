@@ -55,6 +55,28 @@ test('master puts the cover first, holds loudness and keeps sound in sync', { sk
   assert.ok(phone.height <= 360 && phone.width <= 640, `phone copy ${phone.width}x${phone.height} must not upscale`);
 });
 
+test('master keeps the full picture with a shorter soundtrack', { skip: !hasFfmpeg }, () => {
+  const video = path.join(dir, 'long-picture.mp4');
+  const audio = path.join(dir, 'short-sound.wav');
+  const cover = path.join(dir, 'short-sound-cover.png');
+  assert.equal(ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=3', '-pix_fmt', 'yuv420p', video).status, 0);
+  assert.equal(ff('-f', 'lavfi', '-i', 'sine=frequency=220:duration=1', '-ar', '48000', audio).status, 0);
+  assert.equal(ff('-f', 'lavfi', '-i', 'color=c=0x223355:size=320x180', '-frames:v', '1', cover).status, 0);
+  for (const poster of [undefined, cover]) {
+    const out = path.join(dir, poster ? 'short-sound-with-cover.mp4' : 'short-sound-master.mp4');
+    const r = node.master({ video, audio, cover: poster, out, phone: false });
+    const expected = poster ? 3.5 : 3;
+    assert.ok(Math.abs(r.duration - expected) < 0.1, `expected ${expected}s, got ${r.duration}s`);
+    assert.ok(r.checks.find((c) => c.name === 'duration')?.pass);
+    assert.ok(r.checks.find((c) => c.name === 'audio sync')?.pass);
+    const tail = ff('-ss', String(expected - 0.4), '-i', out, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-');
+    const sourceTail = ff('-ss', '2.6', '-i', video, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-');
+    assert.equal(tail.stdout.length, 320 * 180 * 3);
+    const error = tail.stdout.reduce((sum, v, k) => sum + Math.abs(v - sourceTail.stdout[k]), 0) / tail.stdout.length;
+    assert.ok(error < 6, `last shot changed: mean RGB error ${error}`);
+  }
+});
+
 test('master refuses a temp score unless asked for a review copy', { skip: !hasFfmpeg }, () => {
   const video = path.join(dir, 'temp-film.mp4');
   const audio = path.join(dir, 'temp-score.wav');
