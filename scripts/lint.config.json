@@ -78,6 +78,12 @@
     ],
     "exclude": []
   },
+  "picture-sets-duration": {
+    "include": [
+      "packages/matchcut/src/node/board.ts",
+      "packages/matchcut/src/node/master.ts"
+    ]
+  },
   "no-untagged-rgb-encode": {
     "include": [
       "**/*.ts",

@@ -202,6 +202,11 @@ const rules = {
       if (!/I=/.test(text.slice(m.index, m.index + 200))) report('no-fixed-loudnorm', file, lineOf(text, m.index), 'set loudnorm I, TP and LRA explicitly (its defaults are -24 LUFS)');
     }
   },
+  'picture-sets-duration': (file, text) => {
+    const at = text.indexOf('-shortest');
+    if (at >= 0 && !/\bapad\b/.test(text))
+      report('picture-sets-duration', file, lineOf(text, at), 'pad the soundtrack with apad before -shortest or a short cue cuts off the picture');
+  },
   'no-untagged-rgb-encode': (file, text) => {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
