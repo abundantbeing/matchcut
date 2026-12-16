@@ -59,6 +59,9 @@ const loadUser = async (file) => {
   if (abs.endsWith('.json')) return { spec: JSON.parse(readFileSync(abs, 'utf8')) };
   return import(pathToFileURL(abs).href);
 };
+const requireRenderer = (scene, file) => {
+  if (typeof scene?.draw !== 'function' && typeof scene?.paint !== 'function') fail(`${file} has no default export with a draw or paint function`);
+};
 const printChecks = (checks) => {
   for (const c of checks) console.log(`${c.pass ? 'pass' : 'FAIL'}  ${c.name.padEnd(12)} ${c.detail}`);
   return checks.every((c) => c.pass);
@@ -180,7 +183,7 @@ const commands = {
     if (!file) fail('give a scene module: matchcut render scene.mjs');
     const node = await load('node/index.js');
     const scene = (await loadUser(file)).default;
-    if (!scene?.draw) fail(`${file} has no default export with a draw function`);
+    requireRenderer(scene, file);
     const stills = (opt('stills') ?? '').split(',').filter(Boolean).map(Number);
     const out = opt('out', 'out/film.mp4');
     const from = Number(opt('from', 0));
@@ -208,7 +211,7 @@ const commands = {
     const node = await load('node/index.js');
     const mod = await loadUser(file);
     const scene = mod.default;
-    if (!scene?.draw && !scene?.paint) fail(`${file} has no default export with a draw function`);
+    requireRenderer(scene, file);
     const fps = scene.fps ?? 30;
     let frames;
     let labels;
@@ -259,7 +262,7 @@ const commands = {
     if (!file) fail('give a scene module: matchcut text film.mjs');
     const node = await load('node/index.js');
     const scene = (await loadUser(file)).default;
-    if (!scene?.draw && !scene?.paint) fail(`${file} has no default export with a draw function`);
+    requireRenderer(scene, file);
     const every = Number(opt('every', 4));
     if (!(every >= 1)) fail('--every takes a whole number of frames, such as 4');
     const report = await node.textAudit(scene, { every, from: opt('from') && Number(opt('from')), to: opt('to') && Number(opt('to')) });
