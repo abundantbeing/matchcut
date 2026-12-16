@@ -13,6 +13,20 @@ const load = async (dir) => {
   return createFilm(read(dir, 'film.json'), read(dir, 'brand.json'));
 };
 
+test('starter copy windows keep the complete line on screen and stay clear of joins', async () => {
+  const { spec, scene } = await load(path.join(root, 'starters', 'scene'));
+  for (const beat of spec.beats.filter((b) => b.copy)) {
+    assert.ok(beat.copyWindow, `${beat.id}: mark the clear frames`);
+    const [from, to] = beat.copyWindow.map((local) => scene.starts[beat.id] + local);
+    assert.ok(scene.windows.every((w) => w.to <= from || w.from >= to), `${beat.id}: a join crosses the copy window`);
+    for (const frame of [from, to - 1]) {
+      const field = mc.createField(scene.width, scene.height, { sampleW: 12, sampleH: 12 });
+      scene.shotAt(frame).shot.draw(field, frame);
+      assert.ok(field.labels.some((l) => l.text === beat.copy && l.alpha === 1), `${beat.id}: incomplete line at frame ${frame}`);
+    }
+  }
+});
+
 for (const dir of films) {
   const name = path.basename(dir);
 
