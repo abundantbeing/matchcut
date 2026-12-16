@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const rig = fileURLToPath(new URL('../../../skills/ui-reel/assets/rig/take.mjs', import.meta.url));
 
-const fixture = (t) => {
+const fixture = (t, { view = 'desktop', action = 'a.mark("rehearsed");' } = {}) => {
   const cwd = mkdtempSync(path.join(tmpdir(), 'matchcut-rig-'));
   t.after(() => rmSync(cwd, { force: true, recursive: true }));
   const rec = path.join(cwd, 'out', 'rec');
@@ -17,19 +17,23 @@ const fixture = (t) => {
   writeFileSync(path.join(rec, 'hero', 'frames.json'), '{"original":true}');
   writeFileSync(path.join(rec, 'hero', 'take.json'), '{"original":true}');
   const takes = path.join(cwd, 'takes.mjs');
-  writeFileSync(takes, 'export const TAKES = { hero: { setup() {}, run(a) { a.mark("rehearsed"); } } };');
+  writeFileSync(takes, `export const TAKES = { hero: { setup() {}, async run(a) { ${action} } } };`);
   const stub = path.join(cwd, 'cdp-stub.mjs');
   writeFileSync(stub, `globalThis.fetch = async () => ({ json: async () => [{ id: 'fixture', webSocketDebuggerUrl: 'fixture' }] });
 globalThis.WebSocket = class {
   constructor() { queueMicrotask(() => this.onopen()); }
   send(data) {
-    const { id } = JSON.parse(data);
+    const { id, method, params } = JSON.parse(data);
+    if (method.startsWith('Input.')) console.log(JSON.stringify({ method, params }));
+    if (method === 'Page.startScreencast') setTimeout(() => this.onmessage({ data: JSON.stringify({
+      method: 'Page.screencastFrame', params: { data: '', metadata: { timestamp: 1 }, sessionId: 1 },
+    }) }), 5);
     queueMicrotask(() => this.onmessage({ data: JSON.stringify({ id, result: { result: { value: true } } }) }));
   }
   close() {}
 };`);
   const run = (...args) => spawnSync(process.execPath, ['--import', stub, rig, ...args], {
-    cwd, env: { ...process.env, TAKES: takes }, encoding: 'utf8', timeout: 5000,
+    cwd, env: { ...process.env, TAKES: takes, VIEW: view, SLOW: '1' }, encoding: 'utf8', timeout: 5000,
   });
   return { rec, run };
 };
@@ -50,4 +54,28 @@ test('an unknown take fails without creating a take folder', (t) => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /no take missing/);
   assert.ok(!existsSync(path.join(rec, 'missing')));
+});
+
+test('a phone tap sends a touch pair and records the press without replacing click', (t) => {
+  const { rec, run } = fixture(t, { view: 'phone', action: 'await a.tap({ x: 105, y: 523 }); await a.click();' });
+  const r = run('hero');
+  assert.equal(r.status, 0, r.stderr);
+  const input = r.stdout.split('\n').filter((s) => s.startsWith('{')).map((s) => JSON.parse(s));
+  assert.deepEqual(input.slice(0, 2), [
+    { method: 'Input.dispatchTouchEvent', params: { type: 'touchStart', touchPoints: [{ x: 105, y: 523, id: 1 }] } },
+    { method: 'Input.dispatchTouchEvent', params: { type: 'touchEnd', touchPoints: [] } },
+  ]);
+  assert.deepEqual(input.slice(2).map((e) => e.params.type), ['mousePressed', 'mouseReleased']);
+  const { pointer } = JSON.parse(readFileSync(path.join(rec, 'hero', 'take.json'), 'utf8'));
+  assert.deepEqual(pointer.slice(1, 3).map(({ x, y, down }) => [x, y, down]), [[105, 523, true], [105, 523, false]]);
+});
+
+test('tap rejects a desktop take or a point outside the phone', (t) => {
+  for (const [view, message] of [['desktop', /VIEW=phone/], ['phone', /inside the phone viewport/]]) {
+    const { run } = fixture(t, { view, action: 'await a.tap({ x: 390, y: 15 });' });
+    const r = run('hero', '--dry');
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, message);
+    assert.doesNotMatch(r.stdout, /dispatchTouchEvent/);
+  }
 });
