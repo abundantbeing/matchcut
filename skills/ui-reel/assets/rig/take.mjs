@@ -91,6 +91,21 @@ const api = {
       if (wait > 0) await realSleep(wait);
     }
   },
+  async tap({ x, y } = {}) {
+    if (!PHONE) throw new Error('tap requires VIEW=phone');
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= W || y >= H)
+      throw new Error('tap needs a point inside the phone viewport in CSS pixels');
+    const press = now();
+    const start = await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    if (start.error) throw new Error('touchStart: ' + start.error.message);
+    mouse = { x, y };
+    pointer.push({ t: press, x, y, down: true });
+    await sleep(70);
+    const release = now();
+    const end = await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    if (end.error) throw new Error('touchEnd: ' + end.error.message);
+    pointer.push({ t: release, x, y, down: false });
+  },
   async click() {
     pointer.push({ t: now(), x: mouse.x, y: mouse.y, down: true });
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: mouse.x, y: mouse.y, button: 'left', clickCount: 1 });
