@@ -44,6 +44,14 @@ with the pointer path (`{t, x, y, down}`), every keystroke (`{t, key}`, for the 
 on one clock. A page the take loads or navigates to during the run starts slow too. `type(text, msPerChar)` types
 one key at a time, and `trace(fn, ms)` follows a path function `p(k)` that returns `{x, y}`.
 
+On `VIEW=phone`, use `tap` to send a real touch start and end without a hover. Pass viewport CSS pixels, not
+recorded pixels. The press and release use the same timeline as clicks. `click()` still sends mouse input.
+
+```js
+const { cx: x, cy: y } = await a.rect('#pad');
+await a.tap({ x, y });
+```
+
 ## takes.mjs: what a take does
 
 Each take has `setup` (not recorded: load the page, seed data, open the right screen) and `run` (recorded: what a

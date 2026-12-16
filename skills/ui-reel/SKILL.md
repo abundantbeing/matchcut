@@ -30,7 +30,7 @@ python assets/rig/frames2cfr.py out/rec/hero public/scenes/hero.mp4
 
 A take is `{ setup(a), run(a) }` in `takes.mjs`: `setup` loads and arranges the page and is not recorded; `run` is
 what a person would do. The api: `sleep`, `mark(label)`, `eval(js)`, `rect(selector, textRegex)`,
-`move(to, ms, ease)`, `trace(fn, ms)`, `click()`, `type(text, msPerChar)`, `press(key)`, `wheel(total, ms)`,
+`move(to, ms, ease)`, `trace(fn, ms)`, `click()`, `tap({ x, y })` (phone touch), `type(text, msPerChar)`, `press(key)`, `wheel(total, ms)`,
 `setMouse(p)`, `shot(file)`, `W`, `H`. Presses and keystrokes are logged in `take.json`, so `score/assets/cues.py`
 puts a click or key sound on every one.
 
