@@ -12,12 +12,23 @@ export type QaOptions = {
   maxFlashesPerSecond?: number;
   maxFlat?: number;
   loudnessTarget?: number;
+  requireAudio?: boolean;
   width?: number;
 };
 
 export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; detail: string };
 
 export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[] };
+
+const MIN_MONO_PEAK = -50;
+
+const audioProblem = (file: string, audioStream: number, peak: number): string | undefined => {
+  const mono = loudness(file, { audioStream, mono: true });
+  if (Number.isNaN(mono.TP) || Number.isNaN(peak)) return 'Could not measure the playback track. Check the audio decode and FFmpeg meter.';
+  if (mono.TP >= MIN_MONO_PEAK) return;
+  const level = mono.TP === -Infinity ? 'silent' : `only ${mono.TP.toFixed(1)} dBTP`;
+  return `Playback track is ${level} in mono. Check the mix level and channel polarity.`;
+};
 
 const grayFrames = (file: string, w: number, h: number): Uint8Array[] => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
@@ -218,14 +229,21 @@ export const qa = (o: QaOptions): QaReport => {
     }
   }
 
+  if (o.requireAudio && !info.audio) findings.push({ check: 'audio', level: 'error', detail: 'No audio track. Master the picture with the final mix.' });
   if (info.audio) {
-    const l = loudness(o.file);
+    const audio = info.probe.streams.filter((s) => s.codec_type === 'audio');
+    const audioStream = o.requireAudio ? Math.max(0, audio.findIndex((s) => s.disposition?.default === 1)) : undefined;
+    const l = loudness(o.file, { audioStream });
+    if (audioStream !== undefined) {
+      const detail = audioProblem(o.file, audioStream, l.TP);
+      if (detail) findings.push({ check: 'audio', level: 'error', detail });
+    }
     const target = o.loudnessTarget ?? -14;
     if (Math.abs(l.I - target) > 1) findings.push({ check: 'loudness', level: 'warn', detail: `${l.I.toFixed(1)} LUFS; launch films sit near ${target} LUFS` });
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'pans', 'flashes', 'washes', 'edges', 'walls', ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const names = ['cover-first', 'black', 'still', 'pans', 'flashes', 'washes', 'edges', 'walls', ...(o.requireAudio ? ['audio'] : []), ...(info.audio ? ['loudness', 'true-peak'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
