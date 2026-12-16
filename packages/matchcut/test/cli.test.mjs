@@ -130,6 +130,39 @@ test('joins refuses a module that is not an edit', () => {
 
 const hasFfmpeg = has('ffmpeg') && has('ffprobe');
 
+const tone = 'sine=f=800:d=1:r=48000';
+const mute = 'anullsrc=d=1:r=48000:cl=stereo';
+for (const [label, tracks, expected] of [
+  ['no track', [], /No audio track/],
+  ['silent AAC', [mute], /silent in mono/],
+  ['near-silent mix', [`${tone},volume=-42dB`], /only .*dBTP in mono/],
+  ['opposite channel polarity', [`${tone},pan=stereo|c0=c0|c1=-1*c0`], /in mono/],
+  ['audible alternate with a silent default', [tone, mute], /silent in mono/],
+  ['audible default after a silent alternate', [mute, tone], null],
+  ['audible mix', [tone], null],
+]) {
+  test(`qa --require-audio checks the decoded playback track: ${label}`, { skip: !hasFfmpeg }, (t) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'mc-audio-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = path.join(dir, 'mix.mp4');
+    const clip = spawnSync('ffmpeg', [
+      '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x101010:size=160x90:rate=10:duration=1',
+      ...tracks.flatMap((source) => ['-f', 'lavfi', '-i', source]),
+      '-map', '0:v', ...tracks.flatMap((_, i) => ['-map', `${i + 1}:a`]),
+      ...tracks.flatMap((_, i) => [`-disposition:a:${i}`, i === tracks.length - 1 ? 'default' : '0']),
+      '-c:a', 'aac', '-b:a', '192k', file,
+    ], { encoding: 'utf8' });
+    assert.equal(clip.status, 0, clip.stderr);
+    const json = cli('qa', '--require-audio', file, '--json');
+    assert.equal(json.status, expected ? 1 : 0, json.stderr + json.stdout);
+    const report = JSON.parse(json.stdout);
+    const audio = report.checks.find((c) => c.name === 'audio');
+    assert.equal(audio.pass, !expected);
+    if (expected) assert.match(audio.detail, expected);
+    if (label === 'silent AAC') assert.equal(cli('qa', file).status, 0);
+  });
+}
+
 test('render accepts a paint-only scene after preview', { skip: !hasFfmpeg }, (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'mc-paint-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
