@@ -185,6 +185,7 @@ await send('Animation.setPlaybackRate', { playbackRate: 1 });
 if (!dry) {
   recording = false;
   await send('Page.stopScreencast');
+  frames.sort((a, b) => a.t - b.t);
   fs.writeFileSync(path.join(outDir, 'frames.json'), JSON.stringify(frames));
   fs.writeFileSync(path.join(outDir, 'take.json'), JSON.stringify({ name, w: W, h: H, pointer, marks, keys }));
 }
