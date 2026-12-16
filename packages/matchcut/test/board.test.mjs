@@ -41,3 +41,14 @@ test('renderBoard lays the track under the board so the cut can be timed to the 
   assert.ok(info.audio);
   assert.ok(Math.abs(info.duration - 2) < 0.1);
 });
+
+test('a short music cue leaves every shot on the board', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-board-'));
+  const track = path.join(dir, 'cue.wav');
+  node.ffmpeg(['-f', 'lavfi', '-i', 'sine=frequency=220:duration=0.5', track]);
+  const out = path.join(dir, 'board.mp4');
+  await node.renderBoard(scene(), { out, audio: track });
+  const frames = node.run('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out]);
+  assert.equal(Number(frames.stdout), 20);
+  assert.ok(node.loudness(out).TP > -30);
+});
