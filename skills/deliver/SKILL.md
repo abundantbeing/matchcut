@@ -9,7 +9,8 @@ description: Use when a film is rendered and has to go out - mastering with a co
 npx matchcut sheet out/film.mp4 --every 0.5                       # every half second on one image
 npx matchcut qa out/film.mp4                                      # the frame checks
 npx matchcut master --video out/film.mp4 --audio score.wav --cover out/frame-00015.png --out out/film-x.mp4
-npx matchcut qa out/film-x.mp4                                    # again, on what ships
+npx matchcut qa out/film-x.mp4 --require-audio
+npx matchcut qa out/film-x-phone.mp4 --require-audio
 ```
 
 `master` puts the cover first (a 0.5 s hold and a 0.2 s fade into the film, the sound moved by the same hold),
@@ -32,6 +33,9 @@ phone size. A failed check exits with an error.
 
 - Watch the contact sheet of the shipped file, and the cover, every hero frame and the end at full size.
 - `qa` passes on the shipped file, not only on the render.
+- For a scored film, use `--require-audio` on both exports. It checks that the playback track survives a mono
+  fold-down. Play the decoded files too: listen for the first hit, each cut and the last note. An audible click
+  can pass the peak check even if the music is absent. Leave the flag off for a deliberately silent loop.
 - A `washes` warning means a hit flash lifted an empty frame to grey. Give the hit to `bloom` instead, which only
   brightens what is lit, or move the hit to the frame where the subject lands.
 - A `pans` warning means most of the frame changed every frame for most of a second: a fast camera move over fine

@@ -121,7 +121,7 @@ list of past films can steer away from.
 | `matchcut frames <scene.mjs>` | stills of chosen frames without rendering video: `--at 0,90`, `--count 8` or `--beats`; `--raw` shows a shot with no join over it |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
-| `matchcut qa <video>` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
+| `matchcut qa <video> [--require-audio]` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
 | `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
 | `matchcut blender <scene.py> --out plates/hero` | renders a Blender scene built with the studio kit into a plate, a folder of frames, with `--size`, `--samples`, `--frames`, `--only` and `--force`; finds Blender on the PATH, `MATCHCUT_BLENDER`, or a Python with `bpy` |
 
@@ -133,6 +133,11 @@ list of past films can steer away from.
 individuals and companies of up to three people; check its licence before a larger team uses it.
 
 ## In Node
+
+Use `matchcut qa final.mp4 --require-audio` or `qa({ file, requireAudio: true })` on a scored master and its
+phone copy. This fails a missing or unmeasurable playback track, or one whose mono true peak stays below
+-50 dBTP. It checks the default track (otherwise the first), so an audible alternate cannot hide a mute mix.
+Omit it for intentionally silent pictures. A passing peak does not prove that the music is balanced or in sync.
 
 `matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `frameSheet`, `master`, `loudness`, `scanRepo`,
 `scanUrl`, and `fontsource` and `useFonts`, which load an OFL font from a Fontsource npm package so no font file is
