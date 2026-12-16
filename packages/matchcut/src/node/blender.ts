@@ -52,7 +52,6 @@ export const renderBlender = (o: BlenderRenderOptions): { runner: BlenderRunner;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     MATCHCUT_OUT: out,
-    PYTHONPATH: [studioDir(), process.env.PYTHONPATH].filter(Boolean).join(delimiter),
   };
   if (o.size) env.MATCHCUT_SIZE = o.size;
   if (o.samples !== undefined) env.MATCHCUT_SAMPLES = String(o.samples);
@@ -60,7 +59,16 @@ export const renderBlender = (o: BlenderRenderOptions): { runner: BlenderRunner;
   if (o.only) env.MATCHCUT_ONLY = o.only;
   if (o.force) env.MATCHCUT_FORCE = '1';
   if (o.shot) env.MATCHCUT_SHOT = o.shot;
-  const args = runner.kind === 'blender' ? ['-b', '--factory-startup', '--python-exit-code', '1', '--python', scene] : [scene];
+  const args: string[] = [];
+  if (runner.kind === 'blender') {
+    env.MATCHCUT_STUDIO_DIR = studioDir();
+    args.push('-b', '--factory-startup', '--python-exit-code', '1',
+      '--python-expr', 'import os, sys; sys.path.insert(0, os.environ["MATCHCUT_STUDIO_DIR"])',
+      '--python');
+  } else {
+    env.PYTHONPATH = [studioDir(), process.env.PYTHONPATH].filter(Boolean).join(delimiter);
+  }
+  args.push(scene);
   const r = spawnSync(runner.command, args, { env, stdio: 'inherit' });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`${o.scene}: Blender stopped with code ${r.status}`);
