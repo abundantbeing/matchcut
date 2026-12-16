@@ -38,7 +38,7 @@ export const renderBoard = async (scene: Edit, o: BoardOptions): Promise<{ out: 
   const canvas = napi.createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   const video = ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-'];
-  const sound = o.audio ? ['-i', o.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : [];
+  const sound = o.audio ? ['-i', o.audio, '-map', '0:v', '-map', '1:a', '-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : [];
   const ff = spawn('ffmpeg', [
     '-y', '-hide_banner', '-v', 'error', ...video, ...sound,
     '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
