@@ -338,8 +338,11 @@ const commands = {
     const node = await load('node/index.js');
     const r = node.qa({ file });
     if (flag('json')) console.log(JSON.stringify(r, null, 2));
-    else console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
-    process.exit(printChecks(r.checks) ? 0 : 1);
+    else {
+      console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
+      printChecks(r.checks);
+    }
+    if (r.checks.some((c) => !c.pass)) process.exitCode = 1;
   },
 
   async blender() {
