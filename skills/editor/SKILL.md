@@ -32,7 +32,9 @@ a few lines and ask only for what the work cannot go on without.
 - **Length and format**: a launch film runs 25 to 45 s, a feature film 30 to 60 s; with no length given, aim for
   25 to 30 s. With no format, match the main footage, else 16:9.
 - **Music, references, tools, budget.** Anything that costs money waits for their yes.
-- **Locked** (keep unchanged) and **private** (keep out of the film).
+- **Locked** (keep unchanged) and **private** (keep out of the film). Approved copy is locked with its animation:
+  "types X, deletes back to Y, types Z" is a script. Keep the list at the top of `board.md`
+  (`references/cuts-that-read.md`).
 
 ## Find the film: work back from the payoff
 
@@ -41,7 +43,10 @@ a few lines and ask only for what the work cannot go on without.
 2. Write **three openings** in a line each: the first picture, what in it makes the viewer want the next shot, and
    why the payoff only works for this product. Make one of them a literal reading of a word in the brief.
 3. Pick one and give one reason. Lay it into the five acts of `product-film/references/film-structure.md`.
-4. Test the order with stills before building motion: render each plate as a few test frames
+4. Build each picture to read once, to the recipe in `references/cuts-that-read.md`: one made asset per named
+   subject, screens that arrive on the beat and gather in depth, marks that explain themselves, and the name only
+   in the opening and on the end card.
+5. Test the order with stills before building motion: render each plate as a few test frames
    (`blender --only`), then `matchcut board film.mjs --audio track.wav`.
 
 ## The board
@@ -83,7 +88,8 @@ alone.
 ## Notes rounds
 
 For each note write the time range in the last approved cut, the problem, the smallest fix and what stays locked.
-Look in the log and the unused plates before making anything new. Apply the clear notes to the next cut, render
+Look in the log and the unused plates before making anything new. When a note says something was already agreed,
+find the message and restore it exactly; answer every question a note asks. Apply the clear notes to the next cut, render
 the changed passage with a second either side (`render --from --to`), check it against the last cut and list
 exactly what moved. Never change an approved concept to solve an editing note; when two notes disagree, ask.
 

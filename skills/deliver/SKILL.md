@@ -36,4 +36,6 @@ phone size. A failed check exits with an error.
   brightens what is lit, or move the hit to the frame where the subject lands.
 - A `pans` warning means most of the frame changed every frame for most of a second: a fast camera move over fine
   detail such as stripes, type or traces, which strobes at 24 fps. Shorten the move's travel or slow its middle.
+- A film timed in 30 fps frames can ship as a true 60 fps master: read time through one function and scale the
+  sequence offsets, never interpolate frames (`editor/references/cuts-that-read.md`).
 - The person decides where it goes. Posting, uploading and publishing need their yes.
