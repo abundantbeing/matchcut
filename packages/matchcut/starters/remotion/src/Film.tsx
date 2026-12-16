@@ -1,15 +1,23 @@
 import { loadFont } from '@remotion/fonts';
-import { AbsoluteFill, staticFile, useCurrentFrame } from 'remotion';
-import { LightCanvas } from 'matchcut/remotion';
+import { useLayoutEffect, useRef } from 'react';
+import { cancelRender, staticFile, useCurrentFrame } from 'remotion';
 import { scene } from './film';
 
-loadFont({ family: 'Space Mono', url: staticFile('SpaceMono-Regular.ttf') });
+const fontReady = loadFont({ family: 'Space Mono', url: staticFile('SpaceMono-Regular.ttf') });
 
 export const Film = () => {
   const frame = useCurrentFrame();
-  return (
-    <AbsoluteFill style={{ background: scene.brand.colors.bg }}>
-      <LightCanvas draw={scene.draw} look={scene.look(frame)} post={scene.post(frame)} brand={scene.brand} />
-    </AbsoluteFill>
-  );
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx) throw new Error('Film needs a 2D canvas');
+    let active = true;
+    fontReady.then(() => {
+      if (active) scene.paint(ctx, frame);
+    }).catch(cancelRender);
+    return () => {
+      active = false;
+    };
+  }, [frame]);
+  return <canvas ref={canvas} width={scene.width} height={scene.height} />;
 };
