@@ -7,8 +7,19 @@ import { setCanvasFactory, type AnyCanvas } from '../canvas.js';
 import type { Look, LookSpec } from '../looks/index.js';
 import type { PostOptions } from '../post/post.js';
 import { createStage, renderFrame, type Draw } from '../render/stage.js';
+import type { Box } from '../ui/ui.js';
+
+export type CopyProof = {
+  frame: number;
+  text: string;
+  previewWidth: number;
+  minInkHeight: number;
+  minTrackingEm?: number;
+  safe?: Box;
+};
 
 export type SceneModule = {
+  copyProof?: readonly CopyProof[];
   width?: number;
   height?: number;
   fps?: number;
