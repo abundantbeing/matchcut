@@ -14,6 +14,7 @@ export type QaOptions = {
   loudnessTarget?: number;
   requireAudio?: boolean;
   width?: number;
+  aspect?: string;
 };
 
 export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; detail: string };
@@ -21,6 +22,28 @@ export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; d
 export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[] };
 
 const MIN_MONO_PEAK = -50;
+
+const parseAspect = (value: string): readonly [bigint, bigint] | undefined => {
+  const m = /^([1-9]\d{0,8}):([1-9]\d{0,8})$/.exec(value);
+  return m ? [BigInt(m[1]), BigInt(m[2])] : undefined;
+};
+
+const aspectLabel = (w: bigint, h: bigint): string => {
+  let a = w, b = h;
+  while (b !== 0n) [a, b] = [b, a % b];
+  return `${w / a}:${h / a}`;
+};
+
+const verifyAspect = (info: ReturnType<typeof videoInfo>, requested: string, [x, y]: readonly [bigint, bigint]): Check => {
+  const { stream, width, height } = info;
+  const sar = stream.sample_aspect_ratio;
+  const pixels = !sar || sar === 'N/A' || sar === '0:1' ? [1n, 1n] : parseAspect(sar);
+  const rotation = stream.side_data_list?.find((s) => s.rotation !== undefined)?.rotation ?? Number(stream.tags?.rotate ?? 0);
+  if (!pixels || rotation % 90 !== 0) return { name: 'aspect', pass: false, detail: 'Cannot verify the display aspect with this pixel aspect or rotation metadata' };
+  let w = BigInt(width) * pixels[0], h = BigInt(height) * pixels[1];
+  if (rotation % 180 !== 0) [w, h] = [h, w];
+  return { name: 'aspect', pass: w * y === h * x, detail: `${aspectLabel(w, h)} display (${width}×${height} stored), expected ${requested}` };
+};
 
 const audioProblem = (file: string, audioStream: number, peak: number): string | undefined => {
   const mono = loudness(file, { audioStream, mono: true });
@@ -127,12 +150,16 @@ export const flatShare = (f: Uint8Array, w: number, h: number, block = 8, minLev
 };
 
 export const qa = (o: QaOptions): QaReport => {
+  const expected = o.aspect === undefined ? undefined : parseAspect(o.aspect);
+  if (o.aspect !== undefined && !expected) throw new Error('aspect must be width:height using positive integers, for example 16:9');
   const info = videoInfo(o.file);
   const w = o.width ?? 320;
   const h = Math.round((w * info.height) / info.width / 2) * 2;
   const frames = grayFrames(o.file, w, h);
   const fps = info.fps;
   const findings: QaFinding[] = [];
+  const aspect = expected ? verifyAspect(info, o.aspect!, expected) : undefined;
+  if (aspect && !aspect.pass) findings.push({ check: 'aspect', level: 'error', detail: aspect.detail });
   const t = (k: number) => +(k / fps).toFixed(2);
   const means = frames.map(mean);
 
@@ -248,5 +275,6 @@ export const qa = (o: QaOptions): QaReport => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
   });
+  if (aspect) checks.unshift(aspect);
   return { file: o.file, duration: info.duration, fps, checks, findings };
 };
