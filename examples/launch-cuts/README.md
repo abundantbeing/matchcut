@@ -1,4 +1,6 @@
-# Seven launch cuts
+# Launch cuts
+
+[Screening room: eleven more final cuts](screening/README.md) includes app features, product launches and motion studies.
 
 Pick a poster to open a full-length review with sound. Download the MP4 if your viewer shows a file page.
 These are fictional products. Each folder pairs an editable 60 fps beat plan with a small, runnable part
