@@ -33,6 +33,7 @@ Usage: matchcut <command> [options]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
+                             [--aspect W:H] require a displayed aspect ratio
                              [--require-audio] fail for missing or near-silent playback audio in mono
   master --video v.mp4       cover first, -14 LUFS, H.264 and a phone copy
          [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28 --allow-temp-score]
@@ -41,7 +42,7 @@ Docs: ${pkg.homepage}`;
 
 const argv = process.argv.slice(2);
 const command = argv[0];
-const rest = argv.slice(1);
+const rest = argv.slice(1).flatMap((arg) => command === 'qa' && arg.startsWith('--aspect=') ? ['--aspect', arg.slice('--aspect='.length)] : [arg]);
 const opt = (name, fallback) => {
   const i = rest.indexOf(`--${name}`);
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
@@ -339,8 +340,11 @@ const commands = {
   async qa() {
     const file = positional();
     if (!file) fail('give a video: matchcut qa film.mp4');
+    if (rest.filter((arg) => arg === '--aspect').length > 1) fail('give --aspect only once');
+    const aspect = opt('aspect');
+    if (flag('aspect') && aspect === undefined) fail('--aspect needs a ratio such as 16:9');
     const node = await load('node/index.js');
-    const r = node.qa({ file, requireAudio: flag('require-audio') });
+    const r = node.qa({ file, aspect, requireAudio: flag('require-audio') });
     if (flag('json')) console.log(JSON.stringify(r, null, 2));
     else {
       console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
