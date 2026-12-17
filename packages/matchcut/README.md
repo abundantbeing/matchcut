@@ -122,7 +122,7 @@ list of past films can steer away from.
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
 | `matchcut qa <video> [--require-audio] [--aspect 16:9]` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
-| `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
+| `matchcut master --video v.mp4` | optional cover (`--cover-mode poster` keeps frame zero), -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
 | `matchcut blender <scene.py> --out plates/hero` | renders a Blender scene built with the studio kit into a plate, a folder of frames, with `--size`, `--samples`, `--frames`, `--only` and `--force`; finds Blender on the PATH, `MATCHCUT_BLENDER`, or a Python with `bpy` |
 
 ## Prove essential copy at playback size

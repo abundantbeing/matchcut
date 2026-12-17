@@ -78,9 +78,9 @@ pass, paid production, or publication, stop at the relevant approval.
 
 ## Deliver
 
-- The master, 1920 x 1080 at 60 fps (`bt709`, `+faststart`) with the bespoke Cover photo embedded (`attached_pic`), and a 720p preview under 30 MB for phones and chat apps (also with embedded Cover photo).
-- The standalone 1920 x 1080 **Cover photo** PNG (`cover-16x9.png`) — mandatory for every video.
-- Square and vertical cuts for socials from the same timeline (move the camera targets; never squash).
+- The master at the requested native aspect and frame rate (`bt709`, `+faststart`), with the standalone cover embedded in poster mode if supported. Use 1920 x 1080 at 60 fps as the landscape default. Verify a smaller preview against the destination’s actual upload budget.
+- The standalone **Cover photo** PNG, composed for the film’s aspect.
+- If the brief calls for other ratios, recompose from the same timeline. Move the camera targets and reflow type; never squash.
 - A short GIF or WebP preview for READMEs when requested.
 - For a person finishing in their own editor: the letterbox spec. Canvas 1920 x 1080; a 2.39:1 picture is 1920 x 804 with 138 px bars top (y 0 to 138) and bottom (y 942 to 1080). Keep the bars through the cold open and open them on the match cut; the reel template retracts its own bars from `tl.json` `bars`.
 - If they post it: a short post in their own voice, the film attached, the link last.
@@ -88,7 +88,8 @@ pass, paid production, or publication, stop at the relevant approval.
 ## Rules
 
 - **The product is real.** Every product frame is a recording of the real code. Never a mock-up, a redrawn UI or someone's private account. Demo data comes from a throwaway profile the film seeds itself.
-- **Every video ships with a Cover photo.** Build a bespoke 1920 x 1080 `Cover` composition (brand mark, title, capability pills, and 3D-layered real UI cards), export it as a standalone PNG, embed it in every MP4 via `attached_pic`, and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming into the intro.
+- **Keep artwork separate from the opening shot.** Design a standalone cover around the subject. Embed it with
+  `master --cover-mode poster` without changing frame zero. Hold a cover in the edit only if it is an intentional shot.
 - **Change what the viewer sees, not just camera position.** Cut when a useful action, new information, or a stronger
   composition earns it. Hold still for a contact, result, or line of copy if stillness reads best. An unmotivated zoom
   does not add a beat.

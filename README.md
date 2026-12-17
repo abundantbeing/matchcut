@@ -58,7 +58,7 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
 `matchcut new` writes a film project: the beats in `film.json`, the brand in `brand.json` and the camera and worlds
 in `shots.mjs`. Add `--remotion` for a Remotion project instead. `matchcut brand` reads the real colours, fonts and
 mark from a repo or a site, `check` holds the film to the launch-film rules, `qa` checks every rendered frame, and
-`master` puts the cover first and sets the loudness for the platforms.
+`master` sets the delivery loudness. Use poster mode to attach cover art without delaying the first shot.
 
 ```bash
 npx matchcut new my-film
@@ -66,7 +66,7 @@ cd my-film && npm install
 npx matchcut brand ../my-app
 npm run check
 npm run render && npm run qa
-npx matchcut master --video out/film.mp4 --audio soundtrack.wav --cover out/frame-00015.png
+npx matchcut master --video out/film.mp4 --audio soundtrack.wav --cover out/frame-00015.png --cover-mode poster
 ```
 
 Start from an idea instead of a product, and the director plans an original film for it: two cards that change how

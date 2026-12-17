@@ -8,7 +8,7 @@ description: Use when a film is rendered and has to go out - mastering with a co
 ```sh
 npx matchcut sheet out/film.mp4 --every 0.5                       # every half second on one image
 npx matchcut qa out/film.mp4                                      # the frame checks
-npx matchcut master --video out/film.mp4 --audio score.wav --cover out/frame-00015.png --out out/film-x.mp4
+npx matchcut master --video out/film.mp4 --audio score.wav --cover out/frame-00015.png --cover-mode poster --out out/film-x.mp4
 npx matchcut qa out/film-x.mp4 --require-audio --aspect 16:9
 npx matchcut qa out/film-x-phone.mp4 --require-audio --aspect 16:9
 ```
@@ -17,9 +17,12 @@ Use the brief's ratio for both files, not the ratio reported by the encoder. For
 pass `--aspect 9:16`. This checks the displayed shape after pixel aspect and rotation. Play the decoded opening,
 the widest move and the lockup to catch letterboxing, stretched subjects or cut-off type inside a correct canvas.
 
-`master` puts the cover first (a 0.5 s hold and a 0.2 s fade into the film, the sound moved by the same hold),
-normalises the sound in two passes to -14 LUFS with a true peak under -1 dBTP, encodes H.264 High in BT.709, and
-makes a phone copy at 720p or below that is smaller than the master and under `--phone-mb` (28 by default).
+`--cover-mode poster` embeds the still without adding it to playback. Use it when the first shot already has a
+purpose. Keep the image as a separate file too: not every player or social app displays embedded artwork.
+Use `--cover-mode preroll` for a deliberate on-screen cover (the default with `--cover`: 0.5 s hold, 0.2 s fade,
+audio delayed by the hold). The master normalises sound in two passes to -14 LUFS with a true peak under -1
+dBTP, encodes H.264 High in BT.709, and makes a phone copy at 720p or below, smaller than the master and under
+`--phone-mb` (28 by default).
 Every step is measured and printed as a check: duration, codec, sound sync by cross-correlation, loudness, peak,
 phone size. A failed check exits with an error.
 
