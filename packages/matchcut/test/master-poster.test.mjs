@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as node from '../dist/node/index.js';
 
 const tools = node.has('ffmpeg') && node.has('ffprobe');
@@ -53,8 +54,29 @@ test('poster mode embeds artwork without replacing frame zero or moving the soun
 });
 
 test('poster mode rejects incompatible preroll options', () => {
-  const args = { video: new URL('../../../package.json', import.meta.url).pathname, out: 'unused.mp4' };
+  const args = { video: fileURLToPath(new URL('../../../package.json', import.meta.url)), out: 'unused.mp4' };
   assert.throws(() => node.master({ ...args, coverMode: 'poster' }), /poster needs --cover/);
   assert.throws(() => node.master({ ...args, cover: args.video, coverMode: 'poster', hold: 0 }), /apply only to preroll/);
   assert.throws(() => node.master({ ...args, coverMode: 'other' }), /must be poster or preroll/);
+});
+
+
+test('master CLI accepts a poster for a vertical export and rejects missing mode values', { skip: !tools }, (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-poster-cli-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const bin = new URL('../bin/matchcut.mjs', import.meta.url);
+  const video = path.join(dir, 'vertical.mp4');
+  const cover = path.join(dir, 'cover.png');
+  const out = path.join(dir, 'out.mp4');
+  const run = (...args) => spawnSync(process.execPath, [fileURLToPath(bin), 'master', '--video', video, ...args],
+    { encoding: 'utf8' });
+  assert.equal(ff('-f', 'lavfi', '-i', 'testsrc2=size=180x320:rate=30:duration=1', video).status, 0);
+  assert.equal(ff('-f', 'lavfi', '-i', 'color=yellow:s=180x320', '-frames:v', '1', cover).status, 0);
+  const bad = run('--cover-mode', '--no-phone');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /needs poster or preroll/);
+  const good = run('--cover', cover, '--cover-mode=poster', '--no-phone', '--out', out);
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.ok(node.qa({ file: out, aspect: '9:16' }).checks.find((c) => c.name === 'aspect')?.pass);
+  assert.ok(node.probe(out).streams.some((s) => s.disposition?.attached_pic));
 });

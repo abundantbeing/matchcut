@@ -35,14 +35,17 @@ Usage: matchcut <command> [options]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
                              [--aspect W:H] require a displayed aspect ratio
                              [--require-audio] fail for missing or near-silent playback audio in mono
-  master --video v.mp4       cover first, -14 LUFS, H.264 and a phone copy
-         [--audio a.wav --cover c.png --out film-x.mp4 --hold 0.5 --fade 0.2 --phone-mb 28 --allow-temp-score]
+  master --video v.mp4       -14 LUFS, H.264 and a phone copy, with an optional cover
+         [--audio a.wav --cover c.png --cover-mode poster|preroll --out film-x.mp4]
+         [--hold 0.5 --fade 0.2 --phone-mb 28 --allow-temp-score]
 
 Docs: ${pkg.homepage}`;
 
 const argv = process.argv.slice(2);
 const command = argv[0];
-const rest = argv.slice(1).flatMap((arg) => command === 'qa' && arg.startsWith('--aspect=') ? ['--aspect', arg.slice('--aspect='.length)] : [arg]);
+const inlineOption = command === 'qa' ? '--aspect' : command === 'master' ? '--cover-mode' : null;
+const rest = argv.slice(1).flatMap((arg) => inlineOption && arg.startsWith(inlineOption + '=')
+  ? [inlineOption, arg.slice(inlineOption.length + 1)] : [arg]);
 const opt = (name, fallback) => {
   const i = rest.indexOf(`--${name}`);
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
@@ -378,13 +381,23 @@ const commands = {
     const node = await load('node/index.js');
     const video = opt('video');
     if (!video) fail('give --video');
+    if (rest.filter((arg) => arg === '--cover-mode').length > 1) fail('--cover-mode can be given only once');
+    const coverMode = opt('cover-mode');
+    if (flag('cover-mode') && !coverMode) fail('--cover-mode needs poster or preroll');
+    const timing = (name) => {
+      if (!flag(name)) return undefined;
+      const value = Number(opt(name));
+      if (!Number.isFinite(value) || value < 0) fail(`--${name} needs a nonnegative duration`);
+      return value;
+    };
     const r = node.master({
       video,
       audio: opt('audio'),
       cover: opt('cover'),
+      coverMode,
       out: opt('out', video.replace(/\.[^.]+$/, '') + '-x.mp4'),
-      hold: Number(opt('hold', 0.5)),
-      fade: Number(opt('fade', 0.2)),
+      hold: timing('hold'),
+      fade: timing('fade'),
       phoneMb: Number(opt('phone-mb', 28)),
       phone: flag('no-phone') ? false : undefined,
       allowTempScore: flag('allow-temp-score'),
