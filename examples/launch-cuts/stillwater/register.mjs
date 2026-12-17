@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 
-export const aperture={x:0,y:87,width:400,height:225}
+import {art} from './label.mjs'
+
+export const aperture={x:0,y:art.y+art.h/2,width:art.w,height:art.h}
 export const smooth=x=>x<=0?0:x>=1?1:x*x*x*(10+x*(6*x-15))
 export const register=(frame,format={w:1920,h:1080})=>{
   const {w,h}=format
   const settle=smooth((frame-958)/166)
   const drift=smooth((frame-1100)/350)
-  const s=Math.exp(Math.log(4.8)+(Math.log(1.165)-Math.log(4.8))*settle)
+  const s=Math.exp(Math.log(1920/art.w)+(Math.log(1.165)-Math.log(1920/art.w))*settle)
   const x=960+(430+25*drift)*settle
   const y=540+(75-8*drift)*settle
   const pageScale=Math.min(w/1920,h/1080)
