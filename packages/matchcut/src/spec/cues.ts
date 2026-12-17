@@ -15,7 +15,8 @@ export const MOVING_TRANSITIONS: readonly TransitionKind[] = ['zoom', 'shape', '
 
 export const MAX_WHOOSHES = 2;
 
-export const RISER_FRAMES_MAX = 90;
+export const RISER_SECONDS_MAX = 3;
+export const RISER_FRAMES_MAX = 30 * RISER_SECONDS_MAX;
 
 export const LOCKUP_DELAY = 0.4;
 
@@ -48,7 +49,7 @@ export const cuesFromFilm = (spec: FilmSpec, o: CueOptions = {}): CueFile => {
     if (k === 0) cue.drop = at;
     events.push({ f: at, kind: 'hit', weight: k === 0 ? 1.5 : 1, id: `hero:${b.id}` });
     if (b.start >= 2) {
-      const dur = Math.min(RISER_FRAMES_MAX, at);
+      const dur = Math.min(toFrames(spec, RISER_SECONDS_MAX), at);
       events.push({ f: at - dur, kind: 'riser', weight: 1, dur, apexFrac: 1, id: `build:${b.id}` });
     }
   });
