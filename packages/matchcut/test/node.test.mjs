@@ -35,6 +35,8 @@ test('renderScene keeps brand colours exact through the encode', { skip: !hasFfm
   const out = path.join(dir, 'colour.mp4');
   const brand = mc.mergeBrand({ colors: { bg: '#c01020' } });
   await node.renderScene({ width: 64, height: 64, frames: 2, look: { look: 'smooth' }, brand, post: false, draw: () => {} }, { out });
+  const { color_range, color_space, color_transfer, color_primaries } = node.videoInfo(out).stream;
+  assert.deepEqual([color_range, color_space, color_transfer, color_primaries], ['tv', 'bt709', 'bt709', 'bt709']);
   const px = spawnSync('ffmpeg', ['-v', 'error', '-i', out, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']).stdout;
   const want = [0xc0, 0x10, 0x20];
   for (let k = 0; k < 3; k += 1) assert.ok(Math.abs(px[k] - want[k]) <= 4, `channel ${k}: ${px[k]} vs ${want[k]}`);
