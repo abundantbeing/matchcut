@@ -330,7 +330,14 @@ export const textAudit = async (scene: Auditable, o: TextAuditOptions = {}): Pro
 };
 
 export const textSheet = async (scene: Auditable, report: TextReport, out: string, o: { columns?: number; width?: number; limit?: number } = {}): Promise<string | null> => {
-  const shown = [...new Map(report.findings.filter((f) => f.kind !== 'small').map((f) => [Math.round((f.from + f.to) / 2 / 4) * 4, f])).values()].slice(0, o.limit ?? 12);
+  const byFrame = new Map<number, TextFinding>();
+  for (const f of report.findings.filter((f) => f.kind !== 'small')) {
+    const key = f.kind === 'copy' ? f.from : Math.round((f.from + f.to) / 2 / 4) * 4;
+    const prev = byFrame.get(key);
+    if (prev?.kind === 'copy') byFrame.set(key, { ...prev, texts: [...prev.texts, ...f.texts] });
+    else byFrame.set(key, f);
+  }
+  const shown = [...byFrame.values()].slice(0, o.limit ?? 12);
   if (!shown.length) return null;
   const napi = await nodeCanvas();
   const width = scene.width ?? 1920;
