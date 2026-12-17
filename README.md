@@ -202,9 +202,8 @@ Brief your agent like a director:
 
 Click a preview for the full film with sound; the MP4s are attached to the [v0.1.0 release](https://github.com/abundantbeing/matchcut/releases/tag/v0.1.0).
 
-[**Four more launch cuts with sound**](examples/launch-cuts): open a travel tray, compare two shaded walks,
-swap a stamp roller or turn vector art into stickers. Each review includes an editable beat plan and a small
-part of the production you can run.
+[**Seven launch cuts with sound**](examples/launch-cuts), from an ink spot and tabletop gear to working
+software features. Each review includes an editable beat plan and a small production proof you can run.
 
 ## Licence
 

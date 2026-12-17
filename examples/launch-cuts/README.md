@@ -1,4 +1,4 @@
-# Four launch cuts
+# Seven launch cuts
 
 Pick a poster to open a full-length review with sound. Download the MP4 if your viewer shows a file page.
 These are fictional products. Each folder pairs an editable 60 fps beat plan with a small, runnable part
@@ -9,6 +9,12 @@ of the production. The 480p reviews play at 30 fps. Use seconds to compare them 
 | [**Tern**](tern/film.json) · 22.50 s · 96 BPM. Follow the clasp from a corner detail to a tray that packs flat. | [**Shadepath**](shadepath/film.json) · 24 s · 100 BPM. See what three extra minutes buy on the walk to the quay. |
 | [![Rillo pattern roller](rillo/poster.webp)](rillo/review.mp4?raw=true) | [![Peel Press sticker sheet](peel-press/poster.webp)](peel-press/review.mp4?raw=true) |
 | [**Rillo**](rillo/film.json) · 25.60 s · 112.5 BPM. Watch the red roller leave and the blue one take its place. | [**Peel Press**](peel-press/film.json) · 27.73 s · 112.5 BPM. Track one tiger from an editable border to a notebook. |
+
+| [![Splitline kart comparison](splitline/poster.webp)](splitline/review.mp4?raw=true) | [![Stillwater ink and ocean](stillwater/poster.webp)](stillwater/review.mp4?raw=true) | [![Rota gears and rosette](rota/poster.webp)](rota/review.mp4?raw=true) |
+| --- | --- | --- |
+| [**Splitline**](splitline/film.json) · 25 s. Trace a 0.42 s faster lap to the sector that changed it. | [**Stillwater**](stillwater/film.json) · 24 s. An ink stroke turns into an ocean print and returns to the bottle. | [**Rota**](rota/film.json) · 24 s. Two gears draw one rosette in two colors. |
+
+[First-cut notes](first-cut-notes.md) separate problems the export needed fixed from decisions about style and pacing.
 
 ## Adapt an edit
 
