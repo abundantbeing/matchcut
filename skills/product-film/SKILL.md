@@ -55,6 +55,21 @@ Working examples: `examples/fragrance` (a 25 s launch: glass, amber liquid and g
    end on the hero frame with a slow push and the lockup.
 8. **Check** with `matchcut frames` at each title's entrance and settle, then render, `sheet` and `qa`.
 
+## Check printed artwork on the object
+
+A label or printed mark is part of the object, not screen text. Use the actual front panel or the projected
+surface as its boundary. Place the design inside the intended printable area with visible breathing room at
+the shoulders, glass edges and base. A label that wraps should change its shape, shading and foreshortening
+with the surface. Keep light and occlusion continuous across the seam; a front-on card with its own perspective
+or lighting does not become a label just because its pixels stay inside the silhouette.
+
+Before the full render, compare the label's drawn outer edge and its internal artwork with the printable
+surface in the widest view, tightest detail and closing hero. When the shot moves, also inspect both sides
+of the closest approach to an edge. In a repeatable scene, test projected containment and minimum margins,
+centering and a deliberate out-of-bounds case. Test the actual label before clipping; an oversized image
+hidden by its clip can still be wrong. Separately inspect the same frames in the decoded export at full size.
+Matching the label artwork across a transition is a different check and does not prove it fits the object.
+
 ## Titles
 
 `mc.title(ctx, frame, text, options)` draws crisp type in a shot's `overlay`, after the grade, so it stays sharp.
