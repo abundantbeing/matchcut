@@ -16,7 +16,7 @@ export const has = (bin: string): boolean => {
 
 export const ffmpeg = (args: readonly string[]) => run('ffmpeg', ['-y', '-hide_banner', '-v', 'error', ...args]);
 
-export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number; disposition?: { default?: number } };
+export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; sample_aspect_ratio?: string; tags?: { rotate?: string }; side_data_list?: { rotation?: number }[]; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number; disposition?: { default?: number } };
 
 export type Probe = { streams: Stream[]; format: { duration: string; size: string; bit_rate?: string } };
 
