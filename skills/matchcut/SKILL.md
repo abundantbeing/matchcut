@@ -36,7 +36,7 @@ cut like a trailer, with its own music.
 | Film | Length | Made from | Skills |
 |---|---|---|---|
 | **Motion film** | 20 to 45 s | code only: worlds, the name, the logo, the feature as motion graphics | `brand-kit`, `motion`, `score`, `deliver` |
-| **Product reel** | 15 to 45 s | a title intro made in code, then the real product (the demo film) | `ui-reel`, `score` |
+| **Product reel** | 15 to 45 s | the real product doing the thing, then how it works | `ui-reel`, `score` |
 | **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | `keyframes`, `clip-prompts`, `ui-reel`, `score` |
 | **Story short** | 10 to 30 s | generated shots only (a teaser, a mascot moment) | `keyframes`, `clip-prompts`, `score` |
 
@@ -60,17 +60,17 @@ be posted, and whether there is a cast or a mascot.
    | 55 to 65 s | A payoff on the beat (all the tiers, all the results, the before and after) |
    | 65 to 74 s | End card: the name, the install line or URL, one true fact |
 
-   A product reel has no generated pictures: it opens on a title intro made in code (`intro` in `tl.json`): dots
-   land as the product's wordmark, a cut line splits it, and the dots swirl into the product's first shape as its own
-   entrance takes over. Then its best moment.
+   For a product reel, open on a real result or the action that creates it. Cut wide enough to understand
+   the object, then follow one change through to its consequence. Use a coded intro (`intro` in `tl.json`)
+   only when it leads the eye straight into that action. Save the before picture for a comparison.
 3. **Stills** (`keyframes`): the style approved on the first image (and a line-up first if people appear), then one shot
    per message.
 4. **Record the product** (`ui-reel`) while stills generate. The first take opens on the hero object at the size
    and place the last generated frame leaves it.
 5. **Clips** (`clip-prompts`): one self-contained prompt per clip, generated at the model's shortest useful length
    and trimmed in the edit.
-6. **Score** (`score`): written to the same timeline, a stop before the match cut, effects on clicks and cuts, the
-   heroes on the beat with a hit and a tail each, everything else free to breathe.
+6. **Score** (`score`): choose the visible contacts that deserve a sound. Let the music carry the other
+   cuts. Leave room around the clearest product sound, especially if it sells the action by itself.
 7. **Cut** in Remotion with the reel template (the cold open goes in `tl.json` `opening`, the bars in `bars`, optional 3D staging, camera-tracked spotlights, and kinetic punch-cards via `MotionKit.tsx`), or render the product section on its own and let the person join it to their cold open in their editor (ask which before the last render). Build the bespoke 1920 x 1080 **Cover photo** (`Cover.tsx` / `npm run cover`) and embed it into every exported MP4 (`npm run embed`) so social feeds, chat apps, and file browsers show a crafted poster before play.
 8. **Check & polish (two passes minimum)**: a storyboard of every take, `npm run check`, a contact sheet of the render, and full-size stills at every key beat and join (catching cropped text, misaligned spotlights, overlapping HUDs, or dead holds). Fix every visual or sync flaw, re-render, and re-check on the final file. Ask the five questions in `references/moves.md` again of what was rendered, and measure the finished render with `measure.py` (in `score`: every hero lands its hit, 12 to 16 dB of peak-to-loudness, a pace that suits the film) and `earshot critique` when available, then deliver.
 
