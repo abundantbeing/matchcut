@@ -48,6 +48,9 @@ export const barSeconds = (spec: FilmSpec): number | null => (spec.bpm ? ((spec.
 
 export const toFrames = (spec: FilmSpec, seconds: number): number => Math.round(seconds * spec.fps);
 
+export const beatFrameCount = (spec: FilmSpec, beat: Beat): number =>
+  Math.max(1, toFrames(spec, beat.start + beat.duration) - toFrames(spec, beat.start));
+
 export const formatOf = (spec: FilmSpec) => FORMATS[spec.format];
 
 export const platformsOf = (spec: FilmSpec) => spec.platforms.map((p) => PLATFORMS[p]);
@@ -55,14 +58,13 @@ export const platformsOf = (spec: FilmSpec) => spec.platforms.map((p) => PLATFOR
 export type BeatAt = { beat: Beat; index: number; local: number; frames: number; progress: number };
 
 export const beatAt = (spec: FilmSpec, frame: number): BeatAt => {
-  const t = frame / spec.fps;
   const beats = [...spec.beats].sort((a, b) => a.start - b.start);
   if (!beats.length) throw new Error(`matchcut: "${spec.title}" has no beats`);
   let index = 0;
-  for (let k = 0; k < beats.length; k += 1) if (beats[k].start <= t + 1e-9) index = k;
+  for (let k = 0; k < beats.length; k += 1) if (toFrames(spec, beats[k].start) <= frame) index = k;
   const beat = beats[index];
   const start = toFrames(spec, beat.start);
-  const frames = Math.max(1, toFrames(spec, beat.duration));
+  const frames = beatFrameCount(spec, beat);
   const local = frame - start;
   return { beat, index, local, frames, progress: Math.min(1, Math.max(0, local / frames)) };
 };
