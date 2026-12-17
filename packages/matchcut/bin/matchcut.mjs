@@ -31,7 +31,7 @@ Usage: matchcut <command> [options]
   text <scene.mjs>           read every line of type: overlaps, text off the frame, too small for a phone  [--every 4 --out text.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
-  sheet <video>              contact sheet  [--out sheet.png --every 1 --columns 6]
+  sheet <video>              decoded contact sheet  [--out sheet.png --every 1 | --at 0,0.8,3] [--columns 6]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
                              [--aspect W:H] require a displayed aspect ratio
                              [--require-audio] fail for missing or near-silent playback audio in mono
@@ -336,8 +336,18 @@ const commands = {
     const file = positional();
     if (!file) fail('give a video: matchcut sheet film.mp4');
     const node = await load('node/index.js');
-    const r = node.contactSheet({ file, out: opt('out', file.replace(/\.[^.]+$/, '') + '-sheet.png'), every: Number(opt('every', 1)), columns: opt('columns') ? Number(opt('columns')) : undefined });
-    console.log(`${r.out}: ${r.frames} frames`);
+    const raw = opt('at');
+    const at = raw?.split(',').map((value) => value.trim() ? Number(value) : NaN);
+    if (flag('at') && !at) fail('--at needs comma-separated seconds');
+    if (at && flag('every')) fail('use either --at or --every');
+    const r = node.contactSheet({
+      file,
+      out: opt('out', file.replace(/\.[^.]+$/, '') + '-sheet.png'),
+      every: Number(opt('every', 1)),
+      columns: opt('columns') ? Number(opt('columns')) : undefined,
+      at,
+    });
+    console.log(`${r.out}: ${r.frames} frames${at ? ` (${at.join(', ')} s)` : ''}`);
   },
 
   async qa() {
