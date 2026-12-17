@@ -19,16 +19,18 @@ You cannot hear. Never say a track or a sound fits without a measurement behind 
 ## A. Real music and recorded sound
 
 1. **Write the cue sheet.** `matchcut cues film.mjs --out cues.json` reads the beats and the edit: the acts, a
-   whoosh on each moving transition (zoom, shape, whip; two at most), a hit on every hero beat with a riser into
-   the first one (the drop), and a bell on the lockup 0.4 s after the brand lands. Frames, weights and pan are in
-   the file. It is the brief for the music and the sound, and what `earshot timeline --cues` checks sync against.
+   whoosh on up to two moving transitions (zoom, shape, whip), a hit on each hero beat, a rise of up to
+   three seconds for each hero starting at least two seconds in, and a bell 0.4 s into a branded close.
+   Treat these as candidates. Keep the cues you choose in the sheet that `earshot timeline --cues` checks.
 2. **Music.** A track the person owns or licenses for this use: a library they subscribe to, a commissioned piece,
    or a song from B. Pick by the film's mood and pace in their words, then fit the cut to the music, never the
    music to the cut (B, step 4 shows how with `song_fit.py`). Note the licence next to the file and keep licensed
    audio out of public repos.
-3. **Sound design.** Recorded foley for every cue: clicks, keys, whooshes, hits, the lockup bell. Public-domain or
-   licensed libraries; name each source. Put each sound on its frame from `cues.json`: hits on the attack, whooshes
-   peaking at the join, the bell on the lockup with the music opening up under it.
+3. **Sound design.** Pick the sound that explains the change on screen. For a clasp, line up the attack
+   with first contact, then give the snap room in the arrangement. If the clasp already lands on a snare, try
+   replacing that snare before stacking another hit. Keep a source and licence for each recording.
+   Compare the same six seconds with contact sounds alone and with the full mix at matched loudness.
+   Remove any sweep that hides the contact or suggests motion the picture never makes.
 4. **Choose and check by measurement.** With `earshot` installed: rank candidates against a description, find the
    clean trim, and run `realness` on each trim (reject "likely code-synthesized"); `timeline` and `sheet` the
    mix against `cues.json`, then `critique` it against professional launch films. Without it, say plainly that the
