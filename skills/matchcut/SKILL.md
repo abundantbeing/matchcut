@@ -6,9 +6,9 @@ description: Use when making any short video for a software product or project -
 # matchcut
 
 A matchcut film earns attention with a picture, then proves itself with the real thing. The signature move: one
-object from a generated story (a card, a key, a message, a badge) lands flat to camera, and the next frame is
-the same object alive in the real product. Everything after is real footage, recorded so every frame is smooth,
-cut like a trailer, with its own music.
+object from a generated story can land flat to camera and cut to the same object alive in a real product.
+Use that move when the connection earns it. A feature reel, physical product film, or brand piece does not
+need a generated cold open to be a Match Cut film.
 
 | Part | Skill |
 |---|---|
@@ -26,7 +26,7 @@ cut like a trailer, with its own music.
 | They have | Make |
 |---|---|
 | a repo and nothing else | a motion film; the brand from `brand-kit`, the music from `score` |
-| a running product | a product reel, opened and closed with motion shots |
+| a running product | a product reel; open on proof, close on the result or next action |
 | an image or video model | a matchcut film, or a motion film whose cold open is generated |
 | a song | any film, cut to the song with `score` |
 | footage or screenshots | a product reel; screenshots can also go through a look as a motion shot |
@@ -40,17 +40,19 @@ cut like a trailer, with its own music.
 | **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | `keyframes`, `clip-prompts`, `ui-reel`, `score` |
 | **Story short** | 10 to 30 s | generated shots only (a teaser, a mascot moment) | `keyframes`, `clip-prompts`, `score` |
 
-Ask at most three questions, and only if the product, the film or the length is missing: what it is, where it will
-be posted, and whether there is a cast or a mascot.
+A brief with a clear subject is enough to start. Make a complete private first cut from it using the
+`editor` skill; state assumptions about format and length instead of making them approval gates. Ask
+only when a missing fact changes the work materially or requires permission. For a requested board-only
+pass, paid production, or publication, stop at the relevant approval.
 
 ## The run
 
 1. **Find the hero object.** One thing that exists in the product and could exist in a story. Render or screenshot
    the real one at full size, front and back if it has two. The film is built around this object.
-2. **Write the beats** in one short message and get a yes. Offer a move for each beat from `references/moves.md`,
+2. **Write the beats** on the working board. Share for approval only in board-first mode or when a decision
+   needs permission. Pick a move for each beat from `references/moves.md`,
    name the 3 to 5 **heroes** (the moments that land exactly on the music with the biggest sounds: usually the match
-   cut, the payoff and the end card), and answer its five questions in a line each before sending. For a matchcut
-   film:
+   cut, the payoff and the end card), and answer its five questions on the board. One possible structure for a long story-to-product film:
 
    | Time | Beat |
    |---|---|
@@ -63,8 +65,8 @@ be posted, and whether there is a cast or a mascot.
    For a product reel, open on a real result or the action that creates it. Cut wide enough to understand
    the object, then follow one change through to its consequence. Use a coded intro (`intro` in `tl.json`)
    only when it leads the eye straight into that action. Save the before picture for a comparison.
-3. **Stills** (`keyframes`): the style approved on the first image (and a line-up first if people appear), then one shot
-   per message.
+3. **Stills** (`keyframes`): set the style on the first image and keep a lineup if people appear. Use approved brand
+   and identity references when provided.
 4. **Record the product** (`ui-reel`) while stills generate. The first take opens on the hero object at the size
    and place the last generated frame leaves it.
 5. **Clips** (`clip-prompts`): one self-contained prompt per clip, generated at the model's shortest useful length
@@ -87,7 +89,9 @@ be posted, and whether there is a cast or a mascot.
 
 - **The product is real.** Every product frame is a recording of the real code. Never a mock-up, a redrawn UI or someone's private account. Demo data comes from a throwaway profile the film seeds itself.
 - **Every video ships with a Cover photo.** Build a bespoke 1920 x 1080 `Cover` composition (brand mark, title, capability pills, and 3D-layered real UI cards), export it as a standalone PNG, embed it in every MP4 via `attached_pic`, and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming into the intro.
-- **Keep visual velocity high (3 to 5 seconds).** Something meaningful moves, changes, or escalates every 3 to 5 seconds; never leave a dead static hold, and never stop moving between beats (continuous subtle camera drift, exponential landings with long tails, log-space zooms).
+- **Change what the viewer sees, not just camera position.** Cut when a useful action, new information, or a stronger
+  composition earns it. Hold still for a contact, result, or line of copy if stillness reads best. An unmotivated zoom
+  does not add a beat.
 - **Never waste screen time on obvious defaults.** Do not showcase assumed table-stakes behaviors (such as light/dark theme switching or basic theme matching) unless theming is the core product. Spend those seconds going deep on the flagship features that actually make viewers lean in.
 - **People and characters.** A real person becomes a character only with their consent, from their own public avatar. A licensed character (a famous mascot) becomes an original lookalike; say why.
 - **Every film gets its own music.** New key, tempo and instruments each time.

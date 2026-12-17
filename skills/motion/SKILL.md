@@ -37,8 +37,9 @@ npm run check && npm run render && npm run sheet && npm run qa
    walkthrough, follow `references/concept-to-film.md`: draw cards with `npx matchcut direct concept.json`, write
    beats as actions with a subject each, let the director plan the camera and the joins, and score every join with
    `npx matchcut joins` (`references/joins.md`) across a few seeds before the full render.
-5. **Write the beats** in `film.json` and get a yes on them before building: cover, hook by 3 s, brand by 5 s,
-   the reveal (a hero), the feature doing its job, proof if there is any, the end on a URL or a command. Copy is
+5. **Write the beats** in `film.json`. Set the first image around the most legible action or evidence, then
+   arrange reveal, proof, and close to fit the brief. If this is an approval-first board, stop there; otherwise
+   render the cut. Use a URL or command only when there is a real one. Copy is
    nine words or fewer per line and gets 1 s per 3 words plus half a second. When a reveal or a join hides
    part of the line, mark `"copyWindow": [24, 75]` on the beat using the actual local frames: the first clear
    frame and the first no longer clear. That example counts 24 through 74. Without it the whole beat counts.
