@@ -16,7 +16,7 @@ export const has = (bin: string): boolean => {
 
 export const ffmpeg = (args: readonly string[]) => run('ffmpeg', ['-y', '-hide_banner', '-v', 'error', ...args]);
 
-export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; sample_aspect_ratio?: string; tags?: { rotate?: string }; side_data_list?: { rotation?: number }[]; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number; disposition?: { default?: number } };
+export type Stream = { codec_type: string; codec_name: string; width?: number; height?: number; sample_aspect_ratio?: string; tags?: { rotate?: string }; side_data_list?: { rotation?: number }[]; r_frame_rate?: string; pix_fmt?: string; profile?: string; sample_rate?: string; channels?: number; disposition?: { default?: number; attached_pic?: number } };
 
 export type Probe = { streams: Stream[]; format: { duration: string; size: string; bit_rate?: string } };
 
@@ -24,7 +24,7 @@ export const probe = (file: string): Probe => JSON.parse(run('ffprobe', ['-v', '
 
 export const videoInfo = (file: string) => {
   const p = probe(file);
-  const v = p.streams.find((s) => s.codec_type === 'video');
+  const v = p.streams.find((s) => s.codec_type === 'video' && !s.disposition?.attached_pic);
   if (!v || !v.width || !v.height) throw new ToolError(`${file} has no video stream`);
   const [n, d] = (v.r_frame_rate ?? '30/1').split('/').map(Number);
   return { width: v.width, height: v.height, fps: n / (d || 1), duration: Number(p.format.duration), audio: p.streams.some((s) => s.codec_type === 'audio'), stream: v, probe: p };

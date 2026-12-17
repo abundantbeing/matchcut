@@ -54,7 +54,7 @@ const audioProblem = (file: string, audioStream: number, peak: number): string |
 };
 
 const grayFrames = (file: string, w: number, h: number): Uint8Array[] => {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-map', '0:V:0', '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
   if (r.error || r.status !== 0) throw new Error(`ffmpeg could not decode ${file}`);
   const buf = r.stdout as Buffer;
   const size = w * h;
