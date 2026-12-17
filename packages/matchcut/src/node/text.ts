@@ -3,12 +3,12 @@ import path from 'node:path';
 import { paintingTexture } from '../canvas.js';
 import { createStage, renderFrame } from '../render/stage.js';
 import { TYPE_RATIOS } from '../ui/ui.js';
-import { nodeCanvas, type SceneModule } from './render.js';
+import { nodeCanvas, type CopyProof, type SceneModule } from './render.js';
 
 export type TextBox = { text: string; font: string; size: number; scale: number; x0: number; y0: number; x1: number; y1: number; alpha: number };
 
 export type TextFinding = {
-  kind: 'overlap' | 'off-frame' | 'small';
+  kind: 'overlap' | 'off-frame' | 'small' | 'copy';
   level: 'error' | 'warn';
   from: number;
   to: number;
@@ -259,6 +259,23 @@ export const groupHits = (hits: readonly Hit[], every: number, holdFrames: numbe
   return findings.sort((p, q) => (p.level === q.level ? p.from - q.from : p.level === 'error' ? -1 : 1));
 };
 
+const verifyCopy = (p: CopyProof, boxes: TextBox[], ink: WeakMap<TextBox, Ink>, width: number, height: number): TextFinding[] => {
+  const fail = (note: string): TextFinding[] => [{ kind: 'copy', level: 'error', from: p.frame, to: p.frame, texts: [p.text], note: `"${p.text}": ${note}` }];
+  const matches = boxes.filter((b) => b.text === p.text);
+  if (matches.length !== 1) return fail(`expected one measurable fillText call on the final canvas, found ${matches.length}. Check the frame by eye.`);
+  const box = matches[0];
+  const m = ink.get(box);
+  if (!m || m.squeezed) return fail('cannot verify compressed type. Draw the line at its final size.');
+  const safe = p.safe ?? { x: 0, y: 0, w: width, h: height };
+  const scaled = m.height * p.previewWidth / width;
+  const issues: string[] = [];
+  if (m.clipped || box.x0 < safe.x || box.y0 < safe.y || box.x1 > safe.x + safe.w || box.y1 > safe.y + safe.h) issues.push('ink clipped or outside the safe area');
+  if (!(scaled >= p.minInkHeight)) issues.push(`${scaled.toFixed(2)} px ink at ${p.previewWidth} px wide, need ${p.minInkHeight} px`);
+  if (p.minTrackingEm !== undefined && (m.tracking === undefined || m.tracking + 1e-9 < p.minTrackingEm))
+    issues.push(`tracking ${m.tracking === undefined ? 'unknown' : m.tracking.toFixed(3) + ' em'}, need at least ${p.minTrackingEm} em`);
+  return issues.length ? fail(issues.join('; ')) : [];
+};
+
 type Auditable = SceneModule & { windowAt?: (frame: number) => unknown; overlay?: (ctx: CanvasRenderingContext2D, frame: number) => void };
 
 export const textAudit = async (scene: Auditable, o: TextAuditOptions = {}): Promise<TextReport> => {
@@ -270,12 +287,31 @@ export const textAudit = async (scene: Auditable, o: TextAuditOptions = {}): Pro
   const every = Math.max(1, Math.round(o.every ?? 4));
   const canvas = napi.createCanvas(width, height);
   const ctx = canvas.getContext('2d');
-  const probe = probeText(ctx as unknown as Probe);
+  const proofs = scene.copyProof === undefined ? [] : scene.copyProof;
+  if (!Array.isArray(proofs)) throw new Error('matchcut: copyProof must be an array.');
+  const ink = new WeakMap<TextBox, Ink>();
+  const probe = observeText(ctx as unknown as Probe, proofs.length ? ink : undefined);
+  const errors: TextFinding[] = [];
   const frames: number[] = [];
   const boxes = new Map<number, TextBox[]>();
   const hits: Hit[] = [];
-  for (let frame = o.from ?? 0; frame < Math.min(o.to ?? scene.frames, scene.frames); frame += every) {
-    if (scene.windowAt?.(frame)) continue;
+  const from = o.from ?? 0;
+  const to = Math.min(o.to ?? scene.frames, scene.frames);
+  const samples = new Set<number>();
+  for (let frame = from; frame < to; frame += every) if (!scene.windowAt?.(frame)) samples.add(frame);
+  const atFrame = new Map<number, CopyProof[]>();
+  for (const p of proofs) {
+    if (!p) throw new Error('matchcut: expected a copyProof entry.');
+    const b = p.safe ?? { x: 0, y: 0, w: width, h: height };
+    if (!Number.isInteger(p.frame) || p.frame < 0 || p.frame >= scene.frames || typeof p.text !== 'string' || !p.text.trim() ||
+        ![p.previewWidth, p.minInkHeight, b.w, b.h].every((v) => Number.isFinite(v) && v > 0) ||
+        !(Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= 0 && b.y >= 0 && b.x + b.w <= width && b.y + b.h <= height) ||
+        (p.minTrackingEm !== undefined && !Number.isFinite(p.minTrackingEm)))
+      throw new Error('matchcut: copyProof needs a frame in the film, text, positive previewWidth and minInkHeight, finite tracking and a safe area inside the frame.');
+    if (p.frame >= from && p.frame < to) atFrame.set(p.frame, [...(atFrame.get(p.frame) ?? []), p]);
+  }
+  const requested = new Set([...samples, ...atFrame.keys()]);
+  for (const frame of [...requested].sort((a, b) => a - b)) {
     probe.reset();
     if (scene.paint) scene.paint(ctx, frame);
     else {
@@ -287,9 +323,10 @@ export const textAudit = async (scene: Auditable, o: TextAuditOptions = {}): Pro
     const runs = textRuns(probe.boxes);
     frames.push(frame);
     boxes.set(frame, runs);
-    hits.push(...textHits(runs, frame, width, height));
+    if (samples.has(frame)) hits.push(...textHits(runs, frame, width, height));
+    for (const p of atFrame.get(frame) ?? []) errors.push(...verifyCopy(p, probe.boxes, ink, width, height));
   }
-  return { frames, findings: groupHits(hits, every, Math.round((o.hold ?? TEXT_HOLD_SECONDS) * fps)), boxes };
+  return { frames, findings: [...errors, ...groupHits(hits, every, Math.round((o.hold ?? TEXT_HOLD_SECONDS) * fps))], boxes };
 };
 
 export const textSheet = async (scene: Auditable, report: TextReport, out: string, o: { columns?: number; width?: number; limit?: number } = {}): Promise<string | null> => {
