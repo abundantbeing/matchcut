@@ -24,6 +24,8 @@ export const TEXT_MIN_ALPHA = 0.35;
 export const TEXT_OVERLAP_SHARE = 0.1;
 export const TEXT_HOLD_SECONDS = 0.5;
 
+type Ink = { height: number; tracking?: number; clipped: boolean; squeezed: boolean };
+
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Matrix = { a: number; b: number; c: number; d: number; e: number; f: number };
 type Probe = Record<string, unknown> & {
@@ -32,7 +34,7 @@ type Probe = Record<string, unknown> & {
   globalCompositeOperation: string;
   fillStyle: unknown;
   getTransform(): Matrix;
-  measureText(t: string): { actualBoundingBoxLeft: number; actualBoundingBoxRight: number; actualBoundingBoxAscent: number; actualBoundingBoxDescent: number };
+  measureText(t: string): { width?: number; actualBoundingBoxLeft: number; actualBoundingBoxRight: number; actualBoundingBoxAscent: number; actualBoundingBoxDescent: number };
 };
 
 const EVERYWHERE: Rect = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
@@ -59,7 +61,12 @@ const alphaOf = (style: unknown): number => {
 
 const sizeOf = (font: string): number => Number(font.match(/([\d.]+)px/)?.[1] ?? 10);
 
-export const probeText = (ctx: Probe): { boxes: TextBox[]; reset(): void } => {
+const trackingEm = (ctx: Probe): number | undefined => {
+  const match = String(ctx.letterSpacing).match(/^(-?(?:\d+\.?\d*|\.\d+))(px|em)$/);
+  return match ? Number(match[1]) / (match[2] === 'px' ? sizeOf(ctx.font) : 1) : undefined;
+};
+
+const observeText = (ctx: Probe, ink?: WeakMap<TextBox, Ink>): { boxes: TextBox[]; reset(): void } => {
   const boxes: TextBox[] = [];
   let clip = EVERYWHERE;
   const stack: Rect[] = [];
@@ -118,7 +125,7 @@ export const probeText = (ctx: Probe): { boxes: TextBox[]; reset(): void } => {
   wrap('fillRect', (x, y, w, h) => {
     if (opaque()) cover(through(ctx.getTransform(), [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]));
   });
-  const record = (text: unknown, x: number, y: number) => {
+  const record = (text: unknown, x: number, y: number, maxWidth: unknown) => {
     if (paintingTexture() || typeof text !== 'string' || !text.trim()) return;
     const alpha = ctx.globalAlpha * alphaOf(ctx.fillStyle);
     if (alpha < TEXT_MIN_ALPHA) return;
@@ -132,12 +139,20 @@ export const probeText = (ctx: Probe): { boxes: TextBox[]; reset(): void } => {
     ]);
     const seen = intersect(full, clip);
     if (area(seen) < 0.5 * area(full)) return;
-    const scale = Math.sqrt(Math.abs(t.a * t.d - t.b * t.c));
-    boxes.push({ text, font: ctx.font, size: sizeOf(ctx.font) * scale, scale, ...seen, alpha });
+    const determinant = Math.abs(t.a * t.d - t.b * t.c);
+    const scale = Math.sqrt(determinant);
+    const line = { text, font: ctx.font, size: sizeOf(ctx.font) * scale, scale, ...seen, alpha };
+    boxes.push(line);
+    if (ink) ink.set(line, {
+      height: (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * determinant / Math.hypot(t.a, t.b),
+      tracking: trackingEm(ctx),
+      clipped: area(seen) < area(full),
+      squeezed: typeof maxWidth === 'number' && (m.width === undefined || maxWidth < m.width),
+    });
   };
   const fill = ctx.fillText as (...a: unknown[]) => unknown;
   ctx.fillText = function (this: unknown, ...a: unknown[]) {
-    record(a[0], a[1] as number, a[2] as number);
+    record(a[0], a[1] as number, a[2] as number, a[3]);
     return fill.apply(this, a);
   };
   return {
@@ -150,6 +165,8 @@ export const probeText = (ctx: Probe): { boxes: TextBox[]; reset(): void } => {
     },
   };
 };
+
+export const probeText = (ctx: Probe) => observeText(ctx);
 
 const sameLine = (p: TextBox, q: TextBox): boolean => {
   const h = Math.min(p.y1 - p.y0, q.y1 - q.y0);
