@@ -41,9 +41,12 @@ for (const name of examples) {
     const [video] = picture;
     const [audio] = sound;
     assert.equal(video.codec_name, 'h264');
-    assert.equal(video.display_aspect_ratio, '16:9');
+    const expected = mc.FORMATS[film.format];
+    const [dw, dh] = video.display_aspect_ratio.split(':').map(Number);
+    assert.equal(dw * expected.height, dh * expected.width);
     assert.equal(video.avg_frame_rate, '30/1');
-    assert.ok(video.height >= 450 && video.height <= 480);
+    const shortEdge = Math.min(video.height, video.width);
+    assert.ok(shortEdge >= 450 && shortEdge <= 480);
     assert.equal(audio.codec_name, 'aac');
     assert.equal(audio.channels, 2);
     assert.ok(Math.abs(Number(video.duration) - duration) <= 1 / 30);
