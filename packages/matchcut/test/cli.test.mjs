@@ -203,3 +203,27 @@ for (const [result, color, status, levels] of [
     assert.match(text.stdout, status === 1 ? /^FAIL  cover-first/m : /^pass  cover-first/m);
   });
 }
+
+test('text --json checks declared frames between samples and distinguishes image-only frames from copy', (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mc-copy-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'film.mjs');
+  writeFileSync(file, `export default {
+    width: 640, height: 360, frames: 4,
+    copyProof: [1, 2, 3].map(frame => ({ frame, text: 'Print', previewWidth: 360, minInkHeight: 12 })),
+    paint(ctx, frame) {
+      ctx.font = '44px "Space Grotesk"';
+      if (frame === 1) ctx.fillText('Print', 100, 100);
+      if (frame === 2) ctx.fillText('Print', 100, 100, 30);
+    }
+  }`);
+  const pass = cli('text', file, '--json', '--to', '2');
+  assert.equal(pass.status, 0, pass.stderr);
+  assert.deepEqual(JSON.parse(pass.stdout), []);
+  const fail = cli('text', file, '--json');
+  assert.equal(fail.status, 1, fail.stderr);
+  const findings = JSON.parse(fail.stdout);
+  assert.deepEqual(findings.map((f) => [f.kind, f.level, f.from]), [['copy', 'error', 2], ['copy', 'error', 3]]);
+  assert.match(findings[0].note, /compressed/);
+  assert.match(findings[1].note, /found 0/);
+});
