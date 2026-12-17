@@ -1,6 +1,6 @@
 import { checkBrand } from '../brand/brand.js';
 import { accented } from '../ui/caption.js';
-import { barSeconds, filmLength, toFrames, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
+import { barSeconds, beatFrameCount, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
 import { FORMATS, PLATFORMS } from './platforms.js';
 
 export type Level = 'error' | 'warn';
@@ -91,7 +91,7 @@ export const RULES: Record<string, Rule> = {
         if (b.duration < need) out.push({ rule: 'copy-length', level: 'error', message: `"${b.copy}" needs ${need.toFixed(1)} s to read but gets ${b.duration.toFixed(1)} s.`, beat: b.id });
         return out;
       }
-      const frames = Math.max(1, toFrames(s, b.duration));
+      const frames = beatFrameCount(s, b);
       if (!withinBeat(range, frames)) {
         out.push({ rule: 'copy-length', level: 'error', message: `Set copyWindow to [start, end] in whole local frames with 0 <= start < end <= ${frames}. The end is exclusive.`, beat: b.id });
         return out;
