@@ -39,7 +39,9 @@ phone size. A failed check exits with an error.
 ## Before saying it is done
 
 - Watch the contact sheet of the shipped file, and the cover, every hero frame and the end at full size.
-- `qa` passes on the shipped file, not only on the render.
+- `qa` passes on the shipped file, not only on the render. For a known render length, also pass `--frames N`
+  for the expected number of picture frames at the output frame rate. A full music track or attached poster
+  can hide a truncated picture if you check only the MP4’s overall duration.
 - For a scored film, use `--require-audio` on both exports. It checks that the playback track survives a mono
   fold-down. Play the decoded files too: listen for the first hit, each cut and the last note. An audible click
   can pass the peak check even if the music is absent. Leave the flag off for a deliberately silent loop.
