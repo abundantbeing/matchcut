@@ -1,0 +1,103 @@
+{
+  "title": "Tern / Empty your pockets",
+  "claim": "A travel valet tray that packs flat.",
+  "fps": 60,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "bpm": 96,
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "clasp",
+      "kind": "hook",
+      "start": 0,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "dolly",
+      "showsBrand": true,
+      "out": "continue",
+      "carries": "The second snap hits in the wide. A continuous tracking move clears space for the hook as the last hinged wing rises."
+    },
+    {
+      "id": "pockets",
+      "kind": "reveal",
+      "start": 2.5,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "crane",
+      "copy": "Empty your pockets.",
+      "copyWindow": [
+        32,
+        150
+      ],
+      "out": "shape",
+      "carries": "The stamped wing visible in the wide tray fills the close view before the card covers it."
+    },
+    {
+      "id": "check-in",
+      "kind": "feature",
+      "start": 5,
+      "duration": 3.125,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "match",
+      "carries": "The polished grip carries its gold tone into the brass key."
+    },
+    {
+      "id": "brass",
+      "kind": "proof",
+      "start": 8.125,
+      "duration": 3.125,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "cut",
+      "carries": "A downbeat cuts from the ivory case to the collection."
+    },
+    {
+      "id": "rest",
+      "kind": "proof",
+      "start": 11.25,
+      "duration": 3.75,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "continue",
+      "carries": "Stay on the same take as the four objects clear the tray and the camera passes overhead."
+    },
+    {
+      "id": "flat",
+      "kind": "proof",
+      "start": 15,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "continue",
+      "carries": "Stay on the same take through the fold and the slide into the sleeve."
+    },
+    {
+      "id": "pack",
+      "kind": "proof",
+      "start": 17.5,
+      "duration": 2.2,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "cut",
+      "carries": "The sleeve settles. A straight cut returns to a full tray."
+    },
+    {
+      "id": "tern",
+      "kind": "cta",
+      "start": 19.7,
+      "duration": 2.8,
+      "look": "smooth",
+      "camera": "dolly",
+      "showsBrand": true,
+      "copy": "TERN The fold-flat valet tray.",
+      "copyWindow": [
+        32,
+        168
+      ]
+    }
+  ]
+}
