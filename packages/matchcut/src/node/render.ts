@@ -88,7 +88,7 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   const ff = spawn('ffmpeg', [
     '-y', '-hide_banner', '-v', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf ?? 14), '-pix_fmt', 'yuv420p', '-color_range', 'tv',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', o.out,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
