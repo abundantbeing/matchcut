@@ -53,6 +53,17 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
   and headroom, every sound starting on its frame, and a trailer voiceover if you want one. A code-made band exists
   to time a rough cut, and `master` refuses to ship it.
 
+## Watch what Match Cut makes
+
+Three different jobs, three finished films. Click a preview for the full MP4 with sound.
+
+| Product launch | Feature launch | Developer tool |
+| --- | --- | --- |
+| [![Tern fold-flat tray](examples/launch-cuts/tern/poster.webp)](examples/launch-cuts/tern/review.mp4?raw=true) | [![Splitline lap-time comparison](examples/launch-cuts/splitline/poster.webp)](examples/launch-cuts/splitline/review.mp4?raw=true) | [![Isofold contour lines](docs/media/isofold-preview.webp)](examples/launch-cuts/screening/isofold/review.mp4?raw=true) |
+| **Tern** · Follow a tray from clasp to fold. | **Splitline** · See where a faster lap earns its time. | **Isofold** · Turn an elevation CSV into a contour map. |
+
+**[Explore all 18 films](examples/launch-cuts)** · Seven include editable beat plans and runnable production examples.
+
 ## Start a film in code
 
 `matchcut new` writes a film project: the beats in `film.json`, the brand in `brand.json` and the camera and worlds
@@ -202,8 +213,8 @@ Brief your agent like a director:
 
 Click a preview for the full film with sound; the MP4s are attached to the [v0.1.0 release](https://github.com/abundantbeing/matchcut/releases/tag/v0.1.0).
 
-[**Seven launch cuts with sound**](examples/launch-cuts), from an ink spot and tabletop gear to working
-software features. Each review includes an editable beat plan and a small production proof you can run.
+[**All 18 launch cuts with sound**](examples/launch-cuts), with editable beat plans and production examples
+for seven of the films.
 
 ## Licence
 
