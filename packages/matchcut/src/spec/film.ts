@@ -2,7 +2,9 @@ import type { Brand } from '../brand/brand.js';
 import type { LookSpec } from '../looks/index.js';
 import { FORMATS, PLATFORMS, type FormatName, type PlatformName } from './platforms.js';
 
-export type BeatKind = 'cover' | 'hook' | 'problem' | 'reveal' | 'feature' | 'proof' | 'brand' | 'cta' | 'end' | 'transition';
+export const BEAT_KINDS = ['cover', 'hook', 'problem', 'reveal', 'feature', 'proof', 'brand', 'cta', 'end', 'transition'] as const;
+
+export type BeatKind = (typeof BEAT_KINDS)[number];
 
 export const TRANSITION_KINDS = ['cut', 'continue', 'iris', 'shape', 'zoom', 'glyph', 'wipe', 'whip', 'dissolve', 'smash', 'shockwave', 'shatter', 'warp', 'match', 'glitch', 'burn'] as const;
 

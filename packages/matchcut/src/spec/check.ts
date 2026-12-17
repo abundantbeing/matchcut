@@ -1,6 +1,6 @@
 import { checkBrand } from '../brand/brand.js';
 import { accented } from '../ui/caption.js';
-import { barSeconds, beatFrameCount, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
+import { barSeconds, BEAT_KINDS, beatFrameCount, filmLength, TRANSITION_KINDS, type Beat, type FilmSpec } from './film.js';
 import { FORMATS, PLATFORMS } from './platforms.js';
 
 export type Level = 'error' | 'warn';
@@ -41,6 +41,8 @@ export const RULES: Record<string, Rule> = {
     for (const b of s.beats) {
       if (ids.has(b.id)) out.push({ rule: 'spec-shape', level: 'error', message: `Beat id "${b.id}" is used twice.`, beat: b.id });
       ids.add(b.id);
+      if (!BEAT_KINDS.includes(b.kind))
+        out.push({ rule: 'spec-shape', level: 'error', message: `Unknown beat kind "${b.kind}". Use one of ${BEAT_KINDS.join(', ')}.`, beat: b.id });
       if (!(b.duration > 0)) out.push({ rule: 'spec-shape', level: 'error', message: 'Beat duration must be positive.', beat: b.id });
       if (b.start < 0) out.push({ rule: 'spec-shape', level: 'error', message: 'Beat starts before zero.', beat: b.id });
     }
