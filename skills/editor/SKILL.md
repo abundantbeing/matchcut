@@ -49,6 +49,10 @@ a few lines and ask only for what the work cannot go on without.
 5. Test the order with stills before building motion: render each plate as a few test frames
    (`blender --only`), then `matchcut board film.mjs --audio track.wav`.
 
+For a launch or feature update, play the first six seconds muted at the intended feed size. Pause at 0, 1
+and 3 seconds. Can you point to the product, the action and what changed? If the first clear answer is later,
+try cutting straight to that shot. Keep the opening and closing decisions separate when comparing edits.
+
 ## The board
 
 `matchcut board` holds one still per shot for exactly that shot's length, with the shot's name and timecode
@@ -82,8 +86,9 @@ For each line or graphic decide where the eye starts, what must stay readable, a
 cut. Set its start and end, timing, easing and **reading hold**: at least the time to read it twice, about 0.3 s
 per word plus 0.5 s. Watch the phone copy muted, at phone size: any line read twice because it moved is fixed.
 Run `npx matchcut text film.mjs` on every cut: no line may sit on another line or hang off the frame, and its list
-of small lines says what a phone cannot read. Keep type and product picture as separate layers so either can change
-alone.
+of small lines flags what to inspect on a phone. For essential canvas text, add a `copyProof` on the first
+and last clear frame of the hold. These use absolute frame numbers; `copyWindow` uses frames within the beat
+and excludes its end. Check a decoded frame too: an overlay can cover text after it was drawn.
 
 ## Notes rounds
 
