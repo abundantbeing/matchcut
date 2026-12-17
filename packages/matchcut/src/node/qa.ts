@@ -15,6 +15,7 @@ export type QaOptions = {
   requireAudio?: boolean;
   width?: number;
   aspect?: string;
+  frames?: number;
 };
 
 export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; detail: string };
@@ -53,8 +54,8 @@ const audioProblem = (file: string, audioStream: number, peak: number): string |
   return `Playback track is ${level} in mono. Check the mix level and channel polarity.`;
 };
 
-const grayFrames = (file: string, w: number, h: number): Uint8Array[] => {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-map', '0:V:0', '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+const grayFrames = (file: string, w: number, h: number, exact: boolean): Uint8Array[] => {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-i', file, '-map', '0:V:0', '-vf', `scale=${w}:${h}:flags=area,format=gray`, ...(exact ? ['-fps_mode', 'passthrough'] : []), '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
   if (r.error || r.status !== 0) throw new Error(`ffmpeg could not decode ${file}`);
   const buf = r.stdout as Buffer;
   const size = w * h;
@@ -152,14 +153,21 @@ export const flatShare = (f: Uint8Array, w: number, h: number, block = 8, minLev
 export const qa = (o: QaOptions): QaReport => {
   const expected = o.aspect === undefined ? undefined : parseAspect(o.aspect);
   if (o.aspect !== undefined && !expected) throw new Error('aspect must be width:height using positive integers, for example 16:9');
+  if (o.frames !== undefined && (!Number.isSafeInteger(o.frames) || o.frames < 1))
+    throw new Error('frames must be a positive whole number');
   const info = videoInfo(o.file);
   const w = o.width ?? 320;
   const h = Math.round((w * info.height) / info.width / 2) * 2;
-  const frames = grayFrames(o.file, w, h);
+  const frames = grayFrames(o.file, w, h, o.frames !== undefined);
   const fps = info.fps;
   const findings: QaFinding[] = [];
   const aspect = expected ? verifyAspect(info, o.aspect!, expected) : undefined;
   if (aspect && !aspect.pass) findings.push({ check: 'aspect', level: 'error', detail: aspect.detail });
+  const count = o.frames === undefined ? undefined : {
+    name: 'frames', pass: frames.length === o.frames,
+    detail: `${frames.length} decoded picture frames, expected ${o.frames}`,
+  };
+  if (count && !count.pass) findings.push({ check: 'frames', level: 'error', detail: count.detail });
   const t = (k: number) => +(k / fps).toFixed(2);
   const means = frames.map(mean);
 
@@ -276,5 +284,6 @@ export const qa = (o: QaOptions): QaReport => {
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
   });
   if (aspect) checks.unshift(aspect);
+  if (count) checks.unshift(count);
   return { file: o.file, duration: info.duration, fps, checks, findings };
 };

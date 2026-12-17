@@ -34,6 +34,7 @@ Usage: matchcut <command> [options]
   sheet <video>              decoded contact sheet  [--out sheet.png --every 1 | --at 0,0.8,3] [--columns 6]
   qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
                              [--aspect W:H] require a displayed aspect ratio
+                             [--frames N] require exactly N decoded picture frames
                              [--require-audio] fail for missing or near-silent playback audio in mono
   master --video v.mp4       -14 LUFS, H.264 and a phone copy, with an optional cover
          [--audio a.wav --cover c.png --cover-mode poster|preroll --out film-x.mp4]
@@ -357,7 +358,8 @@ const commands = {
     const aspect = opt('aspect');
     if (flag('aspect') && aspect === undefined) fail('--aspect needs a ratio such as 16:9');
     const node = await load('node/index.js');
-    const r = node.qa({ file, aspect, requireAudio: flag('require-audio') });
+    const frames = flag('frames') ? Number(opt('frames')) : undefined;
+    const r = node.qa({ file, aspect, frames, requireAudio: flag('require-audio') });
     if (flag('json')) console.log(JSON.stringify(r, null, 2));
     else {
       console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
