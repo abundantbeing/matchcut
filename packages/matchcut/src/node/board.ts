@@ -41,7 +41,7 @@ export const renderBoard = async (scene: Edit, o: BoardOptions): Promise<{ out: 
   const sound = o.audio ? ['-i', o.audio, '-map', '0:v', '-map', '1:a', '-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : [];
   const ff = spawn('ffmpeg', [
     '-y', '-hide_banner', '-v', 'error', ...video, ...sound,
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(o.crf ?? 20), '-pix_fmt', 'yuv420p',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', o.out,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
