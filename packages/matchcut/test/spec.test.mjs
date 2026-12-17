@@ -216,3 +216,15 @@ test('a rounded beat does not lend a reading window a frame from the next shot',
   assert.deepEqual(check(97), []);
   assert.match(check(98)[0].message, /end <= 97/);
 });
+
+test('JSON beats must have a role with a defined score energy', () => {
+  for (const kind of ['payoff', undefined]) {
+    const s = good();
+    s.beats[2].kind = kind;
+    const issues = mc.checkFilm(s, ['spec-shape']);
+    assert.equal(issues.length, 1);
+    assert.equal(issues[0].level, 'error');
+    assert.equal(issues[0].beat, 'reveal');
+    assert.match(issues[0].message, /Unknown beat kind.*reveal.*proof/);
+  }
+});
