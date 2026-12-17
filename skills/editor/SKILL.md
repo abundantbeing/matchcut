@@ -70,6 +70,26 @@ Every playable film is a cut: `cuts/v01/`, `cuts/v02/` and so on, each holding t
 the shot list, the cue sheet and a `notes.md` of what changed and why. Never overwrite a cut. The person can
 always be shown the last two side by side.
 
+## What counts as a good first cut
+
+The first cut is continuous picture and sound with a clear opening and an intentional ending. It is not a
+storyboard with music or a rough cut that leaves basic readability and sync for the person giving notes.
+
+- For a **feature**, show the result or the interaction that creates it, not a menu tour.
+- For a **physical product**, show what changes in the material or mechanism. Use a wide enough shot to
+  connect the action and result before the close detail.
+- For a **brand or story film**, open on the image, gesture or contrast that expresses the idea. It does
+  not need feature copy, a product UI, or a rapid montage.
+
+Review the first playable export muted at feed size, then with the mix. Compare music plus effects against
+effects alone over the same six to eight seconds when the score may be fighting a physical action. Keep the
+version that best directs attention. Silence, room tone and space around a contact are useful choices.
+Check the decoded export for format, framing, sound and readable text; report any review you could not do.
+
+For a new example, preserve that first playable file separately. In its short notes, record the time to first
+cut, which parts needed manual work, what failed a basic check, and which later changes were taste decisions.
+Use the failure to improve a reusable check or default, not to make every edit the same.
+
 ## Log what is usable
 
 Renders and generations fail in parts. Before re-rendering a plate or asking for a paid generation, read the log.
