@@ -187,3 +187,32 @@ test('a riser truncates at film start without moving its landing', () => {
     assert.equal(riser.dur, c.cue.drop);
   }
 });
+
+test('cue, beat and sequence clocks agree on rounded cuts', async () => {
+  const { beatFrames } = await import('../dist/remotion/film.js');
+  for (const fps of [24000 / 1001, 24, 30, 60, 120]) {
+    const starts = [0, 0.625, 1.25, 4.266667, 5.866667, 8.533333];
+    const beats = starts.slice(0, -1).map((start, k) => ({
+      id: String(k), start, duration: starts[k + 1] - start, kind: 'feature',
+    }));
+    const spec = { ...good(), fps, beats };
+    const { acts } = mc.cuesFromFilm(spec);
+    for (const b of beats) {
+      const { from, dur } = acts[b.id];
+      assert.deepEqual(beatFrames(spec, b.id), { from, durationInFrames: dur });
+      const first = mc.beatAt(spec, from);
+      assert.equal(first.beat.id, b.id);
+      assert.equal(first.local, 0);
+      assert.equal(first.frames, dur);
+      assert.equal(mc.beatAt(spec, from + dur - 1).local, dur - 1);
+    }
+  }
+});
+
+test('a rounded beat does not lend a reading window a frame from the next shot', () => {
+  const spec = { ...good(), fps: 60 };
+  const b = { id: 'proof', start: 0.625, duration: 1.625, kind: 'proof', copy: 'Ready' };
+  const check = (end) => mc.checkFilm({ ...spec, beats: [{ ...b, copyWindow: [0, end] }] }, ['copy-length']);
+  assert.deepEqual(check(97), []);
+  assert.match(check(98)[0].message, /end <= 97/);
+});
