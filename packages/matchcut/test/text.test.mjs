@@ -96,3 +96,57 @@ test('lines under small size are summed up once as a warning', async () => {
   assert.equal(small[0].level, 'warn');
   assert.deepEqual(small[0].texts, ['9:00 to 10:00', '10:00 to 11:00']);
 });
+
+const proof = { frame: 5, text: 'CHANGE', previewWidth: 360, minInkHeight: 12 };
+const inspect = async (overlay, p = proof, options = {}, layout = {}) =>
+  (await node.textAudit({ ...scene(overlay, { frames: 10 }), ...layout, copyProof: [p] }, options)).findings.filter((f) => f.kind === 'copy');
+
+test('ink height at delivery width is not nominal font size or canvas height', async () => {
+  const draw = (ctx) => say(ctx, proof.text, 10, 100, 24);
+  assert.deepEqual(await inspect(draw, proof, {}, { width: 360, height: 640 }), []);
+  const [short] = await inspect(draw);
+  assert.equal(short.level, 'error');
+  assert.match(short.note, /px ink at 360 px wide, need 12 px/);
+  assert.deepEqual(await inspect(draw, { ...proof, previewWidth: 640 }), []);
+  const [squeezed] = await inspect((ctx) => {
+    ctx.scale(2, 0.4);
+    say(ctx, proof.text, 10, 140, 40);
+  });
+  assert.match(squeezed.note, /px ink/);
+});
+
+test('each layout chooses a safe area and tracking budget for the actual line', async () => {
+  const draw = (ctx) => {
+    ctx.letterSpacing = '-2px';
+    say(ctx, proof.text, 80, 90, 40);
+  };
+  assert.deepEqual(await inspect(draw), []);
+  const [f] = await inspect(draw, { ...proof, minTrackingEm: -0.02, safe: { x: 90, y: 0, w: 500, h: H } });
+  assert.match(f.note, /safe area/);
+  assert.match(f.note, /tracking -0.050 em/);
+  assert.deepEqual(await inspect(draw, { ...proof, minTrackingEm: -0.05 }), []);
+  const [clipped] = await inspect((ctx) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(100, 0, 360, H);
+    ctx.clip();
+    draw(ctx);
+    ctx.restore();
+  });
+  assert.match(clipped.note, /clipped/);
+});
+
+test('named proofs run at the exact requested frames, never silently passing skipped or flattened lines', async () => {
+  const absent = () => {};
+  const [missing] = await inspect(absent, proof, { every: 8 }, { windowAt: () => true });
+  assert.equal(missing.from, proof.frame);
+  assert.match(missing.note, /found 0/);
+  assert.deepEqual(await inspect(absent, proof, { to: proof.frame }), []);
+  const [duplicate] = await inspect((ctx) => {
+    say(ctx, proof.text, 70, 60);
+    say(ctx, proof.text, 70, 200);
+  });
+  assert.match(duplicate.note, /found 2/);
+  for (const invalid of [{ frame: 10 }, { previewWidth: 0 }, { minInkHeight: NaN }, { safe: { x: 1, y: 0, w: W, h: H } }])
+    await assert.rejects(inspect(absent, { ...proof, ...invalid }), /copyProof/);
+});
