@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mc } from './helpers.mjs';
 
-const examples = [['tern', 1350], ['shadepath', 1440], ['rillo', 1536], ['peel-press', 1664]];
+const examples = [['tern', 1350], ['shadepath', 1440], ['rillo', 1536], ['peel-press', 1664], ['splitline', 1500], ['stillwater', 1440], ['rota', 1440]];
 
 for (const [name, frames] of examples) {
   test(name + ' holds every shot from the first cue through the last local frame', () => {

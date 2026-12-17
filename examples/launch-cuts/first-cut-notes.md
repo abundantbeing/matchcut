@@ -10,6 +10,12 @@ from subjective edits. The time to first cut is an observation from these runs, 
 | Stillwater | The front lip did not occlude the nib correctly, a printed descriptor was covered, and the whale tail exited before it could be read. One render also stopped at frame 748 with a full-length soundtrack. | Let the ink line turn into the early wave; keep the whale as the later payoff. Leave room for the pen and water sounds. |
 | Rota | The opening cropped the drafting ring, the wordmark overlapped the sheet, and stowed pens crowded a gear. | Start with the shared board, move in on pen contact, and maintain the same physical set through the swap. |
 
+| Cut | First scored playback | Verified final |
+| --- | ---: | ---: |
+| Splitline | 6:10 | 9:55 |
+| Stillwater | 6:05 | 11:10 |
+| Rota | About 9 min | About 12 min |
+
 ## Rerun what matters
 
 ```sh
