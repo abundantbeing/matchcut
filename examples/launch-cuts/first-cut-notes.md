@@ -22,13 +22,17 @@ from subjective edits. The time to first cut is an observation from these runs, 
 node examples/launch-cuts/splitline/visibility.mjs
 node examples/launch-cuts/splitline/splits.mjs
 node examples/launch-cuts/stillwater/register.mjs
+node examples/launch-cuts/stillwater/label.mjs
+node examples/launch-cuts/stillwater/decoded-fit.mjs examples/launch-cuts/stillwater/review.mp4
 node examples/launch-cuts/rota/rosette.mjs
 ```
 
 Splitline’s expected raster tests the actual exported headline in a known place, not text in general.
 It failed on the first cut at frame 9 and clears the 80% shape-overlap requirement throughout 2.2 s in the
-review. Stillwater's registration check keeps the feature scene aligned with the printed label during the
-transition. Rota's check recomputes where pen and paper meet from the gear ratios. These are models or tests
+review. Stillwater separates transition registration from physical fit: the print needs clear margins on the
+paper, and the paper has to follow the projected glass. The prior flat rectangle failed 58 of 120 pixel probes.
+The fitted label clears all 120 in the opening, pullback and end card. Rota's check recomputes where pen and
+paper meet from the gear ratios. These are models or tests
 of the individual films, not reasons to use the same style, timing, hook, or typography in another project.
 
 Compare a new cut's actual export against what its brief promises. Read the opening at feed size, with sound
