@@ -166,3 +166,24 @@ test('a cue sheet marks the moves, the first hero hit and the lockup for real so
   assert.equal(riser.apexFrac, 1);
   assert.ok(c.events.every((e, k, all) => k === 0 || all[k - 1].f <= e.f), 'events are in time order');
 });
+
+test('riser duration holds in seconds across delivery frame rates', () => {
+  for (const fps of [12, 24000 / 1001, 24, 30, 60, 120]) {
+    const s = { ...good(), fps };
+    const c = mc.cuesFromFilm(s);
+    const riser = c.events.find((e) => e.id === 'build:reveal');
+    assert.equal(riser.dur, mc.toFrames(s, 3));
+    assert.equal(riser.f + riser.dur, c.cue.drop);
+  }
+});
+
+test('a riser truncates at film start without moving its landing', () => {
+  for (const fps of [24, 30, 60]) {
+    const s = { ...good(), fps };
+    s.beats[2].start = 2.25;
+    const c = mc.cuesFromFilm(s);
+    const riser = c.events.find((e) => e.id === 'build:reveal');
+    assert.equal(riser.f, 0);
+    assert.equal(riser.dur, c.cue.drop);
+  }
+});
