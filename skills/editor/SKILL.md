@@ -85,6 +85,10 @@ Review the first playable export muted at feed size, then with the mix. Compare 
 effects alone over the same six to eight seconds when the score may be fighting a physical action. Keep the
 version that best directs attention. Silence, room tone and space around a contact are useful choices.
 Check the decoded export for format, framing, sound and readable text; report any review you could not do.
+For a result label or a physical overlap, sample the actual displayed frames at and around the event, not
+just the beat boundary. For example, `matchcut sheet cut.mp4 --at 0,0.3,0.8,1.5,3 --columns 3` decodes
+the opening in that order. Compare it with the scene board: type can be geometrically within bounds
+and still disappear under a mask, and a moving object can intersect its foreground only between cuts.
 
 For a new example, preserve that first playable file separately. In its short notes, record the time to first
 cut, which parts needed manual work, what failed a basic check, and which later changes were taste decisions.
