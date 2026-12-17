@@ -47,6 +47,9 @@ export function safeX(y){
  return -Infinity
 }
 
+export const faceMargin=([x,y])=>Math.min(safeX(y-8)-Math.abs(x),safeX(y+8)-Math.abs(x),y-glass[0][0],glass.at(-1)[0]-y)
+export const paperBoundary=bend=>roundedPoints(stock).map(([x,y])=>mount(x,y,bend))
+
 const dist=(a,b,p)=>{
  const x=b[0]-a[0],y=b[1]-a[1],t=Math.min(1,Math.max(0,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y)))
  return Math.hypot(a[0]+x*t-p[0],a[1]+y*t-p[1])
@@ -55,14 +58,14 @@ const dist=(a,b,p)=>{
 export function fit({panel=stock,print=art,bend=1,shift=[0,0]}={}){
  const b=roundedPoints(panel).map(([x,y])=>mount(x+shift[0],y+shift[1],bend))
  const a=roundedPoints(print).map(([x,y])=>mount(x+shift[0],y+shift[1],bend))
- const clearance=Math.min(...b.map(([x,y])=>Math.min(safeX(y-8)-Math.abs(x),safeX(y+8)-Math.abs(x),y-glass[0][0],glass.at(-1)[0]-y)))
+ const clearance=Math.min(...b.map(faceMargin))
  const artworkInset=Math.min(...a.map(p=>Math.min(...b.map((q,i)=>dist(q,b[(i+1)%b.length],p)))))
  const rectsValid=print.x>panel.x&&print.x+print.w<panel.x+panel.w&&print.y>panel.y&&print.y+print.h<panel.y+panel.h
  return {clearance,artworkInset,pass:clearance>=14&&artworkInset>=20&&rectsValid}
 }
 
 const check=()=>{
- const sweep=[.65,.7,.75,.80,.85,.9,.95,1].map(bend=>fit({bend}))
+ const sweep=[.4,.5,.6,.7,.8,.9,1].map(bend=>fit({bend}))
  assert(sweep.every(x=>x.pass),JSON.stringify(sweep))
  const old=fit({panel:{x:-218,y:-111,w:436,h:360,r:11},print:{x:-200,y:-25.5,w:400,h:225,r:0},bend:0})
  const slipped=fit({shift:[53,-28]})
