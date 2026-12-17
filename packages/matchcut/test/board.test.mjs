@@ -26,6 +26,8 @@ test('renderBoard holds one still per shot for exactly the length of the film an
   const r = await node.renderBoard(scene(), { out });
   const count = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out], { encoding: 'utf8' }).stdout.trim();
   assert.equal(Number(count), 20);
+  const { color_range, color_space, color_transfer, color_primaries } = node.videoInfo(out).stream;
+  assert.deepEqual([color_range, color_space, color_transfer, color_primaries], ['tv', 'bt709', 'bt709', 'bt709']);
   const table = readFileSync(r.list, 'utf8');
   assert.match(table, /\| 1 \| tease \| 0:00.00 \| 0:01.20 \| 1.20 \| 6 \|/);
   assert.match(table, /\| 2 \| hero \| 0:01.20 \| 0:02.00 \| 0.80 \| 16 \|/);
