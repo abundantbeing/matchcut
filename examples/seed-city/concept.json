@@ -1,0 +1,17 @@
+{
+  "title": "Everything starts small",
+  "claim": "Everything starts small",
+  "prompt": "a city grows from a single seed",
+  "look": "dither",
+  "duration": 11,
+  "format": "landscape",
+  "platforms": ["site"],
+  "beats": [
+    { "id": "seed", "action": "calm", "idea": "one point of light on an empty plain", "kind": "cover", "showsBrand": true, "subject": "seed" },
+    { "id": "roots", "action": "tension", "idea": "streets of light run out from the seed like roots", "subject": "seed" },
+    { "id": "rise", "action": "impact", "idea": "towers punch up out of the ground all at once" },
+    { "id": "sprawl", "action": "travel", "idea": "flying low between the towers as they keep growing", "subject": "city" },
+    { "id": "skyline", "action": "reveal", "idea": "from high above, the whole city glows in the shape it grew from", "subject": "city" },
+    { "id": "line", "action": "lockup", "idea": "the city drops away to the line", "copy": "Everything starts small", "kind": "end" }
+  ]
+}

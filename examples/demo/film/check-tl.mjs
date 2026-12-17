@@ -1,28 +1,17 @@
-// Checks src/tl.json for edits that waste a cut. Run by `npm run check`; exits 1 on a problem.
-//
-// cut, then travel: a shot that opens on one place and then pans or zooms somewhere else in its first moments.
-//   The cut's whoosh and bloom land on nothing and the viewer waits for the subject. Open the shot already framed
-//   on what it is about (its first camera key), and start it (t0) just before that thing moves.
-// a caption too short to read: it lands in about 0.3 s, then needs 0.8 s held, longer when it has more words
-//   (0.18 s a word: a glance, not a sentence). Hold it longer or cut words; never speed the reader up.
-// heroes: the 3 to 5 moments that land exactly on the music with the film's biggest sounds. More than five and
-//   none of them is special. Without the key, the match cut, the "moment" and the end card are the heroes.
-// overlapping shots, captions outside the film, an end card before the last shot ends: plain timing mistakes.
 import fs from 'node:fs';
 
 const tl = JSON.parse(fs.readFileSync(new URL('./src/tl.json', import.meta.url), 'utf8'));
 const problems = [];
-const PAN = 300; // footage pixels of focus travel
-const ZOOM = 1.6; // zoom ratio
-const SLOW = 0.6; // seconds: a faster move reads as a snap, not a wait
-const LANDS = 0.3, HOLD = 0.8, PER_WORD = 0.18; // caption: seconds to land, least held, held per word
+const PAN = 300;
+const ZOOM = 1.6;
+const SLOW = 0.6;
+const LANDS = 0.3, HOLD = 0.8, PER_WORD = 0.18;
 
 tl.shots.forEach((s, i) => {
   const next = tl.shots[i + 1];
   if (next && next.from < s.to - 1e-6) problems.push(`${s.id}: ends at ${s.to} s but ${next.id} starts at ${next.from} s`);
   if (s.to <= s.from) problems.push(`${s.id}: ends before it starts`);
   if (i === 0 || !s.cam?.length) return;
-  // only the first move after the cut: later moves follow the action
   const [a, b] = s.cam;
   if (b && b.T - s.from <= 1.5) {
     const pan = Math.hypot(b.fx - a.fx, b.fy - a.fy), zoom = Math.max(b.s / a.s, a.s / b.s), dur = b.T - a.T;

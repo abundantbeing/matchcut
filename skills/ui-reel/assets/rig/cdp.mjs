@@ -1,9 +1,3 @@
-// Tiny CDP driver for the recording browser (launch.sh, CDP on :9447; CDP_PORT overrides).
-// node cdp.mjs targets
-// node cdp.mjs open <url>            -> prints targetId
-// node cdp.mjs eval <targetId> <js>  -> prints JSON result (awaits promises)
-// node cdp.mjs shot <targetId> <file.png> [width] [height]
-// node cdp.mjs close <targetId>
 import fs from 'node:fs';
 
 const base = `http://127.0.0.1:${process.env.CDP_PORT || 9447}`;
@@ -49,7 +43,6 @@ if (cmd === 'targets') {
   console.log('closed');
 }
 
-// node cdp.mjs watch <targetId> <seconds> <js>  -> runs js, logs console, ws frames, http status for N seconds
 if (cmd === 'watch') {
   const list = await (await fetch(`${base}/json/list`)).json();
   const target = list.find((t) => t.id === args[0]);

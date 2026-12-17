@@ -1,0 +1,85 @@
+{
+  "name": "matchcut",
+  "version": "0.3.0",
+  "description": "A motion engine for launch, feature and brand films made in code: light fields drawn as ASCII, dither, halftone or clean 3D, a real camera, SDF objects, brand palettes, film checks and delivery.",
+  "license": "MIT",
+  "author": "Jon Komet (https://kometstudios.com)",
+  "homepage": "https://github.com/abundantbeing/matchcut",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abundantbeing/matchcut.git",
+    "directory": "packages/matchcut"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./remotion": {
+      "types": "./dist/remotion/index.d.ts",
+      "import": "./dist/remotion/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./dist/node/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "matchcut": "./bin/matchcut.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "blender",
+    "fonts",
+    "starters",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\"",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "remotion": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "remotion": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@remotion/fonts": "4.0.549",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "typescript": "5.9.3"
+  },
+  "keywords": [
+    "remotion",
+    "motion-graphics",
+    "ascii",
+    "dither",
+    "halftone",
+    "sdf",
+    "raymarching",
+    "launch-video",
+    "product-video",
+    "agent-skills"
+  ]
+}

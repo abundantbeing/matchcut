@@ -1,23 +1,4 @@
 #!/usr/bin/env python3
-"""score.py: the film's soundtrack, cut to its own timeline.
-
-    python score.py score.json [--out public/audio/soundtrack.wav]
-
-A. The code band (the default: nothing to sign up for). score.json says the key, tempo, palette and the sections
-(in seconds, from the film's tl.json), plus the moments that need a hit: cuts, a stop before the reveal, slams, the
-end card. Every section has an energy level:
-  0  pad and drone only           (an intro, a held title)
-  1  + the plucked or keyed riff  (the first product shot)
-  2  + bass and a light kit       (the body of the film)
-  3  + full kit and the lead      (the payoff)
-B. A produced song: score.json "track" (any file ffmpeg reads) placed at "track_at" seconds of the film, from
-"track_from" seconds into the song, shaped by "track_curve" [[seconds, dB], ...]. If the file is missing, the code
-band plays instead, so a film always has music.
-Effects (clicks, whooshes, a land) are listed in score.json "fx" with their own files, scaled by "fx_gain"; cues.py
-writes that list, from the bundled kit or yours. A kit of licensed recordings stays out of public repos.
-
-Needs numpy, scipy, soundfile (and ffmpeg for a track: FFMPEG to pick one).
-"""
 import argparse
 import json
 import os
@@ -28,7 +9,7 @@ import numpy as np
 import soundfile as sf
 from scipy import signal
 
-from measure import headroom, loudness  # the meter, shared with measure.py (next to this file)
+from measure import headroom, loudness
 
 SR = 48000
 ap = argparse.ArgumentParser()
@@ -49,7 +30,7 @@ MODES = {'ionian': [0, 2, 4, 5, 7, 9, 11], 'dorian': [0, 2, 3, 5, 7, 9, 10], 'ph
 NOTE = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
 ROOT = 48 + NOTE[S.get('key', 'E')]
 SCALE = MODES[S.get('mode', 'dorian')]
-PALETTE = S.get('palette', 'lyre')  # lyre (plucked), keys (FM piano), marimba, glass (bells)
+PALETTE = S.get('palette', 'lyre')
 mix = {k: np.zeros((N, 2)) for k in ('music', 'drums', 'fx')}
 
 
@@ -58,7 +39,6 @@ def mtof(m):
 
 
 def deg(d, octave=0):
-    """scale degree d (0-based, may exceed 6) to a MIDI note"""
     return ROOT + 12 * (octave + d // 7) + SCALE[d % 7]
 
 
@@ -91,7 +71,6 @@ def hp(x, fc, order=2):
     return signal.sosfilt(signal.butter(order, fc / (SR / 2), 'high', output='sos'), x, axis=0)
 
 
-# ---------- instruments ----------
 def pluck(m, dur=1.2, bright=0.6):
     f, n = mtof(m), int(dur * SR)
     p = int(SR / f)
@@ -182,10 +161,8 @@ def riser(dur):
     return (out * 0.5 + tone) * k ** 2.2
 
 
-# ---------- the arrangement ----------
-# a progression is scale degrees of chord roots, one per bar; chords are stacked thirds in the mode
 PROG = S.get('progression', [0, 3, 5, 4])
-LEAD = [(0, 4), (1, 6), (1.5, 7), (2.5, 9), (4, 8), (5, 7), (5.5, 6), (6.5, 4)]  # (beat, degree) over two bars
+LEAD = [(0, 4), (1, 6), (1.5, 7), (2.5, 9), (4, 8), (5, 7), (5.5, 6), (6.5, 4)]
 
 
 def chord(d, octave=0):
@@ -204,7 +181,7 @@ def section(a, b, energy):
             put('music', pad([deg(d, -2)], min(BAR, b - t + 0.6), 500), t, 0.4)
             continue
         notes = chord(d, 1) + [deg(d + 7, 1)]
-        for s in range(8):  # eighths
+        for s in range(8):
             m = notes[(0, 2, 1, 2, 3, 2, 1, 0)[s]]
             put('music', VOICE(m, 1.1), t + s * BEAT / 2 + (0.01 if s % 2 else 0), 0.5 * (1 if s % 4 == 0 else 0.72), pan=(-0.35 if s % 2 else 0.35))
         if energy >= 2:
@@ -221,7 +198,7 @@ def section(a, b, energy):
                     put('music', bell(deg(dg, 2), 1.1), t + beat * BEAT, 0.3, pan=0.15)
 
 
-def resolve(at):  # the resolve rings out: a wide chord and a rolled arpeggio
+def resolve(at):
     put('music', pad(chord(0, -1) + chord(0, 0), TOTAL - at + 0.5, 2200), at, 0.6)
     for i, dg in enumerate((0, 2, 4, 7, 9, 11, 14)):
         put('music', VOICE(deg(dg, 1), 3.0), at + i * 0.09, 0.4, pan=(-0.6 + i * 0.2))
@@ -230,17 +207,17 @@ def resolve(at):  # the resolve rings out: a wide chord and a rolled arpeggio
 def code_band():
     for sec in S.get('sections', [{'from': 0, 'to': TOTAL, 'energy': 1}]):
         section(sec['from'], sec['to'], sec['energy'])
-    for h in S.get('hits', []):  # a time, or [time, gain] for a softer hit
+    for h in S.get('hits', []):
         t, g = (h[0], h[1]) if isinstance(h, list) else (h, 1.0)
         put('drums', kick(True), t, g)
     for r in S.get('risers', []):
         put('fx', riser(r['dur']), r['to'] - r['dur'], 0.5)
-    for t in S.get('stops', []):  # silence just before a reveal, then the hit
+    for t in S.get('stops', []):
         i0, i1 = int((t - 0.22) * SR), int(t * SR)
         for b in mix:
             mix[b][i0:i1] *= (np.linspace(1, 0, i1 - i0) ** 2)[:, None]
         put('drums', kick(True), t, 1.3)
-    if 'end' in S:  # the end card lands; with a `finale` the band plays on and the last chord lands there instead
+    if 'end' in S:
         put('drums', kick(True), S['end'], 1.2)
         if 'finale' not in S:
             resolve(S['end'])
@@ -263,29 +240,26 @@ if TRACK:
                     '-i', TRACK, '-ac', '2', '-ar', str(SR), '-c:a', 'pcm_f32le', tmp], check=True)
     x, _ = sf.read(tmp, always_2d=True)
     put('music', x * S.get('track_gain', 1.0), S.get('track_at', 0))
-    if S.get('track_curve'):  # [[seconds, dB], ...] over the film: lift a quiet outro, dip under a voice
+    if S.get('track_curve'):
         pts = np.array(S['track_curve'], dtype=float)
         mix['music'] *= (10 ** (np.interp(np.arange(N) / SR, pts[:, 0], pts[:, 1]) / 20))[:, None]
 else:
     code_band()
 
 missing = 0
-for f in S.get('fx', []):  # recorded effects: {"file": "kit/click.wav", "t": 12.3, "gain": 0.5, "pitch": 1.02}
+for f in S.get('fx', []):
     path = os.path.join(base, f['file'])
     if not os.path.exists(path):
         missing += 1
         continue
     x, sr = sf.read(path, always_2d=True)
-    # a recording often starts with a breath of room noise (some bundled clicks carry 50 to 160 ms of it): start 3 ms
-    # before the attack, faded in, so the sound lands on its frame. Whooshes and risers keep their lead: they are built
-    # to swell into the moment.
     if not os.path.basename(path).startswith(('whoosh', 'riser')) and len(x):
         a = np.abs(x).max(1)
         i = int(np.argmax(a > 0.1 * a.max()))
         s = max(0, i - int(0.003 * sr))
         x = x[s:].copy()
-        x[:i - s] *= np.linspace(0, 1, i - s)[:, None]  # only the noise before the attack fades in; the attack is kept
-    rate = sr / SR * f.get('pitch', 1.0)  # pitch: a playback rate, as on a tape machine (1.03 = 3 % higher, shorter)
+        x[:i - s] *= np.linspace(0, 1, i - s)[:, None]
+    rate = sr / SR * f.get('pitch', 1.0)
     if abs(rate - 1) > 1e-4:
         x = signal.resample(x, int(round(len(x) / rate)))
     put('fx', x if x.shape[1] == 2 else np.repeat(x, 2, axis=1), f['t'], f.get('gain', 0.6) * S.get('fx_gain', 1.0))
@@ -294,7 +268,6 @@ for f in S.get('fx', []):  # recorded effects: {"file": "kit/click.wav", "t": 12
 if missing:
     print(f'{missing} effect files not found (no kit?): the music renders without them')
 
-# ---------- space and master ----------
 def reverb(x, secs=2.2, wet=0.22):
     n = int(secs * SR)
     t = np.arange(n) / SR
@@ -315,12 +288,12 @@ ceil = 10 ** (-1.5 / 20)
 out = np.clip(np.tanh(out / ceil * 0.9) * ceil / np.tanh(0.9), -ceil, ceil)
 os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
 sf.write(args.out, out, SR, subtype='PCM_24')
+with open(args.out + '.matchcut.json', 'w') as side:
+    json.dump({'source': 'code-band', 'use': 'temp'}, side)
+    side.write('\n')
 print(args.out, round(len(out) / SR, 2), 's, peak', round(20 * np.log10(np.abs(out).max()), 2), 'dBFS, rms', round(10 * np.log10((out ** 2).mean()), 2), 'dB')
 
 
-# headroom: the hits need room above the mix. Brand films sit about 12 to 16 dB peak-to-loudness; a lower number
-# means the limiter ate the hits, a higher one is a quiet, calm mix (fine; platforms turn quiet films up less than
-# they turn loud ones down). measure.py holds the meter and says the same of a finished render.
 lufs, tp = loudness(out)
 plr, says = headroom(lufs, tp)
 print(f'{lufs:.1f} LUFS, true peak {tp:.1f} dBTP, peak-to-loudness {plr:.1f} dB: {says}')

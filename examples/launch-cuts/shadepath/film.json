@@ -1,0 +1,68 @@
+{
+  "title": "Shadepath · Three more minutes",
+  "claim": "Compare two walks through a model town.",
+  "fps": 60,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "bpm": 100,
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "tradeoff",
+      "kind": "hook",
+      "start": 0,
+      "duration": 4.8,
+      "look": "smooth",
+      "camera": "pull",
+      "showsBrand": true,
+      "out": "iris",
+      "carries": "The striped sun marks the shadier path. The portrait follows that route to the quay, where the pin opens onto the same walker."
+    },
+    {
+      "id": "sundial",
+      "kind": "feature",
+      "start": 4.8,
+      "duration": 6,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "wipe",
+      "carries": "The selected time carries through the angled wipe into the route control."
+    },
+    {
+      "id": "return",
+      "kind": "reveal",
+      "start": 10.8,
+      "duration": 3.6,
+      "look": "smooth",
+      "camera": "static",
+      "out": "match",
+      "carries": "The red destination pin stays centered on the same pier before it lifts and moves."
+    },
+    {
+      "id": "harbor",
+      "kind": "proof",
+      "start": 14.4,
+      "duration": 4.8,
+      "look": "smooth",
+      "camera": "static",
+      "out": "shape",
+      "carries": "The turquoise strip of water expands to reveal the harbor at sunset."
+    },
+    {
+      "id": "landing",
+      "kind": "cta",
+      "start": 19.2,
+      "duration": 4.8,
+      "look": "smooth",
+      "camera": "static",
+      "showsBrand": true,
+      "copy": "Find the shade.",
+      "copyWindow": [
+        139,
+        284
+      ]
+    }
+  ]
+}

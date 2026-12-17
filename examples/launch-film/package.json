@@ -1,0 +1,12 @@
+{
+  "name": "matchcut-launch-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "matchcut check film.mjs",
+    "render": "matchcut render film.mjs --out out/film.mp4 --stills 15",
+    "sheet": "matchcut sheet out/film.mp4 --every 0.5",
+    "qa": "matchcut qa out/film.mp4",
+    "cues": "matchcut cues film.mjs --out out/cues.json"
+  }
+}

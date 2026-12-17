@@ -1,0 +1,84 @@
+{
+  "title": "Launch film",
+  "claim": "Say what changed in one line",
+  "fps": 30,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "url": "example.com",
+  "beats": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "start": 0,
+      "duration": 1.2,
+      "showsBrand": true,
+      "look": "ascii",
+      "camera": "push",
+      "out": "zoom",
+      "carries": "the camera keeps pushing through the name into the hook"
+    },
+    {
+      "id": "hook",
+      "kind": "hook",
+      "start": 1.2,
+      "duration": 2.6,
+      "copy": "One sharp line.",
+      "copyWindow": [26, 71],
+      "look": "dither",
+      "camera": "rush",
+      "out": "wipe",
+      "carries": "the hook line wipes off along the floor grid to the hero"
+    },
+    {
+      "id": "reveal",
+      "kind": "reveal",
+      "start": 3.8,
+      "duration": 4.5,
+      "copy": "Say what changed in one line",
+      "copyWindow": [16, 127],
+      "hero": true,
+      "look": "ascii",
+      "camera": "orbit",
+      "out": "iris",
+      "carries": "the hero object opens into the feature shot"
+    },
+    {
+      "id": "feature",
+      "kind": "feature",
+      "start": 8.3,
+      "duration": 4.5,
+      "copy": "Show the feature doing its job",
+      "copyWindow": [16, 128],
+      "look": "halftone",
+      "camera": "dolly",
+      "out": "wipe",
+      "carries": "the same object stays in frame as the panel wipes out"
+    },
+    {
+      "id": "proof",
+      "kind": "proof",
+      "start": 12.8,
+      "duration": 4,
+      "copy": "Show proof: a result, a user, a number",
+      "copyWindow": [16, 111],
+      "look": "lines",
+      "camera": "fall",
+      "out": "glyph",
+      "carries": "the proof breaks into glyphs that resolve as the name"
+    },
+    {
+      "id": "cta",
+      "kind": "cta",
+      "start": 16.8,
+      "duration": 4.2,
+      "copy": "Try it today",
+      "copyWindow": [28, 126],
+      "showsBrand": true,
+      "hero": true,
+      "look": "smooth",
+      "camera": "crane"
+    }
+  ]
+}

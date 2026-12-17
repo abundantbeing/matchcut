@@ -1,0 +1,116 @@
+{
+  "title": "matchcut launch film",
+  "claim": "matchcut turns code into launch films in any look, for any brand, checked before they ship.",
+  "fps": 30,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "url": "github.com/abundantbeing/matchcut",
+  "beats": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "start": 0,
+      "duration": 2.2,
+      "copy": "Launch films, written in code.",
+      "showsBrand": true,
+      "out": "zoom",
+      "carries": "the camera flies into the screen of the frame, where the terminal is"
+    },
+    {
+      "id": "hook",
+      "kind": "hook",
+      "start": 2.2,
+      "duration": 2.2,
+      "copy": "npx matchcut new launch",
+      "out": "iris",
+      "carries": "the cursor opens into the code that writes the film"
+    },
+    {
+      "id": "write",
+      "kind": "feature",
+      "start": 4.4,
+      "duration": 3.4,
+      "copy": "Write the film in code.",
+      "out": "smash",
+      "carries": "the cut mark snaps shut on a flash and the ASCII pass lands with a jolt"
+    },
+    {
+      "id": "ascii",
+      "kind": "feature",
+      "start": 7.8,
+      "duration": 1.6,
+      "copy": "Any look.",
+      "hero": true,
+      "out": "glitch",
+      "carries": "the signal tears and rebuilds the same object as dither"
+    },
+    {
+      "id": "dither",
+      "kind": "feature",
+      "start": 9.4,
+      "duration": 1.3,
+      "out": "shatter",
+      "carries": "the dithered frame breaks from the mark and falls away to halftone"
+    },
+    {
+      "id": "halftone",
+      "kind": "feature",
+      "start": 10.7,
+      "duration": 1.3,
+      "out": "burn",
+      "carries": "light floods the dots and the clean 3D pass burns in"
+    },
+    {
+      "id": "solid",
+      "kind": "feature",
+      "start": 12.0,
+      "duration": 1.6,
+      "out": "wipe",
+      "carries": "the mark's diagonal slash sweeps the first brand in"
+    },
+    {
+      "id": "brand-a",
+      "kind": "brand",
+      "start": 13.6,
+      "duration": 1.2,
+      "copy": "Any brand.",
+      "out": "glitch",
+      "carries": "the palette tears and the next brand rebuilds behind it"
+    },
+    {
+      "id": "brand-b",
+      "kind": "brand",
+      "start": 14.8,
+      "duration": 1.1,
+      "out": "shockwave",
+      "carries": "a blast front from the mark leaves the last brand behind it"
+    },
+    {
+      "id": "brand-c",
+      "kind": "brand",
+      "start": 15.9,
+      "duration": 1.3,
+      "out": "warp",
+      "carries": "speed stretches the last brand into the check report"
+    },
+    {
+      "id": "proof",
+      "kind": "proof",
+      "start": 17.2,
+      "duration": 3.6,
+      "copy": "Checked before it ships.",
+      "out": "iris",
+      "carries": "the ring around the pass count opens on the end card"
+    },
+    {
+      "id": "cta",
+      "kind": "cta",
+      "start": 20.8,
+      "duration": 3.6,
+      "copy": "npx matchcut new",
+      "showsBrand": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Rota / Two wheels",
+  "claim": "Two interchangeable wheels draw one layered rosette in a single fixed ring.",
+  "fps": 60,
+  "format": "landscape",
+  "platforms": ["x"],
+  "bpm": 100,
+  "coverHold": 0.02,
+  "beats": [
+    {"id":"ink","hero":true,"kind":"hook","start":0,"duration":1.2,"look":"smooth","camera":"truck","showsBrand":true,"out":"match","carries":"Start wide on the blue pen drawing a rosette. Follow the point into the close view."},
+    {"id":"blue","kind":"reveal","start":1.2,"duration":2.4,"look":"smooth","camera":"crane","out":"continue","carries":"The last line joins its starting point. Leave the fixed ring where it is."},
+    {"id":"lift","kind":"proof","start":3.6,"duration":1.8,"look":"smooth","camera":"crane","out":"cut","carries":"The blue wheel lifts out, exposing the first rosette."},
+    {"id":"seat","kind":"feature","start":5.4,"duration":1.8,"look":"smooth","camera":"truck","out":"match","carries":"The red wheel settles into those same brass teeth. Land the pen in the new eyelet."},
+    {"id":"orange","kind":"proof","start":7.2,"duration":2.4,"look":"smooth","camera":"dolly","out":"cut","carries":"Follow the orange line through its first turns, then cut overhead on a shared motion."},
+    {"id":"lace","hero":true,"kind":"proof","start":9.6,"duration":3.6,"look":"smooth","camera":"crane","out":"continue","carries":"Keep the sheet fixed as the two inks interlock."},
+    {"id":"closure","kind":"proof","start":13.2,"duration":2.4,"look":"smooth","camera":"crane","out":"wipe","carries":"The second line closes. The wheel lifts and the sliding ring wipes across the print."},
+    {"id":"both","kind":"reveal","start":15.6,"duration":2.4,"look":"smooth","camera":"truck","out":"shape","carries":"The empty ring moves aside. Match the rosette to its place on the box."},
+    {"id":"cover","kind":"proof","start":18,"duration":2.4,"look":"smooth","camera":"dolly","out":"cut","carries":"Cut from the printed lid to its matching motif on the work surface."},
+    {"id":"rota","kind":"cta","start":20.4,"duration":3.6,"look":"smooth","camera":"dolly","showsBrand":true,"copy":"Rota One ring. Two wheels.","copyWindow":[30,216]}
+  ]
+}

@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Link the matchcut skills into your agents' skill folders (macOS, Linux). Links, not copies:
-# a `git pull` here updates every installed skill in place. On Windows use install.ps1.
-#
-#   ./install.sh                          # Claude Code, Codex and Hermes (the ones that exist)
-#   ./install.sh --targets claude         # only Claude Code (claude, codex, hermes, agents)
-#   ./install.sh --only matchcut,ui-reel
-#   ./install.sh --dest /tmp/skills       # any folder
-#   ./install.sh --list
-#   ./install.sh --uninstall
 set -euo pipefail
+usage() {
+  cat <<'USAGE'
+Link the matchcut skills into your agents' skill folders (macOS, Linux). Links, not copies:
+a `git pull` here updates every installed skill in place. On Windows use install.ps1.
+
+  ./install.sh                          Claude Code, Codex and Hermes (the ones that exist)
+  ./install.sh --targets claude         only Claude Code (claude, codex, hermes, agents)
+  ./install.sh --only matchcut,ui-reel
+  ./install.sh --dest /tmp/skills       any folder
+  ./install.sh --list
+  ./install.sh --uninstall
+USAGE
+}
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS="$REPO/skills"
 targets="claude,codex,hermes"; only=""; dest=""; mode=install
@@ -19,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     --dest) dest="$2"; shift ;;
     --list) mode=list ;;
     --uninstall) mode=uninstall ;;
-    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift

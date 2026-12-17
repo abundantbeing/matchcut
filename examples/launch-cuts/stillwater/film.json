@@ -1,0 +1,102 @@
+{
+  "title": "Stillwater / An ocean in 50 mL",
+  "claim": "A penful of ink turns into a seascape.",
+  "fps": 60,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "bpm": 90,
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "draw",
+      "kind": "hook",
+      "start": 0.0,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "truck",
+      "hero": true,
+      "showsBrand": true,
+      "out": "match",
+      "carries": "Follow the pen tip as the full reservoir lifts away."
+    },
+    {
+      "id": "nib",
+      "kind": "reveal",
+      "start": 2.666667,
+      "duration": 2.666666,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "continue",
+      "carries": "The same blue line becomes the horizon."
+    },
+    {
+      "id": "current",
+      "kind": "feature",
+      "start": 5.333333,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "continue",
+      "carries": "Waves grow out of the stroke instead of a separate wipe."
+    },
+    {
+      "id": "sun",
+      "kind": "proof",
+      "start": 8.0,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "continue",
+      "carries": "Hold the sun as an anchor. Swells displace the foreground."
+    },
+    {
+      "id": "breach",
+      "kind": "proof",
+      "start": 10.666667,
+      "duration": 2.666666,
+      "look": "smooth",
+      "camera": "truck",
+      "hero": true,
+      "out": "continue",
+      "carries": "The whale clears the water and scatters droplets."
+    },
+    {
+      "id": "sound",
+      "kind": "proof",
+      "start": 13.333333,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "continue",
+      "carries": "The wake leaves one red disk and a blue horizon."
+    },
+    {
+      "id": "print",
+      "kind": "reveal",
+      "start": 16.0,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "dolly",
+      "hero": true,
+      "showsBrand": true,
+      "out": "continue",
+      "carries": "The horizon and disk register on the ink bottle label."
+    },
+    {
+      "id": "stillwater",
+      "kind": "cta",
+      "start": 18.666667,
+      "duration": 5.333333,
+      "look": "smooth",
+      "camera": "truck",
+      "showsBrand": true,
+      "copy": "Stillwater An ocean in 50 mL. FOUNTAIN PEN INK",
+      "copyWindow": [
+        58,
+        320
+      ]
+    }
+  ]
+}

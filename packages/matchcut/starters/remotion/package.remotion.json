@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:remotion": "remotion render src/index.ts Film out/film.mp4 --crf=16 --color-space=bt709",
+    "cover:remotion": "remotion still src/index.ts Film out/frame-00015.png --frame=15",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}

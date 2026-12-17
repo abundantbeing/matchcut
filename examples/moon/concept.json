@@ -1,0 +1,52 @@
+{
+  "title": "Nothing stays whole",
+  "claim": "Nothing stays whole",
+  "prompt": "a moon exploding",
+  "look": "smooth",
+  "duration": 11,
+  "format": "landscape",
+  "platforms": [
+    "site"
+  ],
+  "beats": [
+    {
+      "id": "still",
+      "action": "calm",
+      "idea": "the moon, far too quiet, turning in the dark",
+      "kind": "cover",
+      "showsBrand": true,
+      "subject": "moon"
+    },
+    {
+      "id": "crack",
+      "action": "tension",
+      "idea": "hairline cracks glow through the surface and widen",
+      "subject": "moon"
+    },
+    {
+      "id": "blast",
+      "action": "impact",
+      "idea": "the core flashes and the shell lets go",
+      "subject": "debris"
+    },
+    {
+      "id": "ride",
+      "action": "travel",
+      "idea": "the camera rides out with the debris, the core shrinking behind it",
+      "subject": "debris"
+    },
+    {
+      "id": "ring",
+      "action": "release",
+      "idea": "from far away, the blast ring spreads across the stars",
+      "subject": "debris"
+    },
+    {
+      "id": "line",
+      "action": "lockup",
+      "idea": "the dust gathers into the line",
+      "copy": "Nothing stays whole",
+      "kind": "end"
+    }
+  ]
+}

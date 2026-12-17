@@ -17,13 +17,18 @@ const run = (cmd) => {
 };
 
 const major = Number(process.versions.node.split('.')[0]);
-major >= 20 ? ok('Node', process.version) : miss('Node 20+', 'runs the recorder and Remotion', 'install Node 20 or newer');
+major >= 22 ? ok('Node', process.version) : miss('Node 22+', 'runs the recorder, the engine and Remotion', 'install Node 22 or newer');
 
-const py = ['python3', 'python', 'py -3'].map((c) => [c, run(`${c} --version`)]).find(([, v]) => v);
+const pythons = [process.env.MATCHCUT_PYTHON && `"${process.env.MATCHCUT_PYTHON}"`, 'python', 'python3', 'py -3']
+  .filter(Boolean)
+  .map((c) => [c, run(`${c} --version`)])
+  .filter(([, v]) => v);
+const chosen = process.env.MATCHCUT_PYTHON ? pythons.filter(([c]) => c === `"${process.env.MATCHCUT_PYTHON}"`) : [];
+const py = chosen[0] ?? pythons.find(([c]) => run(`${c} -c "import numpy, scipy, soundfile"`) !== null) ?? pythons[0];
 if (!py) {
-  miss('Python 3', 'storyboards, the 60 fps encoder and the score', 'install Python 3.9+');
+  miss('Python 3', 'storyboards, the 60 fps encoder and the score', 'install Python 3.9+, or set MATCHCUT_PYTHON to one');
 } else {
-  ok('Python', py[1]);
+  ok('Python', `${py[1]} (${run(`${py[0]} -c "import sys; print(sys.executable)"`)}; set MATCHCUT_PYTHON to pick another)`);
   for (const [mod, why] of [
     ['PIL', 'storyboards and frame checks (pip install Pillow)'],
     ['numpy', 'the score and voiceover mix (pip install numpy)'],

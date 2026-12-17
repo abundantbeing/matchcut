@@ -1,6 +1,3 @@
-// A real-product reel: recorded takes (public/scenes/<take>.mp4 + .json) under a camera that pushes, pans and
-// lands, the recorded pointer redrawn crisp on top, one caption per shot, a bloom over every cut, an end card.
-// Pure function of the frame; all timing in tl.json (seconds). Footage is 2560x1440 (1280x720 at device scale 2).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Audio, continueRender, delayRender, Freeze, Img, OffthreadVideo, staticFile, useCurrentFrame } from 'remotion';
 import tl from './tl.json';
@@ -16,7 +13,6 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const out = (k: number) => 1 - Math.pow(1 - k, 4);
-// the one overshoot in the film: the end-card mark lands past its size and settles, about 4 %, on the hit
 const land = (k: number) => 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2);
 const prog = (T: number, from: number, dur: number) => clamp((T - from) / dur);
 const bump = (T: number, at: number, half: number) => clamp(1 - Math.abs(T - at) / half);
@@ -26,15 +22,11 @@ const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const faces = tl.look.fonts.map(f => new FontFace(f.family, `url(${staticFile(f.file)})`, { weight: String(f.weight) }));
-    // a missing font file falls back to the system face instead of stalling the render
     Promise.allSettled(faces.map(f => f.load().then(l => document.fonts.add(l)))).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
   return ready ? <>{children}</> : null;
 };
 
-// the cold open: generated stills (slow push-in about an origin) or clips (played from their first frame)
-// dissolve (last item only): instead of a bloom, the still fades out over the first shot for this many seconds,
-// masked to a circle of `mask` px about (ox, oy); fit 'contain' keeps a whole subject (a planet) in frame on black
 type Open = { file: string; from: number; to: number; ox?: number; oy?: number; zoom?: number[]; speed?: number; dissolve?: number; fit?: 'cover' | 'contain'; mask?: number };
 const OPENING: Open[] = (tl as unknown as { opening?: Open[] }).opening ?? [];
 const DISSOLVE = OPENING.length ? OPENING[OPENING.length - 1].dissolve ?? 0 : 0;
@@ -48,7 +40,6 @@ const Opening: React.FC<{ T: number }> = ({ T }) => {
   const origin = `${(o.ox ?? 0.5) * 100}% ${(o.oy ?? 0.5) * 100}%`;
   return (
     <AbsoluteFill style={{ background: fade < 1 ? 'transparent' : '#000', overflow: 'hidden', opacity: fade,
-      // while dissolving, only the subject around the origin stays, so the still's edges never show
       ...(fade < 1 ? { maskImage: `radial-gradient(circle ${Math.round(o.mask ?? W * 0.34)}px at ${origin}, #000 72%, transparent 100%)`, WebkitMaskImage: `radial-gradient(circle ${Math.round(o.mask ?? W * 0.34)}px at ${origin}, #000 72%, transparent 100%)` } : {}) }}>
       {o.file.endsWith('.mp4') ? (
         <Freeze frame={Math.round((T - o.from) * FPS * (o.speed ?? 1))}>
@@ -61,9 +52,6 @@ const Opening: React.FC<{ T: number }> = ({ T }) => {
   );
 };
 
-// the title intro, all in code: dots stream in and land as the wordmark's letters, the real wordmark resolves over
-// them (lock), a cut line slices it in two (cut), then the dots fly off and swirl in toward `into` (the product's first
-// shape, in frame pixels) and fade over the first shot while the product's own entrance takes over (handoff)
 type Intro = { to: number; handoff: number; image: string; box: number[]; over?: string; under?: string; lock: number; cut: number; line: number[]; into: { cx: number; cy: number; r: number } };
 const INTRO = (tl as unknown as { intro?: Intro }).intro;
 type Dot = { x: number; y: number; dl: number; sp: number; tw: number; qx: number; qy: number; sp2: number; tw2: number; d2: number; top: boolean; c: string };
@@ -102,7 +90,6 @@ const IntroFilm: React.FC<{ T: number; I: Intro; dots: Dot[] }> = ({ T, I, dots 
   const [bx, by, bw, bh] = I.box, L = I.line;
   const cx = bx + bw / 2, cy = by + bh / 2;
   const len = Math.hypot(L[2] - L[0], L[3] - L[1]), ux = (L[2] - L[0]) / len, uy = (L[3] - L[1]) / len;
-  // the slice: after the cut the two halves open apart across the line and slip a little along it
   const sk = out(prog(T, I.cut, 0.7)), offX = (uy * 34 - ux * 24) * sk, offY = (-ux * 34 - uy * 24) * sk;
   const release = I.cut + 0.45;
   const handoff = I.to;
@@ -124,7 +111,6 @@ const IntroFilm: React.FC<{ T: number; I: Intro; dots: Dot[] }> = ({ T, I, dots 
         const f = 1 + (1 - kk) * d.sp, an = (1 - kk) * d.tw, dx = (d.x - cx) * f, dy = (d.y - cy) * f;
         x = cx + dx * Math.cos(an) - dy * Math.sin(an); y = cy + dx * Math.sin(an) + dy * Math.cos(an);
         a = kk * (1 - 0.85 * word); fly = kk < 1 ? Math.sin(kk * Math.PI) : 0;
-        // the lock: a brief flare running left to right through the letters
         a += 0.9 * bump(T, I.lock - 0.15 + 0.3 * ((d.x - bx) / bw), 0.12);
       } else {
         const sx = d.x + (d.top ? 1 : -1) * offX, sy = d.y + (d.top ? 1 : -1) * offY;
@@ -139,7 +125,6 @@ const IntroFilm: React.FC<{ T: number; I: Intro; dots: Dot[] }> = ({ T, I, dots 
     }
     g.globalCompositeOperation = 'lighter';
     for (const [x, y, f] of flying) { g.globalAlpha = 0.9 * f; g.fillStyle = 'rgb(170,255,235)'; g.fillRect(x - 1.4, y - 1.4, 2.8, 2.8); }
-    // the cut line: drawn across the frame along the wordmark's own slash, flashing as the word splits
     const draw = out(prog(T, I.cut - 0.35, 0.35)), flash = bump(T, I.cut, 0.3);
     if (draw > 0 && T < release + 0.4) {
       const ext = W * 0.8, x0 = L[0] - ux * ext, y0 = L[1] - uy * ext, x1 = lerp(x0, L[2] + ux * ext, draw), y1 = lerp(y0, L[3] + uy * ext, draw);
@@ -150,7 +135,6 @@ const IntroFilm: React.FC<{ T: number; I: Intro; dots: Dot[] }> = ({ T, I, dots 
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }, [T, dots, I, bx, bw, cx, cy, release, handoff, offX, offY, word, L]);
   const clip = (top: boolean) => {
-    // the part of the wordmark box on one side of the cut line, in the box's own pixels
     const at = (x: number) => L[1] - by + ((L[3] - L[1]) / (L[2] - L[0])) * (x + bx - L[0]);
     const l = at(-bw), r = at(2 * bw);
     return top ? `polygon(-100% -100%, 200% -100%, 200% ${r}px, -100% ${l}px)` : `polygon(-100% ${l}px, 200% ${r}px, 200% 300%, -100% 300%)`;
@@ -178,7 +162,6 @@ const IntroLayer: React.FC<{ T: number }> = ({ T }) => {
   return <IntroFilm T={T} I={INTRO} dots={dots} />;
 };
 
-// every cut hides inside a short blur and a bloom of light
 const CUTS = [...(OPENING.length && !DISSOLVE ? [tl.shots[0].from] : []), ...tl.shots.slice(1).map(s => s.from)];
 const SOFT = OPENING.slice(1).map(o => o.from);
 const Bloom: React.FC<{ T: number }> = ({ T }) => {
@@ -190,7 +173,6 @@ const Bloom: React.FC<{ T: number }> = ({ T }) => {
 const cutBlur = (T: number) => { let b = 0; for (const c of CUTS) b = Math.max(b, bump(T, c, 0.22)); return 34 * b * b; };
 
 type Key = { T: number; s: number; fx: number; fy: number; sx: number; sy: number };
-// s: zoom (1 = the 1280x720 page fills the frame); (fx, fy): page point in footage pixels; (sx, sy): where it sits on screen
 const camAt = (keys: Key[], T: number): Key => {
   if (T <= keys[0].T) return keys[0];
   for (let i = 1; i < keys.length; i++) {
@@ -229,7 +211,6 @@ const Shot: React.FC<{ T: number; shot: (typeof tl.shots)[number] }> = ({ T, sho
   const k = 0.75 * c.s;
   const p = pointerAt(shot.take, t);
   const blur = cutBlur(T);
-  // a phone take (VIEW=phone, 780 x 1688 footage) stands upright in a phone-shaped frame, rising a little as it lands
   if ((shot as { phone?: boolean }).phone) {
     const rise = 1 - out(prog(T, shot.from, 0.9));
     return (
@@ -250,7 +231,6 @@ const Shot: React.FC<{ T: number; shot: (typeof tl.shots)[number] }> = ({ T, sho
   );
 };
 
-// captions rotate three voices: rise, track (letter-spacing settles), wipe
 const Line: React.FC<{ T: number; line: (typeof tl.lines)[number] }> = ({ T, line }) => {
   if (T < line.from - 0.02 || T > line.to + 0.4) return null;
   const a = out(prog(T, line.from, 0.55));
@@ -287,7 +267,6 @@ const EndCard: React.FC<{ T: number }> = ({ T }) => {
 export const Reel: React.FC = () => {
   const T = useCurrentFrame() / FPS;
   const shot = tl.shots.find(s => T >= s.from && T < s.to);
-  // letterbox bars carried over from a cold open, opening on the first shot
   const bars = tl.bars * (1 - out(prog(T, tl.shots[0].from, 0.9)));
   return (
     <FontGate>

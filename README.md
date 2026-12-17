@@ -7,15 +7,15 @@
 </h1>
 
 <p align="center">
-  <b>Agent skills for product films that look made by a studio.</b><br>
-  Your real product recorded at a smooth 60 fps and cut like a trailer, with its own music.<br>
-  Opening on a title made in code that match-cuts into your product, or on generated shots if you want a story.
+  <b>A motion engine and agent skills for launch, feature and brand films that look made by a studio.</b><br>
+  Worlds lit in 3D and drawn as ASCII, dither, halftone, scan lines or clean 3D, with a real camera and its own music.<br>
+  Made in code alone, from your real product recorded at a smooth 60 fps, or from generated shots if you want a story.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111?style=flat" alt="MIT license"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Agent_Skills-compatible-111?style=flat" alt="Agent Skills compatible"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code_%2F_Codex_%2F_Hermes-install-3D5BFF?style=flat" alt="Install for Claude Code, Codex or Hermes"></a>
+  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Agent_Skills-compatible-111?style=flat" alt="Agent Skills compatible"></a>
+  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Claude_Code_%2F_Codex_%2F_Hermes-install-3D5BFF?style=flat" alt="Install for Claude Code, Codex or Hermes"></a>
   <a href="skills/clip-prompts/references/models"><img src="https://img.shields.io/badge/video_models-9-111?style=flat" alt="9 video model guides"></a>
 </p>
 
@@ -29,6 +29,14 @@
 Ask a coding agent for a product video and you usually get one of two things: a screen recording with zooms, or
 motion graphics that look like a slide deck. matchcut gives your agent the way a small studio works instead.
 
+- **Films made in code, in any look.** The [`matchcut`](packages/matchcut) package lights a 3D world (stars, a
+  planet, a city, tunnels, particle swarms that fly into your name, your logo extruded, any shape you can write as a
+  distance field) and paints it as ASCII, dither, pixel, halftone, scan lines or clean shaded 3D. A real camera moves
+  through it with film grammar: push, dolly, orbit, crane back, rush through, fall. Shots join through
+  transitions that carry something across: an iris, the wordmark opening onto the next shot, a fly into the next
+  frame, the picture breaking into glyphs. A film is a short spec of beats, and the same package checks it against
+  launch-film rules, writes the cue sheet for its sound, renders it with ffmpeg, checks every
+  frame and masters it for X, LinkedIn, YouTube, Shorts, Reels and TikTok. Free, MIT, no account.
 - **The real product, filmed properly.** A headless recorder slows the page's clocks while it records, so every
   frame of every animation lands: 60 fps footage at twice the resolution, the cursor redrawn crisp, demo data that
   is never your real account.
@@ -37,13 +45,74 @@ motion graphics that look like a slide deck. matchcut gives your agent the way a
 - **A story, if you want one.** Stills from any image model with a cast that stays the same shot after shot, clips
   from any video model with prompts that carry the whole story, and the match cut: an object from the story lands
   flat to camera and the next frame is the same object alive in your app.
-- **Its own music & Earshot workflow.** An original score written in code to the film's timeline, nothing to sign up for. Or, if you
+- **Sound that sounds made.** Real licensed music and recorded sound design, cut to a cue sheet the film writes
+  (`matchcut cues`: whooshes on the moves, hits on the heroes, a riser into the drop, the lockup bell). Or, if you
   have a music generator (ElevenLabs Music, Suno, Udio, Stable Audio and others), a prompt written from your film's
-  own timeline and mood, then the film's three to five hero moments landed on its beats with musical stop-down breaths before major drops. Effects on every click and
-  cut, included (a public-domain kit, sounds made in code, prompts for any sound-effect tool, or a local `earshot` 0.4 launch kit with bed-relative leveling and `earshot critique` scoring), never the same twice,
-  with a layered hit on each hero; a mix measured for loudness and headroom, every sound starting on its frame, a render measured before delivery (pace, loudness, heroes on their hits), and a trailer voiceover if you want one.
+  own timeline and mood, then the film's three to five hero moments landed on its beats. Choices checked with a
+  local `earshot` (realness, sync against the cues, a critique against launch films); a mix measured for loudness
+  and headroom, every sound starting on its frame, and a trailer voiceover if you want one. A code-made band exists
+  to time a rough cut, and `master` refuses to ship it.
 
-## Install
+## Watch what Match Cut makes
+
+Three different jobs, three finished films. Click a preview for the full MP4 with sound.
+
+| Product launch | Feature launch | Developer tool |
+| --- | --- | --- |
+| [![Tern fold-flat tray](examples/launch-cuts/tern/poster.webp)](examples/launch-cuts/tern/review.mp4?raw=true) | [![Splitline lap-time comparison](examples/launch-cuts/splitline/poster.webp)](examples/launch-cuts/splitline/review.mp4?raw=true) | [![Isofold contour lines](docs/media/isofold-preview.webp)](examples/launch-cuts/screening/isofold/review.mp4?raw=true) |
+| **Tern** · Follow a tray from clasp to fold. | **Splitline** · See where a faster lap earns its time. | **Isofold** · Turn an elevation CSV into a contour map. |
+
+**[Explore all 18 films](examples/launch-cuts)** · Seven include editable beat plans and runnable production examples.
+
+## Start a film in code
+
+`matchcut new` writes a film project: the beats in `film.json`, the brand in `brand.json` and the camera and worlds
+in `shots.mjs`. Add `--remotion` for a Remotion project instead. `matchcut brand` reads the real colours, fonts and
+mark from a repo or a site, `check` holds the film to the launch-film rules, `qa` checks every rendered frame, and
+`master` sets the delivery loudness. Use poster mode to attach cover art without delaying the first shot.
+
+```bash
+npx matchcut new my-film
+cd my-film && npm install
+npx matchcut brand ../my-app
+npm run check
+npm run render && npm run qa
+npx matchcut master --video out/film.mp4 --audio soundtrack.wav --cover out/frame-00015.png --cover-mode poster
+```
+
+Start from an idea instead of a product, and the director plans an original film for it: two cards that change how
+the subject is seen, a camera move per beat and a join per beat that fits what happens on screen, different on every
+seed. `joins` then reads every join from the frames and fails one that lands flat or blows out.
+
+```bash
+npx matchcut direct concept.json      # "a moon exploding": cards, timings, camera moves and joins
+npx matchcut joins film.mjs           # stills across every join and how hard each one lands
+npx matchcut text film.mjs            # every line of type: none held on another, none off the frame
+```
+
+[examples/moon](examples/moon), [examples/seed-city](examples/seed-city) and [examples/message](examples/message)
+are three prompts built this way in three looks. The subject can be anything:
+[examples/hieroglyphs](examples/hieroglyphs) carves an eye into stone and flies down a corridor of glyphs, and
+[examples/kings-and-queens](examples/kings-and-queens) lights colossal chess pieces against an eclipse until the
+king falls. Both are lit meshes with depth of field and one type system, built from shapes made in code.
+
+For a product that has to look photographed, Blender renders the plate and matchcut does the rest. `matchcut blender`
+runs a scene built with the bundled studio kit into a folder of frames, `plate` draws those frames under a shot, and
+`title` brings film type into focus over them. [examples/fragrance](examples/fragrance) lights a perfume bottle of
+glass, amber liquid and gold over 25 seconds, and [examples/chip](examples/chip) cuts a 27 second launch for a chip
+whose lid lifts away as its cores light up. Both are five acts: a hook, the tension, the reveal, three proofs and the
+payoff. [examples/autoplan](examples/autoplan) is the same structure as a feature film drawn wholly in code, where an
+app plans a jammed week.
+
+```bash
+npx matchcut doctor                                   # finds Blender, or a Python with pip install bpy
+npx matchcut blender scene.py --out plates/hero       # the photoreal plate, frame by frame
+npx matchcut render film.mjs --out out/film.mp4       # titles, grade and lockup over it
+```
+
+The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
+
+## Install the skills
 
 **Any agent, with the skills CLI:**
 
@@ -68,6 +137,11 @@ cd matchcut
 node scripts/doctor.mjs # says what is missing and what each piece is for
 ```
 
+The installer links every skill for Claude Code, Codex and Hermes, the ones you have. `--targets claude,agents` picks
+the agents (`agents` is `~/.agents/skills`), `--only motion,deliver` picks the skills, `--dest <folder>` links into any
+folder, `--list` shows what is linked and `--uninstall` takes the links out again. On Windows the same flags are
+`-Targets`, `-Only`, `-Dest`, `-List`, `-Uninstall` and `-Help`.
+
 ## Use it
 
 Brief your agent like a director:
@@ -85,10 +159,15 @@ Brief your agent like a director:
 | Skill | What it does |
 |---|---|
 | [`matchcut`](skills/matchcut/SKILL.md) | Start here. Picks the film (product reel, matchcut film, story short), writes the beats, enforces bespoke Cover photos and 3-5 s visual velocity, runs the two-pass polish loop, delivers the master, a phone preview, social cuts and a letterbox spec |
+| [`editor`](skills/editor/SKILL.md) | Runs a whole film as its editor: the brief, working back from the payoff, three openings tried before one is chosen, a timed board cut to the music before motion (`matchcut board`), stable shot names and numbered cuts, a log of usable fragments, reading holds checked muted at phone size, note rounds that leave locked parts alone, and a handover that says what could not be checked |
+| [`motion`](skills/motion/SKILL.md) | Films made in code with the `matchcut` package, for any brand, with or without footage, music or image generation: picks a look that fits the brand and the feature (ASCII, dither, halftone, pixel, scan lines, clean 3D), builds the worlds and the camera moves, writes the beats and checks every frame |
+| [`brand-kit`](skills/brand-kit/SKILL.md) | Reads the real brand from a repo or a site into `brand.json` (name, colours, fonts, the mark), checks the contrast of each colour in every look, and fills the gaps honestly |
+| [`deliver`](skills/deliver/SKILL.md) | Masters a rendered film: the cover frame first, -14 LUFS, H.264 with BT.709 colour for each platform, a phone copy, frame QA (black openings, frozen holds, fast pans, flashing, washed-out hits, the edges, walls, loudness) and contact sheets |
 | [`keyframes`](skills/keyframes/SKILL.md) | Image prompts for film stills: style blocks that read as a real medium, a cast line-up first, composition rules, the hero object, three-frame moves for video models. Notes for GPT Image, Midjourney, Flux, Gemini and Seedream |
 | [`clip-prompts`](skills/clip-prompts/SKILL.md) | Video prompts that carry the whole story, first and last frames, lengths, and a table of fixes for extra limbs, duplicate characters, morphs and warped text. Guides for MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma and LTX |
 | [`ui-reel`](skills/ui-reel/SKILL.md) | The recorder (slow-motion capture, 60 fps, redrawn cursor, phone takes, storyboards, rehearsal runs) and a Remotion template with `Cover.tsx` + `embed-cover.mjs`, `MotionKit.tsx` (`Stage3D`, `UiSpotlight`, `KineticCard`, `DepthCascade3D`), a title intro made in code, the virtual camera, captions, cut blooms, a phone frame, an end card and a timeline check |
-| [`score`](skills/score/SKILL.md) | An original soundtrack written in code, or a song prompt for any music generator written from the film's timeline and mood plus a fitter that lands the hero moments on its beats; effects on every click and cut (bundled kit, generated prompts, or `earshot` 0.4 launch kits with stop-down breaths and listening critique); a mix measured for headroom, a measure of the finished render, a voiceover |
+| [`product-film`](skills/product-film/SKILL.md) | Launch and product films where the product is the hero: builds the object in Blender with the studio kit (glass, liquid, brushed metal, plastic, 3D type), lights it like a studio set with light linking, moves the camera like a motion-control rig, renders a plate and lays crisp titles, grade and the lockup over it with matchcut |
+| [`score`](skills/score/SKILL.md) | Real licensed music and recorded sound on the film's cue sheet, or a song prompt for any music generator written from the film's timeline and mood plus a fitter that lands the hero moments on its beats; a code band only as a temp track; effects timed to visible actions (bundled kit, generated prompts, or `earshot` 0.4 launch kits with stop-down breaths and listening critique); a mix measured for headroom, a measure of the finished render, a voiceover |
 
 ## Why films go wrong, and what catches it
 
@@ -97,11 +176,13 @@ Brief your agent like a director:
 | Choppy screen recording, animations skipped | The capture cannot keep up with the page | The slow-motion recorder (`ui-reel`) |
 | Soft, blurry zooms | Recording at screen resolution | Device scale 2 footage (`ui-reel`) |
 | A floating, drifting camera | Keyframes without a job | One push per shot, eased, zoom in log space (`ui-reel`) |
-| Cuts that jolt | Hard cuts between unrelated frames | Blur and bloom over every cut, the match cut (`ui-reel`) |
+| Cuts that jolt | Hard cuts between unrelated frames | Transitions that carry something across, `checkFilm`'s `motivated-cuts` (`motion`); blur and bloom over every cut, the match cut (`ui-reel`) |
 | Characters change between shots | Each image prompt starts from scratch | One master prompt, a line-up first (`keyframes`) |
 | Generic AI-illustration look | No medium named | Style blocks with named works and rules (`keyframes`) |
 | Extra arms, duplicate people, melting bodies | Video models inventing what the still never showed | Single-image clips, LOCKED lines, cuts on motion (`clip-prompts`) |
-| Stock music that fights the cut | A track written for something else | A score written to the timeline, or a song prompted from it with the hero moments moved onto its beats (`score`) |
+| Music that sounds generated or fights the cut | Synthesized beds, or a track written for something else | Real music fitted to the cut, the hero moments moved onto its beats, a temp score refused at master (`score`, `deliver`) |
+| Copy too small to read on a phone | Body text sizes in a film | The type scale, at least `head` size for copy, held by a test (`motion`) |
+| One line of text sitting on another, or copy cut by the frame | Type laid by hand over moving interface or a camera move | `matchcut text` reads every line a frame draws and fails a held clash (`motion`, `editor`) |
 | A transition that leads to nothing | Cutting wide, then panning to the subject | Cut into the action; `check-tl.mjs` fails the edit (`ui-reel`) |
 
 ## What it needs
@@ -109,7 +190,9 @@ Brief your agent like a director:
 | For | Needs |
 |---|---|
 | Prompting only (`keyframes`, `clip-prompts`) | Nothing. Your image and video models of choice |
-| Recording (`ui-reel`) | Node 20+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
+| Films made in code (`motion`, `deliver`) | Node 22+ and ffmpeg. `npm install matchcut` brings the canvas renderer |
+| Product plates (`product-film`) | Blender 4.2+ on PATH, or Python with `pip install bpy`. Free; a GPU is faster but a CPU works |
+| Recording (`ui-reel`) | Node 22+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
 | The film | Remotion 4 (`npm install` in `templates/reel`) |
 | Music | Python with numpy, scipy and soundfile (and ffmpeg to mix in a produced song) |
 
@@ -129,6 +212,9 @@ Brief your agent like a director:
 </table>
 
 Click a preview for the full film with sound; the MP4s are attached to the [v0.1.0 release](https://github.com/abundantbeing/matchcut/releases/tag/v0.1.0).
+
+[**All 18 launch cuts with sound**](examples/launch-cuts), with editable beat plans and production examples
+for seven of the films.
 
 ## Licence
 

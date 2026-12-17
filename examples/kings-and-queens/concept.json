@@ -1,0 +1,17 @@
+{
+  "title": "Kings & Queens",
+  "claim": "Power was always a game.",
+  "prompt": "a documentary series about kings and queens, told with colossal chess pieces",
+  "look": "smooth",
+  "duration": 13,
+  "format": "landscape",
+  "platforms": ["site"],
+  "cards": ["scale-jump", "long-hold"],
+  "beats": [
+    { "id": "crown", "action": "calm", "idea": "the cross on a king's crown, backlit in fog, seen from far below", "copy": "Kings & Queens", "kind": "cover", "showsBrand": true, "subject": "crown", "out": "match" },
+    { "id": "queen", "action": "transform", "idea": "the crown's silhouette becomes a queen's coronet in the same place", "subject": "crown", "out": "continue" },
+    { "id": "court", "action": "reveal", "idea": "crane back: both are towers on an endless board, a rank of pawns at their feet", "subject": "court", "out": "smash", "weight": 1.2 },
+    { "id": "fall", "action": "impact", "idea": "the king topples and the board shakes", "subject": "king", "out": "continue" },
+    { "id": "line", "action": "lockup", "idea": "the fallen king lies in the settling dust and the claim rises behind it", "copy": "Power was always a game.", "kind": "end", "showsBrand": true, "subject": "king" }
+  ]
+}

@@ -1,20 +1,25 @@
 {
   "name": "matchcut",
-  "description": "matchcut: agent skills for product films that look made by a studio.",
+  "description": "matchcut: a motion engine and agent skills for launch, feature and brand films that look made by a studio.",
   "owner": {
     "name": "Komet Studios"
   },
   "plugins": [
     {
       "name": "matchcut",
-      "description": "Product films from your agent: the real UI recorded at a smooth 60 fps and cut with a virtual camera, a title intro made in code that match-cuts into the product, an original score written in code or a song prompt for any music generator fitted to the cut, and image and video prompts for a generated opening if you want one (MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma, LTX).",
-      "version": "0.2.0",
+      "description": "Launch, feature and brand films from your agent, in any style the brand calls for: worlds lit in 3D and drawn as ASCII, dither, halftone, scan lines or clean shaded 3D with a real camera, film and brand checks, a score cut to the beats, frame QA and mastering for each platform. Works with code alone, with the real UI recorded at a smooth 60 fps, or with generated stills and clips (MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma, LTX). Everything is free and open source.",
+      "version": "0.3.0",
       "source": "./",
       "skills": [
         "./skills/matchcut",
+        "./skills/editor",
+        "./skills/motion",
+        "./skills/brand-kit",
+        "./skills/deliver",
         "./skills/keyframes",
         "./skills/clip-prompts",
         "./skills/ui-reel",
+        "./skills/product-film",
         "./skills/score"
       ],
       "author": {
@@ -23,9 +28,16 @@
       "license": "MIT",
       "keywords": [
         "video",
+        "motion-graphics",
+        "launch-video",
+        "product-video",
+        "ascii",
+        "dither",
+        "halftone",
+        "3d",
+        "blender",
         "remotion",
         "demo-video",
-        "launch-video",
         "image-to-video",
         "prompting",
         "agent-skills",

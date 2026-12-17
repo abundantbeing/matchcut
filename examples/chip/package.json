@@ -1,0 +1,13 @@
+{
+  "name": "matchcut-chip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plate": "matchcut blender scene.py --shot hero && matchcut blender scene.py --shot pulse && matchcut blender scene.py --shot core && matchcut blender scene.py --shot inward && matchcut blender scene.py --shot run",
+    "frames": "matchcut frames film.mjs --at 40,110,200,330,420,470,540,620 --columns 4 --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4"
+  },
+  "devDependencies": {
+    "@fontsource/inter-tight": "5.3.1"
+  }
+}
