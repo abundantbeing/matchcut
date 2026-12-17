@@ -95,6 +95,12 @@
       "scripts/lint.mjs"
     ]
   },
+  "tag-rendered-frames": {
+    "include": [
+      "packages/matchcut/src/node/render.ts",
+      "packages/matchcut/src/node/board.ts"
+    ]
+  },
   "shebang-executable": {
     "include": [
       "**/*.sh",

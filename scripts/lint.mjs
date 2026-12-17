@@ -211,6 +211,12 @@ const rules = {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
   },
+  'tag-rendered-frames': (file, text) => {
+    const filter = text.match(/setparams=[^,'"`\s]+/g) ?? [];
+    const tags = ['range=tv', 'color_primaries=bt709', 'color_trc=bt709', 'colorspace=bt709'];
+    if (!filter.some((f) => tags.every((tag) => f.slice(10).split(':').includes(tag))))
+      report('tag-rendered-frames', file, 1, 'set the BT.709 frame range, primaries, transfer and matrix after conversion: encoder options alone can leave tags unknown');
+  },
   'no-hosted-ci': (file) => {
     report('no-hosted-ci', file, 1, 'this repo runs no hosted CI: its checks run locally with npm run lint, build and test');
   },
