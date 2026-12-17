@@ -1,0 +1,126 @@
+{
+  "title": "Rillo / In one pass",
+  "claim": "One rolling stamp, three swappable patterns.",
+  "fps": 60,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "bpm": 112.5,
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "red",
+      "hero": true,
+      "kind": "hook",
+      "start": 0,
+      "duration": 1.6,
+      "look": "smooth",
+      "camera": "truck",
+      "showsBrand": true,
+      "out": "match",
+      "carries": "The last flower passes under the axle. Cut wide on the same stroke."
+    },
+    {
+      "id": "stroke",
+      "kind": "reveal",
+      "start": 1.6,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "cut",
+      "carries": "Find the release on the side of the grip."
+    },
+    {
+      "id": "release",
+      "kind": "feature",
+      "start": 4.266667,
+      "duration": 1.6,
+      "look": "smooth",
+      "camera": "dolly",
+      "out": "shape",
+      "carries": "The press lands in close-up. The roll clears in profile."
+    },
+    {
+      "id": "swap",
+      "kind": "proof",
+      "start": 5.866667,
+      "duration": 2.666666,
+      "look": "smooth",
+      "camera": "truck",
+      "copy": "Switch rolls.",
+      "copyWindow": [
+        24,
+        160
+      ],
+      "out": "cut",
+      "carries": "The blue cylinder clicks in before the next stroke."
+    },
+    {
+      "id": "blue",
+      "hero": true,
+      "kind": "proof",
+      "start": 8.533333,
+      "duration": 2.133334,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "wipe",
+      "carries": "The indigo ink makes the guide line for the next stroke."
+    },
+    {
+      "id": "overhead",
+      "kind": "proof",
+      "start": 10.666667,
+      "duration": 2.133333,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "continue",
+      "carries": "Stay over the sheet. Two different motifs sit side by side."
+    },
+    {
+      "id": "repeat",
+      "kind": "proof",
+      "start": 12.8,
+      "duration": 2.133333,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "cut",
+      "carries": "The final pattern fills the frame before the ink resolves into stationery."
+    },
+    {
+      "id": "paper",
+      "kind": "proof",
+      "start": 14.933333,
+      "duration": 2.133334,
+      "look": "smooth",
+      "camera": "truck",
+      "out": "shape",
+      "carries": "Cut out to the set when the card clears."
+    },
+    {
+      "id": "post",
+      "hero": true,
+      "kind": "reveal",
+      "start": 17.066667,
+      "duration": 4.266666,
+      "look": "smooth",
+      "camera": "crane",
+      "out": "match",
+      "carries": "The red flower on the card matches to the red ink drum."
+    },
+    {
+      "id": "rillo",
+      "kind": "cta",
+      "start": 21.333333,
+      "duration": 4.266667,
+      "look": "smooth",
+      "camera": "dolly",
+      "showsBrand": true,
+      "copy": "Rillo The pattern roller.",
+      "copyWindow": [
+        34,
+        256
+      ]
+    }
+  ]
+}
