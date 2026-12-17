@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Sequence, useCurrentFrame } from 'remotion';
 import { clamp01 } from '../math/ease.js';
-import { toFrames, type Beat, type FilmSpec } from '../spec/film.js';
+import { beatFrameCount, toFrames, type Beat, type FilmSpec } from '../spec/film.js';
 
 export const beatOf = (spec: FilmSpec, id: string): Beat => {
   const beat = spec.beats.find((b) => b.id === id);
@@ -11,7 +11,7 @@ export const beatOf = (spec: FilmSpec, id: string): Beat => {
 
 export const beatFrames = (spec: FilmSpec, id: string): { from: number; durationInFrames: number } => {
   const b = beatOf(spec, id);
-  return { from: toFrames(spec, b.start), durationInFrames: Math.max(1, toFrames(spec, b.duration)) };
+  return { from: toFrames(spec, b.start), durationInFrames: beatFrameCount(spec, b) };
 };
 
 export const useBeat = (spec: FilmSpec, id: string) => {
