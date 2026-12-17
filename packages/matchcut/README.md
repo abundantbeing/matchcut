@@ -117,13 +117,33 @@ list of past films can steer away from.
 | `matchcut direct <concept.json> [--seed N]` | plans an original film from a prompt and its beats: two cards that change how the subject is seen, timings, a camera move per beat and a join per beat, different on every seed |
 | `matchcut board <scene.mjs>` | a timed board before motion is built: one still per shot held for its length, its name and timecode burned in, over `--audio track.wav`, with the shot list beside it as Markdown; `--keys hero:40` picks a shot's frame |
 | `matchcut joins <scene.mjs>` | stills across every join, hard cuts included, and how each one lands (`strong`, `soft`, `flat`, `washed`, and `seamless` or `jump` for a `continue`); fails on flat, washed or jump |
-| `matchcut text <scene.mjs>` | reads every line of type the film draws, every 4th frame outside the joins: fails a line held over another line for half a second or copy held off the frame, sums up the lines too small for a phone, and boxes the worst frames on a sheet (`--every`, `--out`, `--json`) |
+| `matchcut text <scene.mjs>` | samples visible canvas text every 4th frame outside joins, plus any named copy proofs: fails a line held over another line for half a second or copy held off the frame, sums up the lines too small for a phone, and boxes the worst frames on a sheet (`--every`, `--out`, `--json`) |
 | `matchcut frames <scene.mjs>` | stills of chosen frames without rendering video: `--at 0,90`, `--count 8` or `--beats`; `--raw` shows a shot with no join over it |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second |
 | `matchcut qa <video> [--require-audio] [--aspect 16:9]` | checks the cover frame, black, long holds, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
 | `matchcut master --video v.mp4` | cover first, -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
 | `matchcut blender <scene.py> --out plates/hero` | renders a Blender scene built with the studio kit into a plate, a folder of frames, with `--size`, `--samples`, `--frames`, `--only` and `--force`; finds Blender on the PATH, `MATCHCUT_BLENDER`, or a Python with `bpy` |
+
+## Prove essential copy at playback size
+
+Add `copyProof` to the scene and run `matchcut text film.mjs --json`. Set the limits for each layout.
+The example checks one line at 360 px playback width, not every tiny label inside the product.
+
+```js
+export default {
+  ...scene,
+  copyProof: [{ frame: 180, text: 'Ready to print', previewWidth: 360, minInkHeight: 12, minTrackingEm: -0.02 }],
+};
+```
+
+Frames are absolute. Checks inside the requested range run even between regular samples or during joins.
+`minInkHeight` measures transformed glyph ink, not font size. Optional `minTrackingEm` checks canvas letter
+spacing in px or em. Optional `safe` takes a source-pixel box `{ x, y, w, h }` such as `safeRect(...)`; by
+default the whole frame is available. A clipped or undersized line fails. Name a single settled `fillText`
+call on the final canvas. Absent, duplicate and compressed calls cannot prove a line and fail the check.
+Paths, per-letter animation and text already inside an image need a visual check. Watch the encoded result
+at playback size for contrast, touching glyphs and anything covering the line.
 
 ## In Remotion
 
