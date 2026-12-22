@@ -41,6 +41,9 @@ see-through stack of pages, a colour flip of one page and a caption nobody appro
 | "Why another intro?" | a title card mid-film | the name only at the start and the end |
 | "Needs polish" | too many elements, floating readouts | fewer marks, data in the interface, eased landings |
 | "Could be zooming" | a still collage | zoom in from depth on the hit, motion blur, fly through |
+| "It just zooms in and gets blurry" | a picture enlarged to hide a cut | let an object in the shot become the next one (`one-take`) |
+| "You ignored all the others" | a few examples stood in for many | show a few deeply, then every one together with the count |
+| "Why is the number so far from the name?" | the name and version placed separately | one lockup, same height, centred as a pair |
 | "It needs a cover" | an empty or fading first frame | a designed cover on frame 0 |
 
 ## Before a cut goes out
