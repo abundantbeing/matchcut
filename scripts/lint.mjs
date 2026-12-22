@@ -295,6 +295,13 @@ const rules = {
     for (const m of text.matchAll(/(['"`])--import\1\s*,\s*(?![\s'"`])(?!pathToFileURL\()/g))
       report('import-by-file-url', file, lineOf(text, m.index), 'node --import of a path fails on Windows: pass pathToFileURL(p).href');
   },
+  'no-case-twins': (file) => {
+    const stem = (f) => path.basename(f, path.extname(f));
+    for (const other of readdirSync(path.dirname(path.join(root, file)))) {
+      if (/\.[jt]sx?$/.test(other) && stem(other) !== stem(file) && stem(other).toLowerCase() === stem(file).toLowerCase())
+        report('no-case-twins', file, 1, `${path.basename(file)} and ${other} are the same import on Windows and macOS: give one another name`);
+    }
+  },
   'windows-spawn': (file, text) => {
     for (const m of text.matchAll(/\b(?:spawnSync|spawn|execFileSync|execFile)\(\s*(?:['"`](?:npm|npx|pnpm|yarn)(?:\.cmd)?['"`]|npm|npx)\s*,/g)) {
       if (!/\bshell:/.test(callAt(text, m.index + m[0].length)))

@@ -1,7 +1,7 @@
 import { loadFont } from '@remotion/fonts';
 import { useLayoutEffect, useRef } from 'react';
 import { cancelRender, staticFile, useCurrentFrame } from 'remotion';
-import { scene } from './film';
+import { scene } from './scene';
 
 const fontReady = loadFont({ family: 'Space Mono', url: staticFile('SpaceMono-Regular.ttf') });
 

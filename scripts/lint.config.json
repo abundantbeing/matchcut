@@ -204,6 +204,18 @@
       "scripts/lint.mjs"
     ]
   },
+  "no-case-twins": {
+    "include": [
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**"
+    ]
+  },
   "windows-spawn": {
     "include": [
       "**/*.mjs",
