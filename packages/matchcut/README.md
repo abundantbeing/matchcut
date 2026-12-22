@@ -160,7 +160,7 @@ the image inside the frame has bars. Use each deliverable's own ratio for separa
 
 Use `matchcut qa final.mp4 --require-audio` or `qa({ file, requireAudio: true })` on a scored master and its
 phone copy. This fails a missing or unmeasurable playback track, or one whose mono true peak stays below
--50 dBTP. It checks the default track (otherwise the first), so an audible alternate cannot hide a mute mix.
+-40 dBTP. It checks the default track (otherwise the first), so an audible alternate cannot hide a mute mix.
 Omit it for intentionally silent pictures. A passing peak does not prove that the music is balanced or in sync.
 
 `matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `frameSheet`, `master`, `loudness`, `scanRepo`,

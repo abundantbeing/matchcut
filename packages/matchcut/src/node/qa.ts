@@ -22,7 +22,7 @@ export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; d
 
 export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[] };
 
-const MIN_MONO_PEAK = -50;
+const MIN_MONO_PEAK = -40;
 
 const parseAspect = (value: string): readonly [bigint, bigint] | undefined => {
   const m = /^([1-9]\d{0,8}):([1-9]\d{0,8})$/.exec(value);
