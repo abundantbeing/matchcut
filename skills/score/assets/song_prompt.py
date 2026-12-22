@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""song_prompt.py: write the music prompt for a film, from its own timeline.
-
-    python song_prompt.py film/src/tl.json --mood epic-tech [--bpm 120] [--key minor] [--extra "..."]
-                          [--moment 15.8] [--breath 24.6-27.4] [--tool all|generic|elevenlabs|suno|udio|stable-audio]
-                          [--out song-prompt.md]
-
-It reads where the intro ends, where the biggest moment is (the loudest hit in tl.json "sfx" between the first
-shot and the end card, or --moment), where the end card lands and how long the film is, and writes a prompt that
-asks for that arc in seconds: a quiet build, an impact as the product appears, a rise into the big moment, the full
-section, an optional breath, a last hit on the end card and a short ring-out. One prompt per tool, because tools
-take different shapes: a paragraph, section tags, a style line plus a duration. --mood takes a preset (below) or
-your own words.
-
-No music tool? The code band (score.py) needs nothing: this is the upgrade, not a requirement.
-"""
 import argparse
 import json
 import re
@@ -56,7 +41,6 @@ breath = tuple(float(v) for v in args.breath.split('-')) if args.breath else Non
 genre, instruments, feel, bpm = MOODS.get(args.mood, (args.mood, '', '', 110))
 bpm = args.bpm or bpm
 key = args.key or ({'calm-premium': 'major', 'bright-playful': 'major', 'warm-human': 'major', 'luxury-sleek': 'minor'}.get(args.mood, 'minor') if args.mood in MOODS else '')
-# electronic and trailer music builds to a drop; everything else swells
 DROP = re.search(r'electronic|trailer|edm|house|techno|synth|dubstep|trap|hip hop|drum and bass|hybrid', genre, re.I) is not None
 W = ({'enter': 'a clear impact and the groove enters: drums and bass, steady and confident', 'build': 'a rising build, a riser and a snare roll',
       'peak': 'the full drop: everything in, the main hook', 'end': 'one final big hit, then a clean held chord ringing out', 'peak_tag': 'Drop'}
@@ -70,7 +54,6 @@ def s(t):
     return f'{t:.0f} s' if abs(t - round(t)) < 0.05 else f'{t:.1f} s'
 
 
-# the arc, in the film's own seconds
 arc = []
 if intro_end >= 2:
     arc.append(('Intro', 0, intro_end, f'0-{s(intro_end)}: a quiet build, sparse and wide, tension slowly rising'))

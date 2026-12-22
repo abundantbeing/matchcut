@@ -1,0 +1,113 @@
+{
+  "title": "Splitline",
+  "claim": "Compare two laps, sector by sector.",
+  "fps": 60,
+  "bpm": 144,
+  "format": "landscape",
+  "platforms": [
+    "x"
+  ],
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "stripe",
+      "kind": "hook",
+      "start": 0,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "wipe",
+      "carries": "The finish line pulls back to reveal the two lap times.",
+      "showsBrand": true,
+      "copy": "Lap 07 0.42s faster",
+      "copyWindow": [
+        0,
+        132
+      ]
+    },
+    {
+      "id": "lap",
+      "kind": "feature",
+      "start": 2.5,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "match",
+      "carries": "Choose the second sector and carry its yellow trace into a timed comparison."
+    },
+    {
+      "id": "launch",
+      "kind": "reveal",
+      "start": 5,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "cut",
+      "carries": "Both markers leave together; keep their colors and timing in the next angle."
+    },
+    {
+      "id": "bend",
+      "kind": "feature",
+      "start": 7.5,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "cut",
+      "carries": "The cars accelerate out of the same turn."
+    },
+    {
+      "id": "finish",
+      "kind": "proof",
+      "start": 10,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "shape",
+      "carries": "Two frozen sector clocks become the difference between the laps."
+    },
+    {
+      "id": "gap",
+      "kind": "proof",
+      "start": 12.5,
+      "duration": 2.5,
+      "look": "smooth",
+      "camera": "static",
+      "out": "match",
+      "carries": "The sector gain returns to the summary, next to two small losses."
+    },
+    {
+      "id": "save",
+      "kind": "feature",
+      "start": 15,
+      "duration": 3.3333333333333335,
+      "look": "smooth",
+      "camera": "static",
+      "out": "wipe",
+      "carries": "The exported result carries all three splits into the finish straight."
+    },
+    {
+      "id": "return",
+      "kind": "reveal",
+      "start": 18.333333333333332,
+      "duration": 3.3333333333333335,
+      "look": "smooth",
+      "camera": "static",
+      "out": "shape",
+      "carries": "The racing stripe becomes the brand mark."
+    },
+    {
+      "id": "end",
+      "kind": "cta",
+      "start": 21.666666666666668,
+      "duration": 3.3333333333333335,
+      "look": "smooth",
+      "camera": "static",
+      "copy": "Compare your laps.",
+      "copyWindow": [
+        46,
+        198
+      ],
+      "showsBrand": true
+    }
+  ]
+}

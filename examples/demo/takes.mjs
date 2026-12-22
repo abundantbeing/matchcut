@@ -1,11 +1,7 @@
-// The demo's takes. Serve examples/demo/site on :8776, then from examples/demo:
-//   SLOW=8 node ../../skills/ui-reel/assets/rig/take.mjs reveal   (and launch, sweep)
 const URL = 'http://127.0.0.1:8776/index.html';
 const fresh = async a => { await a.eval(`(location.href = ${JSON.stringify(URL)}, true)`).catch(() => {}); await a.sleep(4200); };
 
 export const TAKES = {
-  // the match-cut landing: the app boots (?hold waits for boot()): the dots fly in and lock into the globe,
-  // the orbits draw on and the panels glide in. The pointer is parked off screen.
   reveal: {
     async setup(a) {
       await a.eval(`(location.href = ${JSON.stringify(URL + '?hold')}, true)`).catch(() => {});
@@ -20,7 +16,6 @@ export const TAKES = {
       a.mark('end');
     }
   },
-  // name a satellite, launch it: the pad locks and ignites, ascent, orbit, then its first image downlinks and opens full size
   launch: {
     async setup(a) { await fresh(a); await a.setMouse({ x: 980, y: 140 }); },
     async run(a) {
@@ -56,7 +51,6 @@ export const TAKES = {
       a.mark('end');
     }
   },
-  // the pointer runs down the fleet; each satellite's orbit lights up on the globe as it passes
   sweep: {
     async setup(a) { await fresh(a); await a.setMouse({ x: 150, y: 120 }); },
     async run(a) {

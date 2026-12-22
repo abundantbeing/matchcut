@@ -1,26 +1,27 @@
-<#
-.SYNOPSIS
-  Link the matchcut skills into your agents' skill folders (Windows). Links, not copies:
-  a `git pull` here updates every installed skill in place. Junctions need no admin rights.
-
-.EXAMPLE
-  ./install.ps1                         # Claude Code, Codex and Hermes (the ones that exist)
-  ./install.ps1 -Targets claude         # only Claude Code
-  ./install.ps1 -Targets agents         # the shared ~/.agents/skills folder
-  ./install.ps1 -Only matchcut,ui-reel
-  ./install.ps1 -List
-  ./install.ps1 -Uninstall
-  ./install.ps1 -Dest D:\tmp\skills     # any folder (for testing)
-#>
 param(
   [string[]]$Targets = @('claude', 'codex', 'hermes'),
   [string[]]$Only = @(),
   [string]$Dest = '',
   [switch]$List,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [switch]$Help
 )
 $ErrorActionPreference = 'Stop'
-# "a,b" arrives as one string when the script is run with pwsh -File
+if ($Help) {
+  @'
+Link the matchcut skills into your agents' skill folders (Windows). Links, not copies:
+a `git pull` here updates every installed skill in place. Junctions need no admin rights.
+
+  ./install.ps1                         Claude Code, Codex and Hermes (the ones that exist)
+  ./install.ps1 -Targets claude         only Claude Code
+  ./install.ps1 -Targets agents         the shared ~/.agents/skills folder
+  ./install.ps1 -Only matchcut,ui-reel
+  ./install.ps1 -List
+  ./install.ps1 -Uninstall
+  ./install.ps1 -Dest D:\tmp\skills     any folder (for testing)
+'@
+  exit 0
+}
 $Targets = @($Targets | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path

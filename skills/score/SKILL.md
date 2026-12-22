@@ -1,47 +1,41 @@
 ---
 name: score
-description: Use when a short film, demo reel or product video needs sound - an original soundtrack written in code and cut to the film's timeline, or a prompt for any music generator (ElevenLabs Music, Suno, Udio, Stable Audio, Lyria...) written from that timeline and the film's mood, then fitted to the cut, sound effects on clicks and cuts (a bundled public-domain kit, a kit made in code, or prompts for any sound-effect generator), a clear mix at a known loudness, or a trailer voiceover (ElevenLabs or similar) laid over a finished video. Also use when music fights the picture, the mix is muddy or bass-heavy, the level drops after a cut, or a voiceover has to be added fast with a limited ffmpeg.
+description: Use when a launch, feature, product or brand film needs sound - real licensed music and recorded sound design cut to the film's cue sheet (`matchcut cues`), a produced song from any music generator (ElevenLabs Music, Suno, Udio, Stable Audio, Lyria...) written from the timeline and fitted to the cut, sound effects on moves, hits and the lockup, a clear mix at a known loudness, or a trailer voiceover laid over a finished video. Also use when music fights the picture, the soundtrack sounds cheap or synthetic, the mix is muddy, the level drops after a cut, or a voiceover has to be added fast with a limited ffmpeg.
 ---
 
 # score
 
-Every film gets its own music, cut against the same timeline as the picture. Two ways, same mix and effects after:
+Sound decides whether a film feels made or generated. A viewer forgives plain picture over a great track and never
+forgives the reverse. So the order is fixed:
 
-- **A. The code band** (`score.py`): written in code, nothing to sign up for, nothing licensed from anyone, hits on
-  the cuts by construction. The default, and what works for everyone.
-- **B. A produced song** from whatever music generator the person has: `song_prompt.py` writes the prompt from the
-  timeline and the mood, `song_fit.py` measures the song and fits the cut to its beats. Better music; ask first if a
-  tool is available, and never assume one.
+- **A. Real music and recorded sound.** The default for anything that ships.
+- **B. A produced song** from a music generator the person already has, fitted to the cut.
+- **C. The code band** (`score.py`): a temp track for timing the cut, never the soundtrack. Every file it writes
+  carries a `.matchcut.json` sidecar marking it `temp`, and `matchcut master` refuses it unless you pass
+  `--allow-temp-score` for a review copy. Do not show a film with the code band as if it were the score.
 
-## A. The code band (`assets/score.py`)
+You cannot hear. Never say a track or a sound fits without a measurement behind it, and say what you measured.
 
-```bash
-python assets/score.py score.json --out public/audio/soundtrack.wav
-```
+## A. Real music and recorded sound
 
-`score.json` (see `examples/demo/score.json`):
-
-| Key | Meaning |
-|---|---|
-| `total` | film length, seconds |
-| `key`, `mode`, `bpm` | e.g. `"D"`, `"lydian"`, `120` (ionian, dorian, phrygian, lydian, mixolydian, aeolian) |
-| `palette` | the riff's voice: `lyre` (plucked), `keys` (FM piano), `marimba`, `glass` (bells) |
-| `progression` | chord roots as scale degrees, one per bar, e.g. `[0, 4, 5, 3]` |
-| `sections` | `{from, to, energy}`; energy 0 pad only, 1 + riff, 2 + bass and light kit, 3 + full kit and lead |
-| `hits` | big drums on cuts; `[time, gain]` for a softer one (keep intro hits under the payoff) |
-| `stops` | a 0.2 s silence then a hit: put one right before the match cut or the biggest reveal |
-| `risers` | `{to, dur}`: a rising sweep into a moment |
-| `end` | the end card time: a hit, and without `finale` the resolve chord rings out from here |
-| `finale` | optional: the band plays on under the end card and the last chord lands here, with a short ring-out (a film should end on a hit, not a long fade) |
-| `fade`, `seed`, `fx_gain` | the final fade in seconds (1.2); the random seed; the level of every effect (raise it over a dense song) |
-| `track`, `track_at`, `track_from`, `track_gain` | optional: a produced song instead of the code band (any file ffmpeg reads), placed at `track_at` s of the film from `track_from` s into the song, shaped by `track_curve` (`[[s, dB], ...]`, e.g. lift a quiet outro under the end card); the sections, hits and risers are then ignored and the effects mix on top; a missing file falls back to the code band |
-| `fx` | recorded effects `{file, t, gain}` relative to score.json |
-
-Pick a new key, tempo and palette for every film and keep a list of what earlier films used. A tempo whose bar
-divides the film's sections makes the cut easy (120 BPM: 2 s bars; 96 BPM: 2.5 s bars). Shape it to the picture:
-sparse under an intro, a stop before the match cut, the band on the product, a break for the payoff, the
-band under the end card and a last chord that lands. Never cut the song short; let the end resolve. Then measure it
-(below).
+1. **Write the cue sheet.** `matchcut cues film.mjs --out cues.json` reads the beats and the edit: the acts, a
+   whoosh on up to two moving transitions (zoom, shape, whip), a hit on each hero beat, a rise of up to
+   three seconds for each hero starting at least two seconds in, and a bell 0.4 s into a branded close.
+   Treat these as candidates. Keep the cues you choose in the sheet that `earshot timeline --cues` checks.
+2. **Music.** A track the person owns or licenses for this use: a library they subscribe to, a commissioned piece,
+   or a song from B. Pick by the film's mood and pace in their words, then fit the cut to the music, never the
+   music to the cut (B, step 4 shows how with `song_fit.py`). Note the licence next to the file and keep licensed
+   audio out of public repos.
+3. **Sound design.** Pick the sound that explains the change on screen. For a clasp, line up the attack
+   with first contact, then give the snap room in the arrangement. If the clasp already lands on a snare, try
+   replacing that snare before stacking another hit. Keep a source and licence for each recording.
+   Compare the same six seconds with contact sounds alone and with the full mix at matched loudness.
+   Remove any sweep that hides the contact or suggests motion the picture never makes.
+4. **Choose and check by measurement.** With `earshot` installed: rank candidates against a description, find the
+   clean trim, and run `realness` on each trim (reject "likely code-synthesized"); `timeline` and `sheet` the
+   mix against `cues.json`, then `critique` it against professional launch films. Without it, say plainly that the
+   sound was not checked by ear, measure what you can (below) and leave the choice to the person.
+5. Mix with `score.py` (`track` plus `fx`, see C's table) or any DAW, then measure the render and master it.
 
 ## B. A produced song (`assets/song_prompt.py`, `assets/song_fit.py`)
 
@@ -72,9 +66,44 @@ python assets/song_fit.py song.mp3 --tl film/src/tl.json
 5. **Licence.** Keep the song out of public repos, and check the person's plan allows the use they have in mind
    (some free tiers are non-commercial or need a credit).
 
+## C. The code band, for timing only (`assets/score.py`)
+
+Use it to time a rough cut before the real track exists, or as the mixer for A and B (`track` and `fx`). Its own
+band is synthesized and sounds it: a temp track, never the score.
+
+```bash
+matchcut score film.mjs --out score.json
+python assets/score.py score.json --out temp/score.wav
+```
+
+`score.json` (see `examples/demo/score.json`):
+
+| Key | Meaning |
+|---|---|
+| `total` | film length, seconds |
+| `key`, `mode`, `bpm` | e.g. `"D"`, `"lydian"`, `120` (ionian, dorian, phrygian, lydian, mixolydian, aeolian) |
+| `palette` | the riff's voice: `lyre` (plucked), `keys` (FM piano), `marimba`, `glass` (bells) |
+| `progression` | chord roots as scale degrees, one per bar, e.g. `[0, 4, 5, 3]` |
+| `sections` | `{from, to, energy}`; energy 0 pad only, 1 + riff, 2 + bass and light kit, 3 + full kit and lead |
+| `hits` | big drums on cuts; `[time, gain]` for a softer one (keep intro hits under the payoff) |
+| `stops` | a 0.2 s silence then a hit: put one right before the match cut or the biggest reveal |
+| `risers` | `{to, dur}`: a rising sweep into a moment |
+| `end` | the end card time: a hit, and without `finale` the resolve chord rings out from here |
+| `finale` | optional: the band plays on under the end card and the last chord lands here, with a short ring-out (a film should end on a hit, not a long fade) |
+| `fade`, `seed`, `fx_gain` | the final fade in seconds (1.2); the random seed; the level of every effect (raise it over a dense song) |
+| `track`, `track_at`, `track_from`, `track_gain` | optional: a produced song instead of the code band (any file ffmpeg reads), placed at `track_at` s of the film from `track_from` s into the song, shaped by `track_curve` (`[[s, dB], ...]`, e.g. lift a quiet outro under the end card); the sections, hits and risers are then ignored and the effects mix on top; a missing file falls back to the code band |
+| `fx` | recorded effects `{file, t, gain}` relative to score.json |
+
+Pick a new key, tempo and palette for every film and keep a list of what earlier films used. A tempo whose bar
+divides the film's sections makes the cut easy (120 BPM: 2 s bars; 96 BPM: 2.5 s bars). Shape it to the picture:
+sparse under an intro, a stop before the match cut, the band on the product, a break for the payoff, the
+band under the end card and a last chord that lands. Never cut the song short; let the end resolve. Then measure it
+(below).
+
 ## Effects (`assets/cues.py`, `assets/kit`, `assets/make_kit.py`, `assets/sfx_prompts.py`)
 
-Placed by the picture's own events, and included: every film has its effects out of the box.
+Placed by the picture's own events. Prefer recordings; a sound made in code ships only after `earshot realness`
+reads it as real, and the made-in-code kit is for temp mixes.
 
 ```bash
 python assets/cues.py film/src/tl.json film/public/scenes --into score.json          # the bundled kit
@@ -119,9 +148,10 @@ make or generate must be loudest at that point. Check the result against the pic
 ## The mix
 
 - `score.py` levels to -18 dB RMS by default (`rms_db` in score.json) under a -1.5 dBFS ceiling, which lands near
-  -14 LUFS, then measures itself: integrated loudness, true peak, and the **peak-to-loudness ratio**. That ratio is
-  the room the hits have above the mix. Aim for 12 to 16 dB. Under 12 the ceiling is eating the hits: lower
-  `rms_db` (it says by how much) and they come back. Over 16 is a quiet, open mix, fine for a calm film. Louder is
+  -14 LUFS. A plan from `matchcut score` sets `rms_db` to -19, which keeps a hit-heavy film's hits clear of the
+  ceiling; `master` brings it back to -14 LUFS. It measures itself: integrated loudness, true peak, and the
+  **peak-to-loudness ratio**. That ratio is the room the hits have above the mix. Aim for 12 to 16 dB. Under 12
+  the ceiling is eating the hits: lower `rms_db` (it says by how much) and they come back. Over 16 is a quiet, open mix, fine for a calm film. Louder is
   not better: platforms turn a loud film down to their level anyway, and a squashed one stays squashed. -14 LUFS is
   the loud end of the range, not a target to push to. Check it independently with
   `ffmpeg -af ebur128=peak=true`.
@@ -151,3 +181,5 @@ python assets/voiceover_mix.py film.mp4 "film VO.mp4" vo.mp3:0-6.4@1.0 vo.mp3:6.
 
 It decodes with any ffmpeg (`FFMPEG` to pick one), mixes in numpy with a gentle duck under the voice, and copies
 the picture untouched. Write next to the original, never over it.
+
+What each script does, its flags and the facts behind its numbers are in `references/scripts.md`.

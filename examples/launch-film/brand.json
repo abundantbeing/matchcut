@@ -1,0 +1,21 @@
+{
+  "name": "matchcut",
+  "tagline": "Launch films, written in code",
+  "url": "github.com/abundantbeing/matchcut",
+  "colors": {
+    "bg": "#05060a",
+    "ink": "#eef0ff",
+    "primary": "#a597ff",
+    "accent": "#4cb6ff",
+    "danger": "#ff7a4d"
+  },
+  "fonts": {
+    "display": "Space Grotesk",
+    "mono": "Space Mono",
+    "body": "Space Grotesk"
+  },
+  "assets": {
+    "mark": "../../docs/brand/icon.png",
+    "wordmark": "../../docs/brand/wordmark.png"
+  }
+}

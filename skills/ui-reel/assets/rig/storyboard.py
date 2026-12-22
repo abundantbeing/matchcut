@@ -1,10 +1,3 @@
-"""A contact sheet of a recorded take, with its marks, so the take can be checked without watching it.
-
-    python storyboard.py <captureDir> [out.png] [--n 12]
-
-Reads <captureDir>/frames.json (from take.mjs) and take.json, picks frames evenly plus one at every mark, and tiles
-them with their film time and the mark's label. Needs Pillow only.
-"""
 import argparse
 import json
 import os

@@ -1,23 +1,17 @@
-// Record one take of the real product in the headless recording browser, driven like a person
-// (trusted CDP mouse input). Writes JPEG screencast frames + frames.json, and take.json with the pointer
-// path and named marks on the same clock.
-//   node tools/take.mjs <takeName> [--dry]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-// the takes live in the project, not beside this file: TAKES=path/to/takes.mjs, default ./takes.mjs
 const { TAKES } = await import(pathToFileURL(path.resolve(process.env.TAKES || 'takes.mjs')).href);
 
 const name = process.argv[2];
 const dry = process.argv.includes('--dry');
-// The page runs K times slower than real time while recording (its clocks, timers and CSS animations), and
-// the driver moves K times slower too, so a slow screencast still yields every frame of film time.
+if (!name || !Object.hasOwn(TAKES, name)) throw new Error('no take ' + name + ': ' + Object.keys(TAKES).join(', '));
+if (name === '.' || name === '..' || name.includes('/') || name.includes('\\')) throw new Error('use a single folder name for a take');
+const take = TAKES[name];
 const K = Number(process.env.SLOW || 4);
 const port = process.env.CDP_PORT || 9447;
 const targetId = fs.readFileSync('out/target.txt', 'utf8').trim();
 const outDir = `out/rec/${name}`;
-fs.rmSync(outDir, { recursive: true, force: true });
-fs.mkdirSync(outDir, { recursive: true });
 
 const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const target = list.find(t => t.id === targetId);
@@ -27,8 +21,8 @@ await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 let id = 0;
 const pending = new Map();
 const frames = [];
-let t0 = null; // screencast clock of the first frame
-let wall0 = null; // wall clock at the first frame
+let t0 = null;
+let wall0 = null;
 let recording = false;
 ws.onmessage = ev => {
   const msg = JSON.parse(ev.data);
@@ -50,11 +44,10 @@ const realSleep = ms => new Promise(r => setTimeout(r, ms));
 let slow = 1;
 const sleep = ms => realSleep(ms * slow);
 const now = () => (wall0 === null ? 0 : (performance.now() - wall0) / 1000 / K);
-const pointer = []; // {t,x,y,down}
+const pointer = [];
 const marks = [];
-const keys = []; // {t, key}: every keystroke, for the key sounds
+const keys = [];
 let mouse = { x: 640, y: 380 };
-// VIEW=phone records a 390 x 844 touch viewport for the phone shots; default is a 1280 x 720 desktop.
 const PHONE = process.env.VIEW === 'phone';
 const W = PHONE ? 390 : 1280, H = PHONE ? 844 : 720;
 
@@ -66,7 +59,6 @@ const api = {
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400));
     return r.result?.result?.value;
   },
-  // centre of the first element matching a selector, or whose text matches /re/ among `sel`
   async rect(sel, text) {
     const r = await api.eval(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(sel)})]; const el = ${text ? `els.find(e => new RegExp(${JSON.stringify(text)}, 'i').test(e.textContent))` : 'els[0]'}; if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; })()`);
     if (!r) throw new Error(`no element ${sel} ${text || ''}`);
@@ -87,7 +79,6 @@ const api = {
       if (wait > 0) await realSleep(wait);
     }
   },
-  // follow a path function p(k) -> {x,y} for ms
   async trace(fn, ms) {
     ms *= slow;
     const steps = Math.max(2, Math.round(ms / 33));
@@ -99,6 +90,21 @@ const api = {
       const wait = start + (ms * i) / steps - performance.now();
       if (wait > 0) await realSleep(wait);
     }
+  },
+  async tap({ x, y } = {}) {
+    if (!PHONE) throw new Error('tap requires VIEW=phone');
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= W || y >= H)
+      throw new Error('tap needs a point inside the phone viewport in CSS pixels');
+    const press = now();
+    const start = await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    if (start.error) throw new Error('touchStart: ' + start.error.message);
+    mouse = { x, y };
+    pointer.push({ t: press, x, y, down: true });
+    await sleep(70);
+    const release = now();
+    const end = await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    if (end.error) throw new Error('touchEnd: ' + end.error.message);
+    pointer.push({ t: release, x, y, down: false });
   },
   async click() {
     pointer.push({ t: now(), x: mouse.x, y: mouse.y, down: true });
@@ -123,7 +129,6 @@ const api = {
       if (wait > 0) await realSleep(wait);
     }
   },
-  // type into the focused field like a person: one key at a time, msPerChar apart (film time)
   async type(text, msPerChar = 90) {
     for (const ch of text) {
       keys.push({ t: now(), key: ch });
@@ -151,7 +156,6 @@ await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceSc
 if (PHONE) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 await send('Page.enable');
 await send('Animation.enable');
-// rAF gets the slowed clock itself: headless rAF timestamps can lag performance.now() by seconds
 const SHIM = `(() => { if (window.__setK) return; let k = 1; const pn = performance.now.bind(performance); const dn = Date.now.bind(Date); let rb = pn(), vb = rb, db = dn(), dvb = db;
   const vnow = () => vb + (pn() - rb) / k; const vdate = () => dvb + (dn() - db) / k;
   window.__setK = nk => { vb = vnow(); rb = pn(); dvb = vdate(); db = dn(); k = nk; };
@@ -160,20 +164,18 @@ const SHIM = `(() => { if (window.__setK) return; let k = 1; const pn = performa
   const st = window.setTimeout.bind(window); window.setTimeout = (f, d, ...a) => st(f, (d || 0) * k, ...a);
   const si = window.setInterval.bind(window); window.setInterval = (f, d, ...a) => si(f, (d || 0) * k, ...a); })()`;
 await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
-const take = TAKES[name];
-if (!take) throw new Error('no take ' + name + ': ' + Object.keys(TAKES).join(', '));
 await take.setup(api);
 if (!(await api.eval('!!window.__setK'))) throw new Error('time shim missing: setup must reload the page');
 await api.eval(`(window.__setK(${K}), true)`);
-// a page the take loads or navigates to during the run starts slow too
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__setK && window.__setK(${K})` });
 await send('Animation.setPlaybackRate', { playbackRate: 1 / K });
 slow = K;
 await realSleep(400);
 if (!dry) {
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
   await send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1, maxWidth: W * 2, maxHeight: H * 2 });
   recording = true;
-  // wait for the first frame so the clock exists
   for (let i = 0; i < 100 && t0 === null; i++) await sleep(20);
 }
 pointer.push({ t: now(), x: mouse.x, y: mouse.y });
@@ -183,9 +185,10 @@ await send('Animation.setPlaybackRate', { playbackRate: 1 });
 if (!dry) {
   recording = false;
   await send('Page.stopScreencast');
+  frames.sort((a, b) => a.t - b.t);
   fs.writeFileSync(path.join(outDir, 'frames.json'), JSON.stringify(frames));
+  fs.writeFileSync(path.join(outDir, 'take.json'), JSON.stringify({ name, w: W, h: H, pointer, marks, keys }));
 }
-fs.writeFileSync(path.join(outDir, 'take.json'), JSON.stringify({ name, w: W, h: H, pointer, marks, keys }));
 const dur = frames.length ? frames[frames.length - 1].t : 0;
 console.log(`${name}: ${frames.length} frames over ${dur.toFixed(2)}s (${(frames.length / Math.max(dur, 0.01)).toFixed(1)} fps)`);
 ws.close();

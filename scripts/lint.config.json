@@ -1,0 +1,260 @@
+{
+  "authors": [
+    "222723615+abundantbeing@users.noreply.github.com"
+  ],
+  "no-comments": {
+    "include": [
+      "scripts/**/*.mjs",
+      "packages/**/*.ts",
+      "packages/**/*.tsx",
+      "packages/**/*.mjs",
+      "packages/**/*.js",
+      "packages/**/*.py",
+      "templates/**/*.ts",
+      "templates/**/*.tsx",
+      "templates/**/*.mjs",
+      "examples/**/*.ts",
+      "examples/**/*.tsx",
+      "examples/**/*.mjs",
+      "examples/**/*.js",
+      "examples/**/*.py",
+      "skills/**/*.mjs",
+      "skills/**/*.js",
+      "skills/**/*.py",
+      "skills/**/*.sh",
+      "install.sh",
+      "install.ps1"
+    ],
+    "exclude": [
+      "packages/**/dist/**"
+    ]
+  },
+  "no-assistant-attribution": {
+    "include": [
+      "**/*.md",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.py",
+      "**/*.json",
+      "**/*.sh",
+      "**/*.ps1",
+      "**/*.yml"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
+  },
+  "no-private-names": {
+    "include": [
+      "**/*"
+    ],
+    "exclude": [
+      "**/*.png",
+      "**/*.webp",
+      "**/*.jpg",
+      "**/*.wav",
+      "**/*.mp4",
+      "**/*.woff2",
+      "**/*.ttf"
+    ]
+  },
+  "no-fixed-loudnorm": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.py",
+      "**/*.sh"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
+  },
+  "no-unpinned-remotion": {
+    "include": [
+      "**/package.json"
+    ],
+    "exclude": []
+  },
+  "picture-sets-duration": {
+    "include": [
+      "packages/matchcut/src/node/board.ts",
+      "packages/matchcut/src/node/master.ts"
+    ]
+  },
+  "no-untagged-rgb-encode": {
+    "include": [
+      "**/*.ts",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.py"
+    ],
+    "exclude": [
+      "scripts/lint.mjs"
+    ]
+  },
+  "tag-rendered-frames": {
+    "include": [
+      "packages/matchcut/src/node/render.ts",
+      "packages/matchcut/src/node/board.ts"
+    ]
+  },
+  "shebang-executable": {
+    "include": [
+      "**/*.sh",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.py"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**"
+    ]
+  },
+  "write-makes-folder": {
+    "include": [
+      "packages/matchcut/bin/**/*.mjs",
+      "packages/matchcut/src/node/**/*.ts"
+    ]
+  },
+  "readme-skills": {
+    "include": [
+      "README.md"
+    ]
+  },
+  "plugin-manifest": {
+    "include": [
+      ".claude-plugin/marketplace.json"
+    ],
+    "exclude": []
+  },
+  "no-hosted-ci": {
+    "include": [
+      ".github/workflows/**/*",
+      ".gitlab-ci.yml",
+      ".circleci/**/*",
+      "azure-pipelines.yml"
+    ]
+  },
+  "no-committed-fonts": {
+    "include": [
+      "**/*.ttf",
+      "**/*.otf",
+      "**/*.woff",
+      "**/*.woff2"
+    ],
+    "exclude": [
+      "packages/matchcut/fonts/*",
+      "**/node_modules/**/*"
+    ]
+  },
+  "no-restricted-scans": {
+    "include": [
+      "**/*.ply",
+      "**/*.obj",
+      "**/*.stl",
+      "**/*.glb",
+      "**/*.gltf",
+      "**/*.zip",
+      "**/*.gz"
+    ],
+    "exclude": [
+      "**/node_modules/**/*"
+    ]
+  },
+  "one-type-system": {
+    "include": [
+      "examples/**/*.mjs",
+      "packages/matchcut/starters/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**/*"
+    ]
+  },
+  "blender-apply-scale-only": {
+    "include": [
+      "**/*.py"
+    ],
+    "exclude": []
+  },
+  "blender-text-as-mesh": {
+    "include": [
+      "**/*.py"
+    ],
+    "exclude": []
+  },
+  "plate-local-frames": {
+    "include": [
+      "examples/**/*.mjs"
+    ],
+    "exclude": []
+  },
+  "import-by-file-url": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.tsx"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**",
+      "scripts/lint.mjs"
+    ]
+  },
+  "no-case-twins": {
+    "include": [
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**"
+    ]
+  },
+  "windows-spawn": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "packages/**/dist/**",
+      "scripts/lint.mjs"
+    ]
+  },
+  "tests-draw-like-a-render": {
+    "include": [
+      "packages/matchcut/test/**/*.mjs",
+      "examples/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**"
+    ]
+  },
+  "python-from-env": {
+    "include": [
+      "scripts/**/*.mjs",
+      "packages/matchcut/test/**/*.mjs",
+      "packages/matchcut/src/**/*.ts",
+      "packages/matchcut/bin/**/*.mjs",
+      "skills/**/*.mjs",
+      "examples/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "scripts/lint.mjs"
+    ]
+  },
+  "post-names-bloom": {
+    "include": [
+      "examples/**/*.mjs"
+    ],
+    "exclude": []
+  }
+}

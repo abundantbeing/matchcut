@@ -1,13 +1,3 @@
-"""Lay voiceover lines over a finished film's own audio, duck the music a little under the voice, and mux.
-
-Works with a stripped ffmpeg (Remotion's `npx remotion ffmpeg` has no asplit or sidechain filters): ffmpeg only
-decodes to WAV and muxes; the mix is numpy.
-
-    python voiceover_mix.py film.mp4 out.mp4 vo.mp3:0-6.4@1.0 vo.mp3:6.9-8.67@15.9 [--duck 0.45] [--gain 1.5]
-
-Each placement is <file>:<start>-<end>@<time in film>, seconds. FFMPEG env picks the binary
-(default `ffmpeg`; e.g. FFMPEG="npx remotion ffmpeg").
-"""
 import argparse
 import os
 import shlex

@@ -1,0 +1,98 @@
+{
+  "title": "Peel Press",
+  "claim": "Lay out six stickers and export the cut paths as SVG.",
+  "fps": 60,
+  "bpm": 112.5,
+  "platforms": [
+    "x"
+  ],
+  "format": "landscape",
+  "coverHold": 0.02,
+  "beats": [
+    {
+      "id": "peel",
+      "kind": "hook",
+      "start": 0,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "static",
+      "out": "match",
+      "carries": "The cut edge of the tiger stays anchored as the editor slides into view.",
+      "showsBrand": true
+    },
+    {
+      "id": "border",
+      "kind": "feature",
+      "start": 2.666667,
+      "duration": 3.2,
+      "look": "smooth",
+      "camera": "static",
+      "out": "shape",
+      "carries": "A wider rim carries straight through to the next drawing."
+    },
+    {
+      "id": "collection",
+      "kind": "feature",
+      "start": 5.866667,
+      "duration": 3.2,
+      "look": "smooth",
+      "camera": "static",
+      "out": "cut",
+      "carries": "The new design anchors the start of the sheet."
+    },
+    {
+      "id": "pack",
+      "kind": "reveal",
+      "start": 9.066667,
+      "duration": 3.2,
+      "look": "smooth",
+      "camera": "static",
+      "out": "wipe",
+      "carries": "The registration stroke reveals the die layer."
+    },
+    {
+      "id": "cutline",
+      "kind": "proof",
+      "start": 12.266667,
+      "duration": 3.733333,
+      "look": "smooth",
+      "camera": "static",
+      "out": "shape",
+      "carries": "The same paths are stored in the exported vector file."
+    },
+    {
+      "id": "press",
+      "kind": "proof",
+      "start": 16,
+      "duration": 2.666667,
+      "look": "smooth",
+      "camera": "static",
+      "out": "cut",
+      "carries": "The loose file becomes an illustrated print."
+    },
+    {
+      "id": "release",
+      "kind": "reveal",
+      "start": 18.666667,
+      "duration": 4.8,
+      "look": "smooth",
+      "camera": "static",
+      "out": "match",
+      "carries": "The lifted tiger lands on the notebook cover."
+    },
+    {
+      "id": "imprint",
+      "kind": "cta",
+      "start": 23.466667,
+      "duration": 4.266667,
+      "look": "smooth",
+      "camera": "static",
+      "copy": "Make a sticker sheet.",
+      "copyWindow": [
+        86,
+        254
+      ],
+      "showsBrand": true
+    }
+  ]
+}

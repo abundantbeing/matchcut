@@ -1,4 +1,3 @@
-// The pointer path of each recorded take (written by the record step), so the cursor is redrawn in sync.
 import reveal from '../public/scenes/reveal.json';
 import launch from '../public/scenes/launch.json';
 import sweep from '../public/scenes/sweep.json';

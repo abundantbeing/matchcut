@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# The recording browser: headless Chrome for Testing at device scale 2, its own throwaway profile, muted.
-# Never the owner's own browser or profile. Delete the profile folder when the film is done.
-#   CHROME=/path/to/chrome CDP_PORT=9447 PROFILE=/tmp/reel-profile bash launch.sh
 : "${CHROME:?set CHROME to a Chrome for Testing binary}"
 PORT="${CDP_PORT:-9447}"
 PROFILE="${PROFILE:-$(mktemp -d)/reel-profile}"

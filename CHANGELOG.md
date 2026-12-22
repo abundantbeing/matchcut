@@ -1,5 +1,158 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+matchcut becomes a framework: an npm package, `matchcut`, that agents and people build films on, in any look a
+brand calls for, with or without recorded footage or generated media. Nothing in it costs money or needs an account.
+
+- **The engine (`matchcut`):** a light field (luminance, material and depth per cell) that worlds draw into and
+  looks paint. Looks: `ascii` (glyphs matched to shape on edges, measured from the bundled Space Mono), `dither` and
+  `pixel` (ordered and error diffusion), `halftone`, `lines` and `smooth` shaded 3D. Post: bloom, vignette, grain,
+  scan lines, a cut flash and labels that knock back the light under them so copy reads over a busy world.
+- **Worlds:** stars, a planet with procedural land, a lit city, ring and frame tunnels, a floor grid, particle
+  swarms that fly into text or an image, shards, extruded words and marks, and a bounded raymarcher for any
+  signed-distance object built from shapes and operators.
+- **Camera:** a pinhole camera with aim, projection and rays, and moves named like film grammar (`push`, `dolly`,
+  `orbitAround`, `craneBack`, `rushThrough`, `fall`, `follow`, `shake`), joined with `sequence`.
+- **Film specs:** beats in seconds with their copy, look and hero moments; formats and platform limits and safe areas
+  for X, LinkedIn, YouTube, Shorts, Reels, TikTok, Product Hunt and a site; `checkFilm` (cover first, a hook in the
+  first 3 seconds, the brand shown, copy short and readable, no long holds, heroes on bar lines, ends on an action,
+  platform format and length, words for muted autoplay) and `checkBrand` (contrast of ink and primary, a dark
+  ground, accent and danger apart from the primary, a name and a mark). `beatAt` finds the beat under any frame.
+- **The edit (`edit`, `filmEdit`):** shots join through real transitions instead of hard cuts: `iris`, `shape` (a
+  mask such as the wordmark opens onto the next shot), `zoom` (the camera flies into the next frame), `glyph` (the
+  picture breaks into characters that resolve as the next one), `wipe`, `whip`, `dissolve` and `cut`. A beat names how
+  it leaves (`out`) and what carries across (`carries`); `checkFilm` warns on a join with no reason and fails a film
+  where more than a third of the joins are hard cuts (`motivated-cuts`).
+- **UI kit and type:** `text`, `panel`, `terminal` (typed lines with a cursor), `checklist`, `browser`, `button`,
+  `pointer`, `counter`, `timecode`, `hud` and `morph`, drawn into the field so every look paints them. A type scale
+  (`TYPE_RATIOS`, display to micro) keeps copy at least `head` size, which a test holds for the starter and the
+  example. Space Grotesk ships as the display font next to Space Mono.
+- **Sound brief:** `cuesFromFilm` and `matchcut cues` write `cues.json` for real music and sound design: the acts, a
+  whoosh on each moving transition, a hit on every hero with a riser into the drop, and the lockup bell.
+- **Temp score plan:** `scoreFromFilm` writes the code band's `score.json` from the beats, for timing a cut. The code
+  band marks what it writes as a temp track and `master` refuses it unless `--allow-temp-score`.
+- **Node (`matchcut/node`):** render a scene straight to H.264 with BT.709 colour through `@napi-rs/canvas`, contact
+  sheets and stills, a brand scan of a repo or a URL, frame QA (a cover frame first, black, long holds, flashing,
+  a flash that washes the blacks to grey, a fast pan that strobes, content on the edges, a camera inside a wall, loudness and true peak), and `master`: cover first, two-pass -14 LUFS
+  and -1.5 dBTP, H.264 High and a phone copy at 720p or below that is never bigger than the master.
+- **Remotion (`matchcut/remotion`, optional):** `LightCanvas`, `SafeArea` and `keepInside`, `GlassPanel`, `Pin3D`,
+  `DecodeText`, `KineticLine`, `BeatSequence` and `useBeat`.
+- **The `matchcut` command:** `doctor`, `new` (a starter driven by `film.json` and `brand.json`, with `--remotion` for
+  the same shots in Remotion), `brand`, `check`, `cues`, `score` (a temp track plan that remembers past ones), `render`, `looks` (one frame in every
+  look), `sheet`, `qa` and `master`.
+- **From a prompt to an original film (`direct`, `matchcut direct`):** a concept names a prompt and beats as actions
+  (calm, tension, impact, release, travel, transform, reveal, settle, lockup), each with a subject. The director
+  draws two cards from a deck of ways to see a subject, times the beats, picks a named camera move per beat
+  (`shotMove`: drift, orbit, crash-zoom, dutch, crane-back, rush-through, fly-by, shake and more) and a join per beat
+  from the transitions that fit the two actions around it. The seed is mixed with the prompt, so every run and every
+  prompt gives a different plan; the same seed gives the same plan back. Two beats of one subject join through a
+  match, a zoom or a smash, never a reveal that needs a new picture. `onScreen` tells a join where the subject is.
+- **Kinetic joins:** `smash`, `shockwave`, `shatter`, `warp`, `match`, `glitch` and `burn`, with speed ramps, zoom
+  blur, a seamless whip smear and camera jolts. Every flash is scaled by the headroom the two shots leave, so a
+  bright shot never blows out. `iris` and `wipe` snap open with a lit edge, and the iris pushes the next shot in.
+- **Fracture world:** `rock` (a lit, cratered body whose cracks glow as they open), `fragments` and `debris` (the
+  body breaks into cells that fly out, spin and cool), `shockRing` and a `flare` held to the frame.
+- **`matchcut joins`:** stills across every join and a reading of each from the frames: flat, soft, washed or strong,
+  with a hint when the next shot is still empty where a join reveals it. It fails a flat or washed join.
+- **Examples from prompts:** `examples/moon` ("a moon exploding", smooth 3D), `examples/seed-city` ("a city grows
+  from a single seed", dither) and `examples/message` ("a message crosses the world in an instant", ASCII).
+- **Meshes (`lathe`, `relief`, `parseMesh`, `drawMesh`):** solids of revolution, masks carved into slabs, and OBJ,
+  STL and PLY files, drawn with a depth buffer and lit by a key light and an off-axis back light for rims. A mesh
+  becomes a point cloud (`samplePoints`) that scatters, flies in or morphs into another shape (`scatterCloud`,
+  `morphCloud`, `pairClouds`), and can glow (`drawCloud` with `emissive`).
+- **Depth:** `haze` thins the distance, `defocus` blurs by distance from a focal plane without letting a soft
+  background bleed over a sharp edge, `graduate` darkens one side of the frame for copy, and `flare` and `shake`
+  give a light behind the subject and a jolt on impact.
+- **One type system (`typeSystem`):** every line of a film enters the same way (`wipe`, `rise` or `fade`), with
+  staggered words and a hold long enough to read. Multi-line masks take a line height, alignment and rules.
+  Fonts come from Fontsource npm packages under the OFL (`fontsource`, `useFonts`) and are never committed.
+- **`continue` joins:** one unbroken take carries one beat into the next. `matchcut joins` reads it as seamless,
+  or as a jump when the picture breaks.
+- **Joins read more like an editor:** a single fully white frame fails as washed, because the smash now lights
+  its flash from the subject (`radialFlash`) and keeps the frame's edges. A `match` keeps the frame alike on
+  purpose, so it needs to stand out half as much as other joins.
+- **`matchcut frames`:** stills of chosen frames, of every beat (`--beats`) or spread over the film (`--count`),
+  without rendering video. `--raw` paints a shot with no join over it.
+- **Examples from any subject:** `examples/hieroglyphs` ("The Voice of Stone", a carved eye that opens onto a
+  wall of glyphs) and `examples/kings-and-queens` (colossal chess pieces, an eclipse, and a king that falls).
+- **Skill reference:** `motion/references/subjects-and-meshes.md`: choosing a subject, meshes, lighting, depth,
+  type, and the free 3D sources with their licences.
+- **Photoreal product plates (`matchcut blender`, `plate`):** a studio kit for Blender (`matchcut_studio`, shipped
+  in the package) builds a product from rounded boxes, cylinders and 3D type in glass, liquid, brushed metal and
+  plastic, lights it with rim pairs, soft tops and reflector cards linked to the product alone so the floor stays
+  clean, and moves the camera along eased paths. `matchcut blender` renders the scene into a folder of frames with
+  Blender or a Python with `bpy`, and `doctor` reports which it found. `plate` draws those frames under a shot,
+  `underlay` paints beneath a shot's look and `smooth({ over: true })` keeps what is already there.
+- **`title`:** film type that comes into focus letter by letter from the middle out, or tracks in, rises or fades,
+  holds sharp and leaves with a blur.
+- **The `product-film` skill:** the object, studio light, camera moves, titles and render budget for launch and
+  product films where the product is the hero, with references for studio light and product camera moves.
+- **Full-length films:** `product-film/references/film-structure.md` is the shape of a 25 to 60 second launch or
+  feature film: five acts (hook, tease, reveal, three proofs, payoff), the pace inside them and the rules that make
+  them land. `matchcut blender --shot` renders one named shot of a scene into `plates/<shot>`, `wave()` is a
+  material whose rings of light travel out from a centre, and a shot with `local: true` counts frames from its own
+  start, so a film can cut between plates.
+- **The timed board:** `matchcut board` holds one still per shot for its length, with its name and timecode burned
+  in, over a track, and writes the shot list beside it, so a film is timed to its music before motion is built.
+  The `editor` skill runs a whole film around it: the brief, working back from the payoff, three openings,
+  numbered cuts, a log of usable fragments, reading holds, note rounds and the handover.
+- **Product examples:** `examples/fragrance` (a 25 second launch for an invented perfume: glass, amber and gold),
+  `examples/chip` (a 27 second launch for an invented chip whose lid lifts away as its cores light up) and
+  `examples/autoplan` (a 25 second feature film for an invented calendar app, drawn in code on a light ground).
+- **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
+  with more than one (`one-accent`).
+- **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
+- **Crisp ink:** `inkPath` strokes a vector line on the canvas as far as `t`, for line art on paper shots.
+- **Sculpted surfaces:** `heightfield` raises a surface from a height function (with `floor` to drop the flat
+  ground), and `transformMesh` bends, stretches or places a mesh and relights it.
+- **Sculpture from shapes:** `sdfMesh` turns any signed-distance shape into a closed, outward-facing mesh with
+  smooth normals, and `ellipsoid` and `smoothSubtract` join the shape tools, for heads and statues that hold up
+  close.
+- **Nine new cards** for `direct()`: ask first, one true number, words made of the world, one sentence across the
+  shots, too close, something we know, the evidence draws itself, ink on paper, and the same words with a new
+  meaning.
+- **Skill reference:** `motion/references/story-and-type.md`: story shapes, copy, pictures, and the pace, light and
+  loudness measured across 39 current 45-second launch studies.
+- **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
+  licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
+  `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
+- **Cuts that read (`editor/references/cuts-that-read.md`):** what gets a cut approved: a
+  locked list of approved copy (with its animation), liked moments and structure, diffed against every cut; a
+  recipe for each kind of picture (one made asset per named subject, sameness shown through shared tells, screens
+  that arrive on the beat and gather in depth, collages that zoom in and are flown through, a product's fix shown in
+  steps, the name only at the start and the end); common problems and their fixes; and a true 60 fps master from a timeline
+  written at 30 fps.
+- **The `one-take` skill:** a film with no visible cuts, where something in every scene becomes the next: the chain of
+  objects, joins that stay sharp, a question before each screen, a wall that shows the whole range, and the name and
+  version as one lockup.
+- **`qa` finds odd frames:** a single frame that matches neither the frame before nor the frame after, the usual fault
+  when a scene starts a frame early at a join.
+- **Works on Windows and macOS:** the Remotion starter no longer has two files whose names differ only by case, which
+  made `Film` import the wrong one; the recorder's tests run on Windows; `no-case-twins` and a wider
+  `import-by-file-url` keep both fixed.
+- **`qa --require-audio` catches more cancelled mixes:** a mix that peaks below -40 dBTP in mono now fails (it was -50).
+- **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
+  attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
+  executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
+  (`plate-local-frames`) and post options that leave bloom at its default (`post-names-bloom`); tests that run the README example and check what the
+  npm package ships.
+- **`matchcut text`:** reads every line of type a frame draws, every 4th frame outside the joins, and fails a line
+  held over another line for half a second or copy held off the frame. A card drawn over a line hides it, letters
+  drawn one at a time read as one line, the glyphs a look paints are picture, and a word cut by the frame inside a
+  zoomed world is framing. Lines too small for a phone are summed up as a warning. Its sheet boxes the clash in red.
+  The motion and editor skills run it before every render; a test holds Autoplan to it.
+- **Windows:** the tests, the commit check and the doctor run on Windows: film modules load by file URL, `npm` runs
+  through a shell, the commit check needs no links or `npx`, tests draw with the bundled fonts as a render does, and
+  `doctor` checks the Python that has the score's modules, or `MATCHCUT_PYTHON`, and says where it is. Lint rules
+  (`import-by-file-url`, `windows-spawn`, `tests-draw-like-a-render`, `python-from-env`) keep each fix in place.
+- **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
+  because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
+  first, a produced song second, and the code band last, as a temp track. Node 22 or newer is required (Node 20 is
+  past its end of life). The score and ui-reel scripts carry no
+  comments; what they said is in `skills/score/references/scripts.md` and `skills/ui-reel/references/rig.md`.
+  `./install.sh` is executable again and both installers print their help from code.
+
 ## 0.2.0 (2026-12-03)
 
 - **Mandatory Cover photo system (`Cover.tsx`, `embed-cover.mjs`):** every film now ships with a bespoke 1920 x 1080 `Cover` composition (`npm run cover`), optional brief Frame-0 cover hold (`cover.hold`) that blooms into the intro, and `embed-cover.mjs` (`npm run embed`) to attach the poster directly into every exported MP4 via `ffmpeg -disposition:v:1 attached_pic -movflags +faststart`.

@@ -1,0 +1,13 @@
+{
+  "name": "matchcut-autoplan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "frames": "matchcut frames film.mjs --at 40,110,190,290,380,450,510,560,620 --columns 3 --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4",
+    "text": "matchcut text film.mjs --out out/text.png"
+  },
+  "devDependencies": {
+    "@fontsource/manrope": "5.3.2"
+  }
+}
