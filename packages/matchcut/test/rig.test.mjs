@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const rig = fileURLToPath(new URL('../../../skills/ui-reel/assets/rig/take.mjs', import.meta.url));
 
@@ -34,7 +34,7 @@ globalThis.WebSocket = class {
   }
   close() {}
 };`);
-  const run = (...args) => spawnSync(process.execPath, ['--import', stub, rig, ...args], {
+  const run = (...args) => spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, rig, ...args], {
     cwd, env: { ...process.env, TAKES: takes, VIEW: view, SLOW: '1' }, encoding: 'utf8', timeout: 5000,
   });
   return { rec, run };

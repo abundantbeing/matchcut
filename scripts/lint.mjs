@@ -292,6 +292,8 @@ const rules = {
       if (!/\bpathToFileURL\(/.test(callAt(text, at)))
         report('import-by-file-url', file, lineOf(text, m.index), 'import() of a path fails on Windows (d: is not a URL scheme): import(pathToFileURL(p).href)');
     }
+    for (const m of text.matchAll(/(['"`])--import\1\s*,\s*(?![\s'"`])(?!pathToFileURL\()/g))
+      report('import-by-file-url', file, lineOf(text, m.index), 'node --import of a path fails on Windows: pass pathToFileURL(p).href');
   },
   'windows-spawn': (file, text) => {
     for (const m of text.matchAll(/\b(?:spawnSync|spawn|execFileSync|execFile)\(\s*(?:['"`](?:npm|npx|pnpm|yarn)(?:\.cmd)?['"`]|npm|npx)\s*,/g)) {
