@@ -182,6 +182,7 @@ Brief your agent like a director:
 | Generic AI-illustration look | No medium named | Style blocks with named works and rules (`keyframes`) |
 | Extra arms, duplicate people, melting bodies | Video models inventing what the still never showed | Single-image clips, LOCKED lines, cuts on motion (`clip-prompts`) |
 | Music that sounds generated or fights the cut | Synthesized beds, or a track written for something else | Real music fitted to the cut, the hero moments moved onto its beats, a temp score refused at master (`score`, `deliver`) |
+| A seamless move that stutters for one frame | One scene drawn a frame early or late at a join | `odd-frames` in `matchcut qa` (`deliver`) |
 | Copy too small to read on a phone | Body text sizes in a film | The type scale, at least `head` size for copy, held by a test (`motion`) |
 | One line of text sitting on another, or copy cut by the frame | Type laid by hand over moving interface or a camera move | `matchcut text` reads every line a frame draws and fails a held clash (`motion`, `editor`) |
 | A transition that leads to nothing | Cutting wide, then panning to the subject | Cut into the action; `check-tl.mjs` fails the edit (`ui-reel`) |

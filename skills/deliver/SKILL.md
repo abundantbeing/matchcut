@@ -47,6 +47,8 @@ phone size. A failed check exits with an error.
   can pass the peak check even if the music is absent. Leave the flag off for a deliberately silent loop.
 - A `washes` warning means a hit flash lifted an empty frame to grey. Give the hit to `bloom` instead, which only
   brightens what is lit, or move the hit to the frame where the subject lands.
+- An `odd-frames` warning means one frame matches neither the frame before nor the frame after. At a join it is
+  usually a scene drawn one frame early or late. Step through the frames there and fix the scene's start time.
 - A `pans` warning means most of the frame changed every frame for most of a second: a fast camera move over fine
   detail such as stripes, type or traces, which strobes at 24 fps. Shorten the move's travel or slow its middle.
 - A film timed in 30 fps frames can ship as a true 60 fps master: read time through one function and scale the
