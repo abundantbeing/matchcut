@@ -123,6 +123,11 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   that arrive on the beat and gather in depth, collages that zoom in and are flown through, a product's fix shown in
   steps, the name only at the start and the end); what common notes mean; and a true 60 fps master from a timeline
   written at 30 fps.
+- **The `one-take` skill:** a film with no visible cuts, where something in every scene becomes the next: the chain of
+  objects, joins that stay sharp, a question before each screen, a wall that shows the whole range, and the name and
+  version as one lockup.
+- **`qa` finds odd frames:** a single frame that matches neither the frame before nor the frame after, the usual fault
+  when a scene starts a frame early at a join.
 - **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
   executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
