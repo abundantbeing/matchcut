@@ -1,6 +1,6 @@
 # Cuts that read
 
-What gets a cut approved, from rounds of notes on launch films: every picture reads literally to someone seeing it
+What gets a cut approved: every picture reads literally to someone seeing it
 once, and everything the person already approved stays exactly where they left it. Most rejected cuts break one of
 the two.
 
@@ -28,23 +28,23 @@ Write a `LOCKED` block at the top of `board.md` before the first cut and diff ev
 | End card | The name once, the one line, the install line or URL. A held silence before the last hit works. |
 
 A mark has to explain itself without a voiceover. A box with a label does. A line joining two screens, a
-see-through stack of pages, a colour flip of one page and a caption nobody approved do not.
+see-through stack of pages or a colour change with no label does not.
 
-## What a note usually means
+## Common problems and their fixes
 
-| The note | What the cut did | The fix |
+| What the viewer sees | The cause | The fix |
 |---|---|---|
-| "That's not what it's supposed to say" | changed approved copy | restore the locked line exactly |
-| "Why the same site again?" | one asset stood in for several named subjects | one asset per subject, shared tells only |
-| "The lines make no sense" | a mark that needs explaining | a box and a label, or nothing |
-| "They're just stretched out" | a flat deck, row or grid | arrivals on the beat, then a formation with depth |
-| "Why another intro?" | a title card mid-film | the name only at the start and the end |
-| "Needs polish" | too many elements, floating readouts | fewer marks, data in the interface, eased landings |
-| "Could be zooming" | a still collage | zoom in from depth on the hit, motion blur, fly through |
-| "It just zooms in and gets blurry" | a picture enlarged to hide a cut | let an object in the shot become the next one (`one-take`) |
-| "You ignored all the others" | a few examples stood in for many | show a few deeply, then every one together with the count |
-| "Why is the number so far from the name?" | the name and version placed separately | one lockup, same height, centred as a pair |
-| "It needs a cover" | an empty or fading first frame | a designed cover on frame 0 |
+| Words that differ from the agreed script | approved copy was changed | restore the locked line exactly |
+| The same page shown for every subject | one asset stood in for several named subjects | one asset per subject, shared tells only |
+| Lines and marks with no clear meaning | a mark that needs explaining | a box and a label, or nothing |
+| Screens that look stretched or pasted flat | a flat deck, row or grid | arrivals on the beat, then a formation with depth |
+| A second opening halfway through | a title card mid-film | the name only at the start and the end |
+| A busy, unfinished frame | too many elements, floating readouts | fewer marks, data in the interface, eased landings |
+| A collage that sits still | no depth or travel | zoom in from depth on the hit, motion blur, fly through |
+| A zoom that turns soft before the next shot | a picture enlarged to hide a cut | let an object in the shot become the next one (`one-take`) |
+| A few examples where there are many | the range is never shown | show a few deeply, then every one together with the count |
+| A version number adrift from the name | the two were placed separately | one lockup, same height, centred as a pair |
+| An empty or fading first frame | no cover | a designed cover on frame 0 |
 
 ## Before a cut goes out
 
