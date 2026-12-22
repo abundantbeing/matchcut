@@ -5,9 +5,9 @@ description: Use when a launch film, product film or showcase has to flow as one
 
 # one-take
 
-The film is one unbroken move. Something on screen in every scene **becomes** the next scene: a pen circle in a
-photo becomes the circle in a diagram, a row of lit cabins becomes a wheel, the last lit cable car on a wire
-swings down and becomes the hanging lamp. The viewer never sees a join, only things turning into things.
+The film is one unbroken move. Something on screen in every scene **becomes** the next scene: a coin
+on a counter becomes the full moon, a row of lit windows becomes a progress bar, a dropped marble rolls to a stop
+as the dot on a map. The viewer never sees a join, only things turning into things.
 
 Run the film with `editor`, record screens with `ui-reel`, build it with `motion`. This skill is about the joins,
 the scenes between them and what to show.
@@ -18,8 +18,8 @@ One line per scene, before any motion. Every line names the object that leaves a
 
 | Scene | Sentence | What the cursor does | Object that leaves | Arrives as |
 |---|---|---|---|---|
-| toy railway | "A railway for your table." | picks Hillside | the last lit cable car on its wire | the bulb on its cord |
-| lamp shop | "A shop for one lamp." | widens the beam | the light itself, filling the frame | the sky of the next page |
+| record shop | "Every pressing, in one crate." | plays a record | the spinning label | the face of a clock |
+| shift planner | "Who covers tonight?" | swaps a shift | the last lit row | a lane in a swimming pool |
 
 If a line says "zoom", "fade" or "wipe" with no object, look at the picture again. The object is usually already in
 it: something round, hanging, lit, moving along a line, or repeated in a row.
@@ -58,7 +58,8 @@ A scene with one click takes about 6 s, one with two clicks 8 to 10 s, and a sen
 this order:
 
 1. **One short sentence**, centred, with nothing else on screen but the object that arrived. It is revealed word by
-   word, then held for 0.3 s per word plus 0.5 s counted from the last word. At most one hand-made mark on it: a pen loop, a selection box, a colour on one word.
+   word, then held for 0.3 s per word plus 0.5 s counted from the last word. At most one hand-made mark on it: a pen
+   loop, a selection box, a colour on one word.
 2. **The page assembles around the object** that arrived: picture first, headline, then controls, 0.1 s apart.
 3. **A cursor uses it.** One or two real clicks, each on a beat, each with a result big enough to see on a phone.
 4. **The camera moves toward the object that leaves**, starting while the last result is still settling.
@@ -69,10 +70,10 @@ Screens are recordings of the real page at device scale 3, or 2 at least, never 
 
 - **Ask for a ranking before building.** Show the owner a contact sheet of every candidate and let them pick. They
   know which ones land.
-- **Lead with the question.** For a dashboard or tool, the sentence is the question it answers ("Would we pass
-  today?"), then the screen, then a click that changes the answer. Prefer questions with stakes to general ones.
+- **Lead with the question.** For a dashboard or tool, the sentence is the question it answers ("Which order
+  ships late?"), then the screen, then a click that changes the answer. Prefer questions with stakes to general ones.
 - **Go deep on three or four, then show them all.** A deep scene proves quality and a wall proves range. The wall
-  shows every example at once with the count in words ("Ten sites. One shot each."). The camera first hops between
+  shows every example at once with the count in words ("Twelve boards. One kit."). The camera first hops between
   a few of them at reading size, one hop per bar, then pulls back to the whole wall. Enter it by pulling back from the
   screen the last scene ended on, which turns out to be one tile, and leave room above the tiles for the words.
 - **Give the strongest picture the most time.** A quieter one stays only if its join is good.
@@ -91,7 +92,7 @@ install line or address.
 
 120 BPM makes a beat 0.5 s and a bar 2 s, so times are easy to place. Put clicks, landings and joins on beats and
 new scenes on bars. Keep the groove going through the joins, and mark a join by changing the music with the picture
-(night falls and the band goes behind a wall; the lamp comes on and it opens again). Lights, tiles and words that
+(the scene darkens and the band goes muffled; the next one lights up and it opens again). Lights, tiles and words that
 arrive one by one play a rising run of notes. Where the music comes from is `score`'s job.
 
 ## Check it
@@ -104,12 +105,12 @@ arrive one by one play a rising run of notes. Where the music comes from is `sco
 - Pause on the join frame at full size. A soft picture there breaks step 5.
 - Change one join and re-render only that passage with a second either side, then check the whole film again.
 
-## What a note usually means
+## Common problems and their fixes
 
-| The note | What the film did | The fix |
+| What the viewer sees | The cause | The fix |
 |---|---|---|
-| "It just zooms in and gets blurry" | enlarged a picture to hide a cut | find the object, clear the stage, let it travel |
-| "Why is the number so far from the name?" | two objects placed separately | one lockup, measured and centred as a pair |
-| "You ignored all the other ones" | deep scenes only | add the wall and say the count |
-| "You could have shown the compelling ones" | picked by what was easy to join | rank by question and picture first, then find the joins |
-| "It feels like a slideshow" | each scene starts from nothing | write the chain; every scene starts on the last one's object |
+| A zoom that turns soft, then a new scene | a picture enlarged to hide a cut | find the object, clear the stage, let it travel |
+| A version number adrift from the name | two objects placed separately | one lockup, measured and centred as a pair |
+| A few examples where there are many | deep scenes only | add the wall and say the count |
+| Weaker examples in the longest scenes | picked by what was easy to join | rank by question and picture first, then find the joins |
+| A slideshow of screens | each scene starts from nothing | write the chain; every scene starts on the last one's object |
