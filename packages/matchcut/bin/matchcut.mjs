@@ -32,7 +32,7 @@ Usage: matchcut <command> [options]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
   looks [scene.mjs]          one frame of a scene in every look  [--frame N --out looks.png]
   sheet <video>              decoded contact sheet  [--out sheet.png --every 1 | --at 0,0.8,3] [--columns 6]
-  qa <video>                 frame QA: cover, black, holds, flashing, washes, edges, walls, loudness  [--json]
+  qa <video>                 frame QA: cover, black, holds, odd frames, flashing, washes, edges, walls, loudness  [--json]
                              [--aspect W:H] require a displayed aspect ratio
                              [--frames N] require exactly N decoded picture frames
                              [--require-audio] fail for missing or near-silent playback audio in mono

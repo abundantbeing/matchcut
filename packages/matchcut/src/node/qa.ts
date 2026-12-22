@@ -208,6 +208,16 @@ export const qa = (o: QaOptions): QaReport => {
     }
   }
 
+  const steps = frames.map((f, k) => (k ? diff(f, frames[k - 1]) : 0));
+  for (let k = 1; k < frames.length - 1; k += 1) {
+    const jump = Math.min(steps[k], steps[k + 1]);
+    const around = Math.max(steps[k - 1], steps[k + 2] ?? 0);
+    if (jump > 0.02 && jump > 1.5 * around && jump > 1.2 * (diff(frames[k + 1], frames[k - 1]) + 0.01)) {
+      findings.push({ check: 'odd-frames', level: 'warn', at: t(k), detail: 'one frame matches neither the frame before nor the frame after; at a join it is usually one shot drawn a frame early or late' });
+      k += Math.round(fps / 2);
+    }
+  }
+
   const swings: number[] = [];
   for (let k = 2; k < means.length; k += 1) {
     const up = means[k - 1] - means[k - 2];
@@ -278,7 +288,7 @@ export const qa = (o: QaOptions): QaReport => {
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'pans', 'flashes', 'washes', 'edges', 'walls', ...(o.requireAudio ? ['audio'] : []), ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const names = ['cover-first', 'black', 'still', 'pans', 'odd-frames', 'flashes', 'washes', 'edges', 'walls', ...(o.requireAudio ? ['audio'] : []), ...(info.audio ? ['loudness', 'true-peak'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };

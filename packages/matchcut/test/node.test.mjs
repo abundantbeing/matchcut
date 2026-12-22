@@ -110,6 +110,23 @@ test('qa finds a fast pan over fine detail and leaves a slow move alone', { skip
   assert.ok(r.checks.some((c) => c.name === 'pans'));
 });
 
+test('qa finds one frame that belongs to neither side of a join', { skip: !hasFfmpeg }, () => {
+  const box = "drawbox=x='mod(t*60,300)':y=70:w=40:h=40:color=0xf2a541:t=fill";
+  const odd = path.join(dir, 'odd.mp4');
+  ff('-f', 'lavfi', '-i', 'color=c=0x304050:size=320x180:rate=30:duration=2', '-vf', `${box},drawbox=x=0:y=0:w=200:h=180:color=0xd0d0d0:t=fill:enable='eq(n,30)'`, '-pix_fmt', 'yuv420p', odd);
+  const hit = node.qa({ file: odd }).findings.filter((f) => f.check === 'odd-frames');
+  assert.equal(hit.length, 1, JSON.stringify(hit));
+  assert.ok(Math.abs(hit[0].at - 1) < 0.02, String(hit[0].at));
+});
+
+test('qa leaves moves, hard cuts and fast pans alone for odd frames', { skip: !hasFfmpeg }, () => {
+  const clean = path.join(dir, 'clean-joins.mp4');
+  ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=c=0xf2a541:size=320x180:rate=30:duration=1', '-f', 'lavfi', '-i', "color=c=gray:size=320x180:rate=30:duration=1,geq=lum='128+110*sin((X+N*37)/2.3)':cb=128:cr=128", '-filter_complex', '[0][1][2]concat=n=3:v=1[v]', '-map', '[v]', '-pix_fmt', 'yuv420p', clean);
+  const r = node.qa({ file: clean });
+  assert.ok(!r.findings.some((f) => f.check === 'odd-frames'), JSON.stringify(r.findings));
+  assert.ok(r.checks.some((c) => c.name === 'odd-frames'));
+});
+
 test('qa finds content on the frame edge', { skip: !hasFfmpeg }, () => {
   const edge = path.join(dir, 'edge.mp4');
   ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-vf', 'drawbox=x=0:y=0:w=320:h=6:color=white:t=fill', '-pix_fmt', 'yuv420p', edge);
