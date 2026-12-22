@@ -117,17 +117,21 @@ brand calls for, with or without recorded footage or generated media. Nothing in
 - **Skills:** `motion` (from a prompt to a film, joins, looks, camera and worlds, launch rules with their sources, and the free tools and their
   licences), `brand-kit` (read a real brand and check it), `deliver` (master, phone copies and frame QA), and a
   `matchcut` router that picks the path from what the person has: code only, recorded UI, generated stills or clips.
-- **Cuts that read (`editor/references/cuts-that-read.md`):** what gets a cut approved after rounds of notes: a
+- **Cuts that read (`editor/references/cuts-that-read.md`):** what gets a cut approved: a
   locked list of approved copy (with its animation), liked moments and structure, diffed against every cut; a
   recipe for each kind of picture (one made asset per named subject, sameness shown through shared tells, screens
   that arrive on the beat and gather in depth, collages that zoom in and are flown through, a product's fix shown in
-  steps, the name only at the start and the end); what common notes mean; and a true 60 fps master from a timeline
+  steps, the name only at the start and the end); common problems and their fixes; and a true 60 fps master from a timeline
   written at 30 fps.
 - **The `one-take` skill:** a film with no visible cuts, where something in every scene becomes the next: the chain of
   objects, joins that stay sharp, a question before each screen, a wall that shows the whole range, and the name and
   version as one lockup.
 - **`qa` finds odd frames:** a single frame that matches neither the frame before nor the frame after, the usual fault
   when a scene starts a frame early at a join.
+- **Works on Windows and macOS:** the Remotion starter no longer has two files whose names differ only by case, which
+  made `Film` import the wrong one; the recorder's tests run on Windows; `no-case-twins` and a wider
+  `import-by-file-url` keep both fixed.
+- **`qa --require-audio` catches more cancelled mixes:** a mix that peaks below -40 dBTP in mono now fails (it was -50).
 - **Quality gates:** run locally, with no hosted CI (a lint rule keeps workflow files out); lint rules for comments in every script, assistant
   attribution, private names, loudnorm defaults, unpinned Remotion, untagged RGB encodes, scripts that are not
   executable, a plugin manifest that drifts from the skills, plate shots that read the film frame
