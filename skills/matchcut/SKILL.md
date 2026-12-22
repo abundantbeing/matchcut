@@ -1,6 +1,6 @@
 ---
 name: matchcut
-description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers motion graphics films made entirely in code (3D worlds, ASCII, dither, halftone, pixel, line and smooth looks) for any brand, films built from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to editor, motion, brand-kit, keyframes, clip-prompts, ui-reel, score and deliver.
+description: Use when making any short video for a software product or project - a launch film, hackathon entry, demo reel, product walkthrough, feature clip, trailer or social teaser - especially one that should look made by a studio rather than screen-recorded. Covers motion graphics films made entirely in code (3D worlds, ASCII, dither, halftone, pixel, line and smooth looks) for any brand, films built from the real product, films that open on AI-generated cinematic shots and match-cut into the real product, and generated story shorts. Start here; it routes to editor, motion, brand-kit, one-take, keyframes, clip-prompts, ui-reel, score and deliver.
 ---
 
 # matchcut
@@ -18,6 +18,7 @@ need a generated cold open to be a Match Cut film.
 | Stills: style, cast, shots, the hero object (any image model) | `keyframes` |
 | Animating stills into clips (MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma, LTX) | `clip-prompts` |
 | Recording the real product at 60 fps and cutting it with a virtual camera | `ui-reel` |
+| One unbroken move, where every scene turns into the next | `one-take` |
 | An original soundtrack, recorded effects, a voiceover | `score` |
 | Mastering, the cover frame, the phone copy, frame QA | `deliver` |
 
@@ -37,6 +38,7 @@ need a generated cold open to be a Match Cut film.
 |---|---|---|---|
 | **Motion film** | 20 to 45 s | code only: worlds, the name, the logo, the feature as motion graphics | `brand-kit`, `motion`, `score`, `deliver` |
 | **Product reel** | 15 to 45 s | the real product doing the thing, then how it works | `ui-reel`, `score` |
+| **One-take film** | 45 to 90 s | several real products or examples joined with no visible cut | `one-take`, `ui-reel`, `motion`, `score` |
 | **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | `keyframes`, `clip-prompts`, `ui-reel`, `score` |
 | **Story short** | 10 to 30 s | generated shots only (a teaser, a mascot moment) | `keyframes`, `clip-prompts`, `score` |
 
