@@ -27,6 +27,9 @@ Usage: matchcut <command> [options]
                              [--out plates/name --size 1280x720 --samples 32 --frames 1-48 --only 1,90 --force --shot name]
   board <scene.mjs>          a timed board: one still per shot, held for its length, to cut to music before motion
                              [--out board.mp4 --audio track.wav --key 0.5 --keys hero:40,core:12]
+  storyboard <film.mjs>      a page to direct the film before the full render: every beat as a draft clip with sound, notes, approve
+                             [--audio score.wav --brand brand.json --only beat,beat --all --out storyboard --scale 0.5 --step 2]
+                             [--display-font file.woff2 --body-font file.woff2]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   text <scene.mjs>           read every line of type: overlaps, text off the frame, too small for a phone  [--every 4 --out text.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
@@ -53,7 +56,7 @@ const opt = (name, fallback) => {
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
 };
 const flag = (name) => rest.includes(`--${name}`);
-const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats', '--raw', '--require-audio']);
+const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats', '--raw', '--require-audio', '--all']);
 const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
 const fail = (message) => {
   console.error(`matchcut: ${message}`);
@@ -235,6 +238,34 @@ const commands = {
     } else frames = node.evenFrames(scene.frames, Number(opt('count', 8)));
     const out = await node.frameSheet(scene, frames, opt('out', 'frames.png'), { columns: Number(opt('columns', 4)), labels, raw: flag('raw') });
     console.log(`${out}: ${frames.length} frames (${frames.join(', ')})`);
+  },
+  async storyboard() {
+    const file = positional();
+    if (!file) fail('give a film: matchcut storyboard film.mjs [--audio out/score.wav] [--brand brand.json]');
+    const node = await load('node/index.js');
+    const mod = await loadUser(file);
+    const scene = mod.default;
+    requireRenderer(scene, file);
+    if (!mod.spec?.beats?.length) fail(`${file} exports no spec with beats. Export one: export const spec = { title, claim, fps, beats: [...] }`);
+    const brandFile = opt('brand');
+    const brand = brandFile ? JSON.parse(readFileSync(brandFile, 'utf8')) : null;
+    const only = (opt('only') ?? '').split(',').filter(Boolean);
+    const audio = opt('audio');
+    const out = opt('out', 'storyboard');
+    const words = ['npx matchcut storyboard', file, audio && `--audio ${audio}`, brandFile && `--brand ${brandFile}`, out !== 'storyboard' && `--out ${out}`].filter(Boolean);
+    const r = await node.buildStoryboard(scene, mod.spec, {
+      out,
+      audio,
+      colors: brand?.colors,
+      look: { displayFont: brand?.fonts?.display, bodyFont: brand?.fonts?.body, displayFile: opt('display-font'), bodyFile: opt('body-font') },
+      only: only.length ? only : undefined,
+      all: flag('all'),
+      scale: opt('scale') ? Number(opt('scale')) : undefined,
+      step: opt('step') ? Number(opt('step')) : undefined,
+      command: words.join(' '),
+      onScene: (id, k, n, action) => console.log(`${String(k + 1).padStart(2)}/${n}  ${action === 'render' ? 'draft' : 'kept '}  ${id}`),
+    });
+    console.log(`${r.page}: ${r.manifest.scenes.length} scenes, ${r.rendered.length ? `drafted ${r.rendered.join(', ')}` : 'nothing changed'}. Open it in a browser; notes come back as text or notes.md.`);
   },
   async board() {
     const file = positional();
