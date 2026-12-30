@@ -21,3 +21,13 @@ test('colourShares gives each brand colour its share of the film', () => {
   assert.ok(Math.abs(r.shares.ink - 25) < 3, `ink ${r.shares.ink}`);
   assert.equal(r.findings.length, 0);
 });
+
+test('colourShares warns when another colour takes over the ground', () => {
+  const r = node.colourShares(clip, { colors, ground: 'ink' });
+  assert.match(r.findings[0].detail, /bg covers .* the ground, ink, only/);
+});
+
+test('colourShares warns when a colour strays far from the share the brand gives it', () => {
+  const r = node.colourShares(clip, { colors, shares: { bg: 65, ink: 25, signal: 25 } });
+  assert.deepEqual(r.findings.map((f) => f.detail.split(' ')[0]), ['signal']);
+});
