@@ -15,8 +15,11 @@ export type Beat = {
   kind: BeatKind;
   start: number;
   duration: number;
+  name?: string;
   copy?: string;
   source?: string;
+  shows?: string;
+  sound?: string;
   copyWindow?: readonly [firstClear: number, endExclusive: number];
   hero?: boolean;
   showsBrand?: boolean;

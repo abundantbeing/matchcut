@@ -120,8 +120,10 @@ export type ConceptBeat = {
   action: Action;
   idea: string;
   kind?: BeatKind;
+  name?: string;
   copy?: string;
   source?: string;
+  sound?: string;
   weight?: number;
   showsBrand?: boolean;
   look?: string;
@@ -259,8 +261,11 @@ export const direct = (c: Concept): Direction => {
       kind: kinds[k],
       start,
       duration: dur,
+      name: b.name,
       copy: b.copy,
       source: b.source,
+      shows: b.idea,
+      sound: b.sound,
       showsBrand: b.showsBrand,
       look: b.look,
       camera: move,
