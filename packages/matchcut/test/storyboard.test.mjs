@@ -62,6 +62,11 @@ test('a storyboard refuses a beat that is not in the film', { skip: !tools }, as
   await assert.rejects(node.buildStoryboard(scene('#000000'), spec(), { out: path.join(tmpdir(), 'mc-board-none'), only: ['dock'] }), /no beat named dock/);
 });
 
+test('the storyboard takes the brand\'s main colour when it can be seen on the ground, else the next', () => {
+  assert.equal(node.lookFrom({ bg: '#f4efe4', ink: '#17324a', primary: '#b8441f', accent: '#2f9e5b' }).accent, '#b8441f');
+  assert.equal(node.lookFrom({ bg: '#fff6d6', ink: '#1e2a1f', primary: '#ff5a36', accent: '#2f9e5b' }).accent, '#2f9e5b');
+});
+
 test('the storyboard page keeps its accent and muted text readable on the brand ground', () => {
   const light = node.pageColors({ bg: '#fdfbf6', ink: '#111111', accent: '#ffe066' });
   assert.equal(light.accent, '#111111');

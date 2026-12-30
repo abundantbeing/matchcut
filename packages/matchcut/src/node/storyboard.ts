@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { BrandColors } from '../brand/brand.js';
 import type { Beat, FilmSpec } from '../spec/film.js';
 import { renderScene, type SceneModule } from './render.js';
-import { storyboardPage } from './storyboard-page.js';
+import { pageColors, storyboardPage } from './storyboard-page.js';
 
 export type StoryboardLook = {
   bg: string;
@@ -70,7 +70,8 @@ export const lookFrom = (colors: StoryboardOptions['colors'] = {}, look: Partial
   const bg = look.bg ?? colors.bg ?? '#101114';
   const ink = look.ink ?? colors.ink ?? '#f2f2ee';
   const others = Object.entries(colors).filter(([k, v]) => k !== 'bg' && k !== 'ink' && typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)).map(([, v]) => v as string);
-  const accent = look.accent ?? colors.accent ?? colors.primary ?? others[0] ?? ink;
+  const visible = (c: string | undefined) => (c && pageColors({ bg, ink, accent: c }).accent === c ? c : undefined);
+  const accent = look.accent ?? visible(colors.primary) ?? visible(colors.accent) ?? others.find((c) => visible(c)) ?? ink;
   return { ...look, bg, ink, accent };
 };
 
