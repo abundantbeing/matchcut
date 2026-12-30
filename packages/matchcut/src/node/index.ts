@@ -12,3 +12,5 @@ export * from './plate.js';
 export * from './board.js';
 export * from './text.js';
 export * from './shares.js';
+export * from './storyboard.js';
+export * from './storyboard-page.js';
