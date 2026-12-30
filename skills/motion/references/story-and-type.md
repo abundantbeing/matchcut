@@ -6,7 +6,8 @@ the pace measured across 39 current 45-second launch studies at 1080p60.
 
 ## Story shapes
 
-Pick one. A film that tries two reads as two films.
+Pick one. A film that tries two reads as two films. A scene for one feature has its own method, from reading the
+product to the quick test: `feature-scenes.md`.
 
 | Shape | Beats | When it fits |
 |---|---|---|
@@ -15,6 +16,8 @@ Pick one. A film that tries two reads as two films.
 | **Process to product** | raw material, the steps fast, the finished thing lit like a hero | a tool that makes things |
 | **One sentence** | a single line spread across the shots, a few words each, the last word on the payoff | a claim with a turn in it |
 | **Same words, new meaning** | an opening line, the work, the same line again, now true in a new way | a product that changes a habit |
+| **The missing answer** | a question with a gap where the customer should be, into the gap, one stop per question the feature answers, the gap filled | a feature that decides whether someone is found, chosen or let in |
+| **Then and now** | a harmless act today, forward to the harm, back to today, the product at work, the same future failing | a feature that protects against something that happens later |
 
 The cards in `direct()` carry each of these (`ask-first`, `one-number`, `one-sentence`, `callback`), so drawing a
 card is how a seed picks a shape.
