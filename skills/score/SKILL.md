@@ -126,7 +126,7 @@ place every note and noise on its frame. The recordings come from the Versilian 
 
 2. **Fetch only what it plays.** `python assets/sampler.py fetch vcsl "Idiophones/Struck Idiophones/Marimba" ...`
    clones the library's index once and checks out the named folders. `git -C vcsl ls-tree -r --name-only HEAD`
-   lists every file. Most instruments keep a subfolder per playing style (`Pipe Organ/Quiet`, `Claves/Legacy`):
+   lists every file without downloading any (leave out `-l`, which fetches each file to measure it). Most instruments keep a subfolder per playing style (`Pipe Organ/Quiet`, `Claves/Legacy`):
    `python sampler.py list vcsl organ` names every folder that holds recordings, and a pattern names one of them.
    Keep `vcsl/` out of the repo.
 3. **Write the score in code** with `Score` from `sampler.py`. It reads the times the picture reads (`times.json`,
@@ -143,8 +143,8 @@ place every note and noise on its frame. The recordings come from the Versilian 
    s.mix('out/score.wav', {'lead': 1, 'hits': .9}, room=.1, decay=.8)
    ```
 
-   File names carry the pitch, and **the octave in a name is not to be trusted**: VCSL's marimba, vibraphone, hand
-   chimes, strumstick and organ sound an octave above their names. `tune` prints which octave each sample really
+   File names carry the pitch, and **the octave in a name is not to be trusted**: VCSL's marimba, vibraphone, xylophone,
+   glockenspiel, upright piano, hand chimes, strumstick and organ sound an octave above their names. `tune` prints which octave each sample really
    is, and `instrument(..., octave=1)` corrects it. Every file is scaled to the same peak, so set levels by hand:
    held sounds start at a quarter of the hits. Give every ringing note a `length`, or they pile up into a drone.
 4. **Place it to the picture,** in this order: each thing that lands, stops, opens or appears gets its own noise on
