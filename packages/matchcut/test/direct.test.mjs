@@ -94,3 +94,10 @@ test('a pinned card is the one the director draws', () => {
   const d = mc.direct({ ...concept(), seed: 5, cards: ['evidence-draws'] });
   assert.deepEqual(d.cards.map((c) => c.id), ['evidence-draws']);
 });
+
+test('a beat keeps the source of its number through the director', () => {
+  const c = concept();
+  c.beats[5] = { ...c.beats[5], copy: '*3* moons left', source: 'the count in moons.json' };
+  const beat = mc.direct(c).spec.beats.find((b) => b.id === 'line');
+  assert.equal(beat.source, 'the count in moons.json');
+});
