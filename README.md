@@ -15,7 +15,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111?style=flat" alt="MIT license"></a>
   <a href="#install-the-skills"><img src="https://img.shields.io/badge/Agent_Skills-compatible-111?style=flat" alt="Agent Skills compatible"></a>
-  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Claude_Code_%2F_Codex_%2F_Hermes-install-3D5BFF?style=flat" alt="Install for Claude Code, Codex or Hermes"></a>
+  <a href="#install-the-skills"><img src="https://img.shields.io/badge/Hermes_%2F_Claude_Code_%2F_Codex_%2F_Grok_Build-install-3D5BFF?style=flat" alt="Install for Hermes, Claude Code, Codex, Grok Build or any agent"></a>
   <a href="skills/clip-prompts/references/models"><img src="https://img.shields.io/badge/video_models-9-111?style=flat" alt="9 video model guides"></a>
 </p>
 
@@ -123,18 +123,8 @@ The package's own [README](packages/matchcut/README.md) has the engine, a scene 
 
 ## Install the skills
 
-**Any agent, with the skills CLI:**
-
-```bash
-npx skills add abundantbeing/matchcut --skill '*' -g
-```
-
-**Claude Code plugin:**
-
-```
-/plugin marketplace add abundantbeing/matchcut
-/plugin install matchcut@matchcut
-```
+matchcut is skills and a Node package. Anything it does runs from a shell and files, so it works in any coding
+agent: Hermes Agent, Claude Code, Codex, Grok Build, Gemini CLI, GitHub Copilot, OpenCode, Cline and the rest.
 
 **Clone and link** (a `git pull` updates every agent at once):
 
@@ -146,22 +136,67 @@ cd matchcut
 node scripts/doctor.mjs # says what is missing and what each piece is for
 ```
 
-The installer links every skill for Claude Code, Codex and Hermes, the ones you have. `--targets claude,agents` picks
-the agents (`agents` is `~/.agents/skills`), `--only motion,deliver` picks the skills, `--dest <folder>` links into any
-folder, `--list` shows what is linked and `--uninstall` takes the links out again. On Windows the same flags are
+The installer links every skill into the shared `~/.agents/skills` folder, and into Claude Code, Hermes and Cline
+when they are on the computer. `--targets` picks the places by name:
+
+| Target | Folder | Read by |
+|---|---|---|
+| `agents` | `~/.agents/skills` | Codex, Grok Build, Gemini CLI, GitHub Copilot, OpenCode, Amp, goose, Kiro, Factory Droid, Devin |
+| `claude` | `~/.claude/skills` (or `$CLAUDE_CONFIG_DIR/skills`) | Claude Code, and OpenCode, Amp, goose and Grok Build's Agents Window too |
+| `hermes` | `~/.hermes/skills/media` (or `$HERMES_HOME`) | Hermes Agent |
+| `cline` | `~/.cline/skills` | Cline |
+| `grok`, `gemini`, `copilot`, `opencode`, `factory`, `kiro` | each tool's own folder | that tool alone |
+
+`--only motion,deliver` picks the skills, `--dest <folder>` links into any folder, `--list` shows them and
+`--uninstall` takes the links out again, from the old `~/.codex/skills` too. On Windows the same flags are
 `-Targets`, `-Only`, `-Dest`, `-List`, `-Uninstall` and `-Help`.
+
+**Any agent, with the skills CLI:** `npx skills add abundantbeing/matchcut --skill '*' -g`
+
+**Claude Code plugin:** `/plugin marketplace add abundantbeing/matchcut`, then `/plugin install matchcut@matchcut`
+
+**An agent with no skills folder:** paste this to it.
+
+> Clone https://github.com/abundantbeing/matchcut, read its AGENTS.md and follow it to make my film: (your brief)
+
+The films in this repo were made with Claude Code. The folders for the other agents follow each tool's own
+documentation as of December 2026 and were not run here; tell us in an issue if one of them looks elsewhere.
+
+matchcut runs on any model your agent uses. For the best films, use a frontier model: Gemini 4 Neon, GPT-6.3 Astra
+or Claude Opus 5.6.
 
 ## Use it
 
-Brief your agent like a director:
+The film can only be as good as what your agent knows about it. Detail is what gets the best result: who the film
+is for, the feeling, a picture you already see, how the camera moves, the moment that proves it, how it ends and
+what to avoid. Give it the brand's files and the product too.
 
-> Make a 40 second launch film for the app in this repo. Record the real UI, push into the moment the export
-> finishes, captions in our brand font, its own music, end on the install command.
+> Weak: Make a launch video for my notes app.
 
-> Make a 60 second launch film: a photoreal cold open of a city at night that ends on one lit window, then match-cut into
-> the same window on our live map. Write me the image prompts and the clip prompts; I'll generate them in ChatGPT and Grok.
+> Strong: A 40 second launch film for Tidewater, a notes app that works offline, for people who write on trains and
+> planes. Open on a phone in a dark train carriage, a list being typed as the tunnel lights pass. Then the same list
+> on a laptop at home: someone adds a line, and the old way one copy would wipe out the other. Show the merge
+> really happening, the two lists sliding together line by line and the one real clash shown, not hidden. End on
+> the list whole and the phone going back in a pocket. Calm, warm, paper and ink like our site, no neon, no stock
+> music. Our brand files are in /brand.
 
-> Turn my finished site into a 20 second reel for X, with a vertical cut.
+When the brief is short, the agent asks the few questions that matter most for that film, each with a suggestion,
+and if you say "just go" it picks, tells you what it picked and starts.
+
+> Turn my finished site into a 20 second reel for X, with a vertical cut. The hero is the pricing slider; end on the
+> sign-up line.
+
+> Make a 60 second launch film: a photoreal cold open of a city at night that ends on one lit window, then match-cut
+> into the same window on our live map. Write me the image prompts and the clip prompts; I'll generate them myself.
+
+### Direct it with a storyboard
+
+Ask for a storyboard and you see the film before it is made in full. `npx matchcut storyboard film.mjs --audio
+out/score.wav --brand brand.json` drafts every scene with its sound into one page in the brand's own colours. It
+opens from disk in any browser, with no account and no server. Play one scene or the whole film, read what each
+scene shows, its words, its sound and the fact behind it, approve it or ask for a change, and hand your notes back
+to your agent as text or `notes.md`. A scene that is redone shows its new version beside the one before, and the
+full film is rendered once every scene is approved.
 
 ## The skills
 
