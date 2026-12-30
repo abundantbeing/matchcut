@@ -101,6 +101,62 @@ sparse under an intro, a stop before the match cut, the band on the product, a b
 band under the end card and a last chord that lands. Never cut the song short; let the end resolve. Then measure it
 (below).
 
+## D. A score played from public-domain recordings (`assets/sampler.py`)
+
+A film for a tea house and a film for a racing game must not share a drum kit. Choose the band from the subject, then
+place every note and noise on its frame. The recordings come from the Versilian Community Sample Library (VCSL), about
+90 real instruments released under CC0: free for any use, nothing to credit, safe in a public repo's build.
+
+1. **Choose the band.** Every row needs a reason from the brand (its `brand.md` and world sheet):
+
+   | Choice | Ask | How far it can go |
+   |---|---|---|
+   | lead | what is the thing made of? | wood: marimba, woodblock. Metal: vibraphone, brake drum. Air: recorder, organ. String: harp, piano |
+   | ground | what holds it up? | a bass note, a held organ chord, a drone, a room, nothing |
+   | pulse | does it have one? | claps, shaker, a kick, a train on a rail joint, a clock, breath, or none |
+   | noises | what do you really hear there? | paper, cups, doors, keys, steps, water |
+   | tempo | how fast do they talk? | 60 calm, 84 walking, 104 cheerful, 128 dance, 160 racing, with a whole number of frames in a beat (`check` warns otherwise) |
+   | harmony | how do they feel? | major and open, minor, two chords that never resolve, one note |
+   | room | where are we? | dry and close, a small wooden room, a station hall |
+
+   Cross out what you would use for anything (four-on-the-floor kick, a breakbeat loop, a dark synth bass, a glass
+   pad, a reversed cymbal into a boom) and bring one back only if the subject asks for it. A noise the library lacks
+   can often be made from what it has: a brake drum at half speed is a rail joint, a cajon at 0.8 a box landing, two
+   wood clicks 20 ms apart a crack, a fast small shaker above 4 kHz a sizzle, one ratchet crank a switch.
+
+2. **Fetch only what it plays.** `python assets/sampler.py fetch vcsl "Idiophones/Struck Idiophones/Marimba" ...`
+   clones the library's index once and checks out the named folders. `git -C vcsl ls-tree -r --name-only HEAD`
+   lists every file. Keep `vcsl/` out of the repo.
+3. **Write the score in code** with `Score` from `sampler.py`. It reads the times the picture reads (`times.json`,
+   every moment named once, in beats), so both move together:
+
+   ```python
+   from sampler import Score
+   s = Score(bpm=100, seconds=15)
+   bells = s.instrument('vcsl/Idiophones/Struck Idiophones/Vibraphone/Hard Mallets/*.wav', octave=1)
+   s.tune(bells)
+   s.note('lead', bells, 3 * s.beat, 'D5', .6, length=2, fade_out=1)
+   s.put('hits', 'vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav', 4 * s.beat, .9)
+   s.silence(5.8 * s.beat, 6 * s.beat)
+   s.mix('out/score.wav', {'lead': 1, 'hits': .9}, room=.1, decay=.8)
+   ```
+
+   File names carry the pitch, and **the octave in a name is not to be trusted**: VCSL's marimba, vibraphone, hand
+   chimes, strumstick and organ sound an octave above their names. `tune` prints which octave each sample really
+   is, and `instrument(..., octave=1)` corrects it. Every file is scaled to the same peak, so set levels by hand:
+   held sounds start at a quarter of the hits. Give every ringing note a `length`, or they pile up into a drone.
+4. **Place it to the picture,** in this order: each thing that lands, stops, opens or appears gets its own noise on
+   the frame it **lands**, small things small sounds, panned where they are; a phrase starts where a scene starts and
+   the biggest chord change sits on the biggest picture change; a short silence before the main moment
+   (`s.silence`) does more than a bigger hit; no sample plays the same way twice (another take, a little pitch or
+   level); the last sound rings out in its own room, and the logo's sound is playable on the film's own lead.
+5. **Check it.** Mix once with only the noises and compare their onsets with `times.json`: more than 30 ms late is
+   a miss (`examples/oddmorning/hits.py` does this). `matchcut master` brings it to -14 LUFS; quieter brands can sit
+   at -16. The sibling test holds for sound too: if this score would fit the last film you made, the band is wrong.
+
+`examples/night-rail` (rail joints, a small pipe organ, a vibraphone station chime) and `examples/oddmorning` (a
+strumstick, a wooden box, wood knocks, a sizzling pan) are scored this way, from the same library, and share nothing.
+
 ## Effects (`assets/cues.py`, `assets/kit`, `assets/make_kit.py`, `assets/sfx_prompts.py`)
 
 Placed by the picture's own events. Prefer recordings; a sound made in code ships only after `earshot realness`
