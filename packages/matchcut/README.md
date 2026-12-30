@@ -39,6 +39,9 @@ the grain of the look.
 For film titles over a photographed or rendered product, `title(ctx, frame, 'Arca', { at, size, entrance })` sets
 crisp type in the overlay that comes into focus letter by letter (`focus`), tracks in (`track`), rises (`rise`) or
 fades, holds sharp and leaves with a blur.
+For a brand made of print, `press({ width, height, paper, inks })` gives one pen per ink: draw each ink's shapes on
+its own pen, then `print(ctx)` lays them on textured paper a few pixels out of register and multiplies where they
+overlap, so two inks read as ink and not as flat colour (`examples/night-rail`).
 
 The camera is a real pinhole camera with moves that read like film grammar: `push`, `dolly`, `orbitAround`,
 `craneBack`, `rushThrough`, `fall`, `follow`, `shake`, joined with `sequence`.
@@ -121,7 +124,7 @@ list of past films can steer away from.
 | `matchcut frames <scene.mjs>` | stills of chosen frames without rendering video: `--at 0,90`, `--count 8` or `--beats`; `--raw` shows a shot with no join over it |
 | `matchcut looks [scene.mjs]` | one frame in every look, side by side, to pick a look fast |
 | `matchcut sheet <video>` | a contact sheet, one frame a second; use `--at 0,0.8,3` for exact decoded timestamps |
-| `matchcut qa <video> [--require-audio] [--aspect 16:9]` | checks the cover frame, black, long holds, a single frame that fits neither side of a join, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak |
+| `matchcut qa <video> [--require-audio] [--aspect 16:9] [--brand brand.json]` | checks the cover frame, black, long holds, a single frame that fits neither side of a join, flashing, a flash that washes the blacks to grey, content on the edges, a camera inside a wall, loudness and true peak, and with `--brand` each brand colour's share of the film |
 | `matchcut master --video v.mp4` | optional cover (`--cover-mode poster` keeps frame zero), -14 LUFS and -1.5 dBTP, H.264 High, and a phone copy at 720p or below; refuses a temp score |
 | `matchcut blender <scene.py> --out plates/hero` | renders a Blender scene built with the studio kit into a plate, a folder of frames, with `--size`, `--samples`, `--frames`, `--only` and `--force`; finds Blender on the PATH, `MATCHCUT_BLENDER`, or a Python with `bpy` |
 
@@ -162,6 +165,11 @@ Use `matchcut qa final.mp4 --require-audio` or `qa({ file, requireAudio: true })
 phone copy. This fails a missing or unmeasurable playback track, or one whose mono true peak stays below
 -40 dBTP. It checks the default track (otherwise the first), so an audible alternate cannot hide a mute mix.
 Omit it for intentionally silent pictures. A passing peak does not prove that the music is balanced or in sync.
+
+Use `matchcut qa final.mp4 --brand brand.json` to measure the film against its brand: every pixel is given to the
+nearest brand colour, the share of each is printed, and the check warns when another colour takes over the ground
+or a colour strays far from the `shares` the brand gives it. `colourShares(file, { colors, shares, ground })` does
+the same in code.
 
 `matchcut/node` has `renderScene`, `qa`, `contactSheet`, `still`, `frameSheet`, `master`, `loudness`, `scanRepo`,
 `scanUrl`, and `fontsource` and `useFonts`, which load an OFL font from a Fontsource npm package so no font file is
