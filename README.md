@@ -159,8 +159,8 @@ when they are on the computer. `--targets` picks the places by name:
 
 > Clone https://github.com/abundantbeing/matchcut, read its AGENTS.md and follow it to make my film: (your brief)
 
-The films in this repo were made with Claude Code. The folders for the other agents follow each tool's own
-documentation as of December 2026 and were not run here; tell us in an issue if one of them looks elsewhere.
+Each agent's folder follows that tool's own documentation as of December 2026. They were not all run here,
+so tell us in an issue if one of them looks off.
 
 matchcut runs on any model your agent uses. For the best films, use a frontier model: Gemini 4 Neon, GPT-6.3 Astra
 or Claude Opus 5.6.
