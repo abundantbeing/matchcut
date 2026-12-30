@@ -117,7 +117,9 @@ def fetch(dest, folders):
         subprocess.run(['git', 'clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout', VCSL, dest], check=True)
         subprocess.run(['git', '-C', dest, 'config', 'gc.auto', '0'], check=True)
     if folders:
-        subprocess.run(['git', '-C', dest, 'checkout', 'HEAD', '--', *folders], check=True)
+        r = subprocess.run(['git', '-C', dest, 'checkout', 'HEAD', '--', *folders], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f'VCSL has nothing at {" or ".join(folders)}: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "no match"}. `git -C {dest} ls-tree -d -r --name-only HEAD` lists its folders without downloading anything')
 
 
 if __name__ == '__main__':
