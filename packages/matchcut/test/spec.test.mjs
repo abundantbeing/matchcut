@@ -95,6 +95,15 @@ test('hero beats off the bar line are flagged', () => {
   assert.ok(rules(mc.checkFilm(s)).includes('heroes-on-bars'));
 });
 
+test('a tempo whose beat is not a whole number of frames is flagged with tempos that are', () => {
+  const s = { ...good(), fps: 60, bpm: 102 };
+  const hit = mc.checkFilm(s).filter((f) => f.rule === 'beat-frames');
+  assert.equal(hit.length, 1);
+  assert.match(hit[0].message, /35\.29 frames .* try 102\.86 \(35 frames\) or 100 \(36 frames\)/);
+  assert.ok(!rules(mc.checkFilm({ ...good(), fps: 60, bpm: 100 })).includes('beat-frames'));
+  assert.ok(!rules(mc.checkFilm({ ...good(), fps: 24, bpm: 120 })).includes('beat-frames'));
+});
+
 test('films over the platform limit are an error', () => {
   const s = good();
   s.beats[4].duration = 200;
