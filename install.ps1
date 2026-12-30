@@ -1,5 +1,5 @@
 param(
-  [string[]]$Targets = @('claude', 'codex', 'hermes'),
+  [string[]]$Targets = @(),
   [string[]]$Only = @(),
   [string]$Dest = '',
   [switch]$List,
@@ -12,9 +12,10 @@ if ($Help) {
 Link the matchcut skills into your agents' skill folders (Windows). Links, not copies:
 a `git pull` here updates every installed skill in place. Junctions need no admin rights.
 
-  ./install.ps1                         Claude Code, Codex and Hermes (the ones that exist)
-  ./install.ps1 -Targets claude         only Claude Code
-  ./install.ps1 -Targets agents         the shared ~/.agents/skills folder
+  ./install.ps1                         the shared ~\.agents\skills, plus Claude Code, Hermes and
+                                        Cline when they are on this computer
+  ./install.ps1 -Targets hermes,claude  only these: agents, claude, hermes, codex, grok, gemini,
+                                        copilot, opencode, cline, factory, kiro
   ./install.ps1 -Only matchcut,ui-reel
   ./install.ps1 -List
   ./install.ps1 -Uninstall
@@ -27,18 +28,33 @@ $Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 $skillsDir = Join-Path $repo 'skills'
 $homeDir = $env:USERPROFILE
-$known = @{
-  claude = Join-Path $homeDir '.claude\skills'
-  codex  = Join-Path $homeDir '.codex\skills'
-  hermes = Join-Path $homeDir '.hermes\skills'
-  agents = Join-Path $homeDir '.agents\skills'
+$hermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } elseif ($env:LOCALAPPDATA -and (Test-Path (Join-Path $env:LOCALAPPDATA 'hermes'))) { Join-Path $env:LOCALAPPDATA 'hermes' } else { Join-Path $homeDir '.hermes' }
+$claudeHome = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $homeDir '.claude' }
+$geminiHome = if ($env:GEMINI_CLI_HOME) { $env:GEMINI_CLI_HOME } else { $homeDir }
+$copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $homeDir '.copilot' }
+$known = [ordered]@{
+  agents   = Join-Path $homeDir '.agents\skills'
+  codex    = Join-Path $homeDir '.agents\skills'
+  claude   = Join-Path $claudeHome 'skills'
+  hermes   = Join-Path $hermesHome 'skills\media'
+  grok     = Join-Path $homeDir '.grok\skills'
+  gemini   = Join-Path $geminiHome '.gemini\skills'
+  copilot  = Join-Path $copilotHome 'skills'
+  opencode = Join-Path $homeDir '.config\opencode\skills'
+  cline    = Join-Path $homeDir '.cline\skills'
+  factory  = Join-Path $homeDir '.factory\skills'
+  kiro     = Join-Path $homeDir '.kiro\skills'
 }
-$folders = if ($Dest) { @($Dest) } else {
+$present = @{ agents = $true; claude = (Test-Path $claudeHome); hermes = (Test-Path $hermesHome); cline = (Test-Path (Join-Path $homeDir '.cline')) }
+$folders = if ($Dest) { @($Dest) } elseif ($Targets.Count) {
   $Targets | ForEach-Object {
-    if (-not $known.ContainsKey($_)) { throw "Unknown target '$_'. Use: $($known.Keys -join ', ')" }
+    if (-not $known.Contains($_)) { throw "Unknown target '$_'. Use: $($known.Keys -join ', ')" }
     $known[$_]
-  }
+  } | Select-Object -Unique
+} else {
+  @('agents', 'claude', 'hermes', 'cline') | Where-Object { $present[$_] } | ForEach-Object { $known[$_] }
 }
+if ($Uninstall -and -not $Dest) { $folders = @($folders) + @((Join-Path $homeDir '.codex\skills'), (Join-Path $hermesHome 'skills')) }
 
 $skills = Get-ChildItem $skillsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }
 if ($Only.Count) { $skills = $skills | Where-Object { $Only -contains $_.Name } }
@@ -58,8 +74,7 @@ function Get-LinkTarget($path) {
 }
 
 foreach ($folder in $folders) {
-  $parent = Split-Path -Parent $folder
-  if (-not $Dest -and -not (Test-Path $parent)) { Write-Host "skip     $folder (that agent is not installed)"; continue }
+  if ($Uninstall -and -not (Test-Path $folder)) { continue }
   if (-not (Test-Path $folder)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
   foreach ($s in $skills) {
     $link = Join-Path $folder $s.Name
@@ -81,4 +96,8 @@ foreach ($folder in $folders) {
     Write-Host "linked   $link"
   }
 }
-if (-not $Uninstall) { Write-Host "`nDone. Start a new agent session to load the skills." }
+if (-not $Uninstall) {
+  Write-Host "`nDone. Start a new agent session to load the skills."
+  Write-Host "Codex, Grok Build, Gemini CLI, Copilot, OpenCode, Amp, goose, Kiro and Factory read ~\.agents\skills."
+  Write-Host "An agent with no skills folder: point it at AGENTS.md in this repo."
+}
