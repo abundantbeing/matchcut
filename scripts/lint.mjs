@@ -220,6 +220,11 @@ const rules = {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
   },
+  'matrix-matches-tags': (file, text) => {
+    const at = text.search(/-colorspace['"]?,?\s*['"]?bt709/);
+    if (at >= 0 && !/out_color_matrix=bt709/.test(text))
+      report('matrix-matches-tags', file, lineOf(text, at), 'a file tagged BT.709 must convert with scale=out_color_matrix=bt709:out_range=tv: ffmpeg converts untagged frames with the BT.601 matrix, so the tags lie and colours shift');
+  },
   'tag-rendered-frames': (file, text) => {
     const filter = text.match(/setparams=[^,'"`\s]+/g) ?? [];
     const tags = ['range=tv', 'color_primaries=bt709', 'color_trc=bt709', 'colorspace=bt709'];

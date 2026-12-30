@@ -302,5 +302,19 @@
       "**/dist/**",
       "scripts/lint.mjs"
     ]
+  },
+  "matrix-matches-tags": {
+    "include": [
+      "**/*.ts",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.py",
+      "**/*.sh"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "scripts/lint.mjs"
+    ]
   }
 }
