@@ -304,7 +304,7 @@ const commands = {
     if (!file) fail('give a scene module: matchcut joins film.mjs');
     const node = await load('node/index.js');
     const scene = (await loadUser(file)).default;
-    if (!scene?.windows) fail(`${file} has no edit: export an edit() or filmEdit() as the default`);
+    if (!scene?.windows) fail(`${file} has no edit: export an edit() or filmEdit() as the default. For a scene that paints its own frames, look at each join with matchcut frames ${file} --at <frames either side of it>`);
     const readings = await node.joinReport(scene);
     if (flag('json')) {
       console.log(JSON.stringify(readings, null, 2));
