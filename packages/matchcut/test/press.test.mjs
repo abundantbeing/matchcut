@@ -39,3 +39,14 @@ test('press shifts each plate by its own offset, so the inks sit out of register
   assert.deepEqual(at(21, 21), [0xef, 0xe9, 0xda]);
   assert.notDeepEqual(at(24, 18), [0xef, 0xe9, 0xda]);
 });
+
+test('press paper texture is the same on every call with the same seed', () => {
+  const a = printed(() => {})(33, 17);
+  const b = printed(() => {})(33, 17);
+  assert.deepEqual(a, b);
+  assert.notDeepEqual(printed(() => {}, { seed: 99 })(33, 17), a);
+});
+
+test('press refuses a press with no ink', () => {
+  assert.throws(() => mc.press({ width: W, height: H, paper: '#ffffff', inks: {} }), /at least one ink/);
+});
