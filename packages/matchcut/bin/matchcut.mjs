@@ -123,7 +123,8 @@ const commands = {
     const p = path.join(dir, 'package.json');
     const project = JSON.parse(readFileSync(p, 'utf8'));
     project.name = path.basename(path.resolve(dir)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'film';
-    project.dependencies = { ...project.dependencies, matchcut: `^${pkg.version}` };
+    const fromClone = !root.split(path.sep).includes('node_modules');
+    project.dependencies = { ...project.dependencies, matchcut: fromClone ? `file:${path.relative(path.resolve(dir), root).split(path.sep).join('/')}` : `^${pkg.version}` };
     if (flag('remotion')) {
       const layer = path.join(root, 'starters', 'remotion');
       cpSync(layer, dir, { recursive: true, filter: skip });
@@ -135,7 +136,7 @@ const commands = {
       cpSync(path.join(root, 'fonts'), path.join(dir, 'public'), { recursive: true });
     }
     write(p, JSON.stringify(project, null, 2) + '\n');
-    console.log(`Made ${dir}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
+    console.log(`Made ${dir}${fromClone ? `, using the matchcut in ${root}` : ''}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
   },
 
   async brand() {
