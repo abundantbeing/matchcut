@@ -265,3 +265,8 @@ test('an Instagram feed film can be landscape, square or portrait', () => {
   assert.ok(!mc.checkFilm(s).some((f) => f.level === 'error'));
   assert.ok(mc.checkFilm({ ...s, format: 'vertical' }).some((f) => f.rule === 'platform-format'));
 });
+
+test('a film whose brand names no assets is still checked', () => {
+  const s = { ...good(), brand: { name: 'Ferry', colors: { bg: '#f4efe6', ink: '#1b1b1f', primary: '#e4572e', accent: '#2e7d6b', danger: '#b3261e' }, fonts: { display: 'Georgia' } } };
+  assert.ok(Array.isArray(mc.checkFilm(s)));
+});

@@ -86,7 +86,7 @@ export const checkBrand = (brand: Brand): BrandIssue[] => {
   if (primary && accent && hueDistance(primary, accent) < 40) issues.push({ level: 'warn', field: 'colors.accent', message: 'accent sits within 40 degrees of primary; what is happening now will not stand out' });
   if (primary && danger && hueDistance(primary, danger) < 25) issues.push({ level: 'warn', field: 'colors.danger', message: 'danger is close to primary; a break will not read as a break' });
   if (!brand.name || brand.name === neutralBrand.name) issues.push({ level: 'warn', field: 'name', message: 'no product name' });
-  if (!brand.assets.mark && !brand.assets.wordmark) issues.push({ level: 'warn', field: 'assets', message: 'no mark or wordmark: the lockup will set the name in the display face' });
+  if (!brand.assets?.mark && !brand.assets?.wordmark) issues.push({ level: 'warn', field: 'assets', message: 'no mark or wordmark: the lockup will set the name in the display face' });
   return issues;
 };
 
