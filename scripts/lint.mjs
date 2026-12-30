@@ -262,6 +262,15 @@ const rules = {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '') || (name ?? '').length > 64) report('skill-spec', file, 1, 'a skill name is 1 to 64 lower-case letters, digits and single hyphens');
     if (!description || description.length > 1024) report('skill-spec', file, 1, `a description is 1 to 1024 characters (this one is ${description.length})`);
   },
+  'npm-first-use': (file, text) => {
+    if (config['npm-first-use'].onNpm) return;
+    const why = 'matchcut is not on npm yet, so this fails for a new user (and would run whoever owns the name): start from a clone. Set onNpm in lint.config.json once it is published';
+    text.split('\n').forEach((line, k) => {
+      if (/\bnpm\s+(?:install|i|add)\s+(?:-D\s+|--save-dev\s+)?matchcut(?![\w/.@-])/.test(line) || /\bnpx\s+(?:-y\s+|--yes\s+)?matchcut@/.test(line)) report('npm-first-use', file, k + 1, why);
+    });
+    const front = ['README.md', 'AGENTS.md', 'packages/matchcut/README.md'].includes(file);
+    if ((front || /npx matchcut new\b/.test(text)) && !/not on npm yet/.test(text)) report('npm-first-use', file, Math.max(1, lineOf(text, Math.max(0, text.search(/npx matchcut new\b/)))), 'say in this file that matchcut is not on npm yet, and start from a clone');
+  },
   'readme-skills': (file, text) => {
     const present = readdirSync(path.join(root, 'skills')).filter((d) => existsSync(path.join(root, 'skills', d, 'SKILL.md')));
     const linked = [...text.matchAll(/\(skills\/([^/)]+)\/SKILL\.md\)/g)].map((m) => m[1]);

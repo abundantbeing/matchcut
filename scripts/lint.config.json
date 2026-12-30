@@ -322,5 +322,16 @@
       "skills/*/SKILL.md"
     ],
     "exclude": []
+  },
+  "npm-first-use": {
+    "onNpm": false,
+    "include": [
+      "**/*.md"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "CHANGELOG.md",
+      "examples/**/*.md"
+    ]
   }
 }
