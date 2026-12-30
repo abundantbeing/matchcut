@@ -25,7 +25,7 @@ const withinBeat = (range: unknown, frames: number): boolean =>
   Array.isArray(range) && range.length === 2 && Number.isSafeInteger(range[0]) && Number.isSafeInteger(range[1]) &&
   0 <= range[0] && range[0] < range[1] && range[1] <= frames;
 
-const plain = (copy: string): string => accented(copy).text;
+const plain = (copy: string): string => accented(copy).text.replace(/\*/g, '');
 
 const sorted = (beats: readonly Beat[]): Beat[] => [...beats].sort((a, b) => a.start - b.start);
 
