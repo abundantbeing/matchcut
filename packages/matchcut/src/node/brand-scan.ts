@@ -130,7 +130,14 @@ const finish = (name: string | undefined, tagline: string | undefined, url: stri
     assets: { mark: find(/(mark|logo-?mark|icon)\.(svg|png)$/i) ?? find(/logo\.(svg|png)$/i), wordmark: find(/wordmark|logo-?type|logo-?full/i), icon: find(/favicon|apple-touch|icon/i), og: find(/og|opengraph|social/i) },
   });
   const colors = [...votes.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 16).map(([hex, v]) => ({ hex, count: v.count, role: [...v.roles][0] }));
-  return { brand, issues: checkBrand(brand), found: { colors, fonts: ranked.slice(0, 8), assets, source } };
+  const picked = pickColors(votes);
+  const issues = checkBrand(brand);
+  for (const role of ['bg', 'ink', 'primary', 'accent', 'danger'] as const)
+    if (!picked[role]) issues.push({ level: 'warn', field: `colors.${role}`, message: `not found in the brand; ${brand.colors[role]} is a stand-in. Set it by hand, or leave it out of the film` });
+  const kept = new Set(Object.values(brand.colors).map((c) => c.toLowerCase()));
+  for (const [hex, v] of votes)
+    if (v.count >= 12 && !kept.has(hex.toLowerCase())) issues.push({ level: 'warn', field: 'colors', message: `${hex} is in the brand's colour notes but has no role here; keep it in brand.json yourself if the film uses it` });
+  return { brand, issues, found: { colors, fonts: ranked.slice(0, 8), assets, source } };
 };
 
 export const scanRepo = (dir: string): ScanResult => {

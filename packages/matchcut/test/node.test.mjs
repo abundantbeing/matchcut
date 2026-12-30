@@ -242,6 +242,10 @@ test('brand scan finds the name and fonts in brand notes and font shorthand', ()
   assert.equal(r.brand.name, 'Ferrywise');
   assert.equal(r.brand.fonts.display, 'Fraunces');
   assert.equal(r.brand.fonts.body, 'Inter');
+  writeFileSync(path.join(root, 'brand', 'colours.md'), '| Name | Hex | Use |\n|---|---|---|\n| Sand | #f3ece2 | the ground |\n| Ink | #1d1d1d | type |\n| Sea | #1f6fb2 | the accent |\n| Gull | #9aa3ab | calm states |\n| Buoy | #ffc93c | highlights |\n');
+  const again = node.scanRepo(root);
+  assert.ok(again.issues.some((i) => i.field === 'colors.danger' && /stand-in/.test(i.message)));
+  assert.ok(again.issues.some((i) => i.field === 'colors' && i.message.startsWith('#ffc93c')));
 });
 
 test('sheet and still write into folders that do not exist yet', { skip: !hasFfmpeg }, () => {
