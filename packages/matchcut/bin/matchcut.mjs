@@ -359,11 +359,17 @@ const commands = {
     if (flag('aspect') && aspect === undefined) fail('--aspect needs a ratio such as 16:9');
     const node = await load('node/index.js');
     const frames = flag('frames') ? Number(opt('frames')) : undefined;
-    const r = node.qa({ file, aspect, frames, requireAudio: flag('require-audio') });
+    const brandFile = opt('brand');
+    if (flag('brand') && !brandFile) fail('--brand needs a brand.json with colors, and optionally shares and ground');
+    const brand = brandFile ? JSON.parse(readFileSync(path.resolve(brandFile), 'utf8')) : undefined;
+    if (brand && !brand.colors) fail(`${brandFile} has no colors to measure the film against`);
+    const palette = brand ? { colors: brand.colors, shares: brand.shares, ground: brand.ground } : undefined;
+    const r = node.qa({ file, aspect, frames, requireAudio: flag('require-audio'), palette });
     if (flag('json')) console.log(JSON.stringify(r, null, 2));
     else {
       console.log(`${file}: ${r.duration.toFixed(2)} s at ${r.fps.toFixed(2)} fps`);
       printChecks(r.checks);
+      if (r.shares) console.log(`      shares       ${Object.entries(r.shares).map(([k, v]) => `${k} ${v}%`).join(', ')}`);
     }
     if (r.checks.some((c) => !c.pass)) process.exitCode = 1;
   },
