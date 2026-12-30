@@ -202,6 +202,10 @@ const rules = {
       if (!/I=/.test(text.slice(m.index, m.index + 200))) report('no-fixed-loudnorm', file, lineOf(text, m.index), 'set loudnorm I, TP and LRA explicitly (its defaults are -24 LUFS)');
     }
   },
+  'limit-after-loudnorm': (file, text) => {
+    for (const m of text.matchAll(/\bloudnormFilter\(/g))
+      if (!/alimiter/.test(text)) report('limit-after-loudnorm', file, lineOf(text, m.index), 'loudnorm alone lets sharp hits past the ceiling once AAC encodes them: follow it with an oversampled alimiter below the true-peak target');
+  },
   'picture-sets-duration': (file, text) => {
     const at = text.indexOf('-shortest');
     if (at >= 0 && !/\bapad\b/.test(text))

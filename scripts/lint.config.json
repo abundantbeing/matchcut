@@ -289,5 +289,18 @@
       "**/dist/**",
       "scripts/lint.mjs"
     ]
+  },
+  "limit-after-loudnorm": {
+    "include": [
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.ts",
+      "**/*.py"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "scripts/lint.mjs"
+    ]
   }
 }
