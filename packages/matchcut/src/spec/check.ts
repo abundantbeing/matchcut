@@ -116,6 +116,18 @@ export const RULES: Record<string, Rule> = {
     s.beats
       .filter((b) => b.copy && b.kind !== 'cta' && b.kind !== 'end' && /\d/.test(plain(b.copy).replace(/\S*[./$]\S*/g, '')) && !b.source?.trim())
       .map((b) => ({ rule: 'number-source', level: 'warn' as const, message: `"${plain(b.copy ?? '')}" puts a number on screen. Name the run, file or page it came from in the beat's source.`, beat: b.id })),
+  'said-once': (s) => {
+    const seen = new Map<string, string>();
+    const out: Finding[] = [];
+    for (const b of sorted(s.beats)) {
+      if (!b.copy) continue;
+      const key = plain(b.copy).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const first = seen.get(key);
+      if (first) out.push({ rule: 'said-once', level: 'warn', message: `"${plain(b.copy)}" is already said in "${first}". Say a line once; show it the second time.`, beat: b.id });
+      else if (key) seen.set(key, b.id);
+    }
+    return out;
+  },
   'still-hold': (s) =>
     s.beats
       .filter((b) => b.still && b.kind !== 'end' && b.kind !== 'cover' && b.duration > MAX_STILL)
@@ -230,5 +242,7 @@ export const checkFilm = (spec: FilmSpec, only?: readonly string[]): Finding[] =
   Object.entries(RULES)
     .filter(([name]) => !only || only.includes(name))
     .flatMap(([, rule]) => rule(spec));
+
+export const storyLine = (spec: FilmSpec): string[] => sorted(spec.beats).filter((b) => b.copy?.trim()).map((b) => plain(b.copy as string));
 
 export const passes = (findings: readonly Finding[]): boolean => findings.every((f) => f.level !== 'error');

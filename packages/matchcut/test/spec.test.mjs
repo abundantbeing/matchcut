@@ -249,3 +249,12 @@ test('a number on screen needs the run it came from, and a command or URL is not
   s.beats[1].copy = 'Open example.com/v2 now.';
   assert.ok(!rules(mc.checkFilm(s)).includes('number-source'));
 });
+
+test('a line said twice is flagged on its second beat, and the words read in order', () => {
+  const s = good();
+  s.beats[3].copy = 'Your *launch*, rendered!';
+  const hit = mc.checkFilm(s).filter((f) => f.rule === 'said-once');
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].beat, 'proof');
+  assert.deepEqual(mc.storyLine(good()), ['Your launch, rendered.', 'Six looks. One camera.', 'npx matchcut new']);
+});
