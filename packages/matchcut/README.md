@@ -6,9 +6,13 @@ package checks the film, scores it, renders it with ffmpeg and masters it for th
 
 It is free, MIT licensed and needs no account. It runs in Node with a native canvas, or in the browser and Remotion.
 
+The package is not on npm yet, so start from a clone of the repo:
+
 ```bash
-npx matchcut new my-film
-cd my-film && npm install
+git clone https://github.com/abundantbeing/matchcut.git
+cd matchcut && npm ci && npm run build
+npx matchcut new ../my-film
+cd ../my-film && npm install
 npm run check && npm run render
 ```
 
