@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-31)
 
 matchcut becomes a framework: an npm package, `matchcut`, that agents and people build films on, in any look a
 brand calls for, with or without recorded footage or generated media. Nothing in it costs money or needs an account.
@@ -159,6 +159,43 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   through a shell, the commit check needs no links or `npx`, tests draw with the bundled fonts as a render does, and
   `doctor` checks the Python that has the score's modules, or `MATCHCUT_PYTHON`, and says where it is. Lint rules
   (`import-by-file-url`, `windows-spawn`, `tests-draw-like-a-render`, `python-from-env`) keep each fix in place.
+- **Storyboards (`matchcut storyboard`):** every beat of a film drafted at half size with its sound into one page in
+  the brand's own colours and fonts, opened from disk with no account or server. Play a scene or the whole film,
+  read what each scene shows, its words, its sound, why it is there and the fact behind it, approve it or ask for a
+  change, and hand the notes back as text or `notes.md`. `--only` redoes the scenes that were marked and keeps the
+  version before beside the new one; a change to the film's code redrafts every scene. The skills offer it in one
+  line at the start and hold the full render until every scene is approved.
+- **Scenes made from the product's real workings:** `motion/references/feature-scenes.md` is the method: read and
+  run the feature first, the four moves (a moment the viewer knows, the loss, the real steps, the opening picture
+  fixed), a broad feature in a few questions, words that are props, sound on contact, and a quick test. Two story
+  shapes join the others: the missing answer, and then and now.
+- **The facts behind a film:** a beat names the `source` of a number it shows, and `check` warns when one has none
+  or when a line is said twice, then prints the film's words alone so the story can be read in order. Beats also
+  carry a `name`, what they show (`shows`) and their `sound`. `matchcut facts v1.2.0..v1.3.0` reads a release's real
+  commits, pull requests and people from git for a credits scene.
+- **Briefing it well:** the README and the `matchcut` skill set a weak brief beside a strong one, say plainly that
+  detail is what gets the best film, and have the agent ask a few questions with a suggestion each when a brief is
+  thin, or pick and say what it picked when told to go.
+- **Any agent:** `AGENTS.md` is the way in for an agent with no skills folder. The installers link the skills into
+  the shared `~/.agents/skills` (read by Codex, Grok Build, Gemini CLI, GitHub Copilot, OpenCode, Amp, goose, Kiro,
+  Factory and Devin) and into Claude Code, Hermes and Cline when they are present; `--targets` also names `grok`,
+  `gemini`, `copilot`, `opencode`, `factory` and `kiro`. `install.ps1` knows every target `install.sh` does, and
+  `doctor` finds the skills in each of them and checks for the canvas renderer. A lint rule holds every skill to the
+  Agent Skills rules for its name and description. The README recommends a frontier model: Gemini 4 Neon, GPT-6.3
+  Astra or Claude Opus 5.6.
+- **`matchcut new --paint`:** a canvas film painted frame by frame, for flat, printed, paper and sticker looks, with
+  its beats ready for the storyboard. Run from a clone, `new` points the project at that clone, so it installs before
+  the package is on npm.
+- **Smaller additions:** `master --lufs` sets the loudness target; `instagram` is a platform (the feed, in
+  landscape, square or portrait); `board` boards a scene that paints its own frames from its beats; `render` can
+  draft (`step`, `size`); `sampler.py list` names the folders of an instrument's recordings, a pattern finds the one
+  subfolder that holds them, and a missing folder is said plainly.
+- **Fixed:** `master` labelled every film BT.709 without converting a clip that came in unlabelled, so such clips
+  played back with shifted colours; it now converts to the matrix it labels, and a lint rule requires the conversion
+  wherever a file labels BT.709. `brand` reads a light site's own ground instead of forcing a dark one, reads colour
+  tables and font names in brand notes and font shorthand, finds the name in brand notes or the page title, and says
+  which colours are stand-ins and which brand colours have no role. `check` no longer fails on a brand that names no
+  assets.
 - **Changed:** ascii draws by density alone by default; outline glyphs on edges are opt-in (`edge: 0.25` to `0.4`)
   because below a cell of 20 they read as letter noise. The `score` skill puts real licensed music and recorded sound
   first, a produced song second, and the code band last, as a temp track. Node 22 or newer is required (Node 20 is
