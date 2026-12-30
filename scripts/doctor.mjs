@@ -61,7 +61,22 @@ else miss('Chrome for Testing', 'records the product headless (never your everyd
 const rem = fs.existsSync(path.join(process.cwd(), 'node_modules', 'remotion'));
 rem ? ok('Remotion', 'in this folder') : miss('Remotion', 'renders the film (only needed in a film project)', 'cd templates/reel && npm install');
 
-const skillDirs = ['.claude', '.codex', '.hermes', '.agents'].map((d) => path.join(os.homedir(), d, 'skills', 'matchcut'));
+const home = os.homedir();
+const hermes = process.env.HERMES_HOME ?? path.join(home, '.hermes');
+const skillDirs = [
+  path.join(home, '.agents', 'skills'),
+  path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(home, '.claude'), 'skills'),
+  path.join(hermes, 'skills', 'media'),
+  path.join(hermes, 'skills'),
+  path.join(home, '.grok', 'skills'),
+  path.join(home, '.gemini', 'skills'),
+  path.join(home, '.copilot', 'skills'),
+  path.join(home, '.config', 'opencode', 'skills'),
+  path.join(home, '.cline', 'skills'),
+  path.join(home, '.factory', 'skills'),
+  path.join(home, '.kiro', 'skills'),
+  path.join(home, '.codex', 'skills'),
+].map((d) => path.join(d, 'matchcut'));
 skillDirs.some((d) => fs.existsSync(d))
   ? ok('Skills linked', skillDirs.filter((d) => fs.existsSync(d)).join(', '))
   : miss('Skills linked', 'lets your agent find matchcut', './install.sh or ./install.ps1');
