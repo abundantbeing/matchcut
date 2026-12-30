@@ -14,12 +14,12 @@ need a generated cold open to be a Match Cut film.
 |---|---|
 | Running the whole film as its editor: brief, payoff, timed board, numbered cuts, note rounds, handover | `editor` |
 | Motion graphics made in code: worlds, camera, looks, particles, 3D type (the `matchcut` npm package) | `motion` |
-| The brand: name, colours, fonts and logo read from the repo or site | `brand-kit` |
+| The brand: its design system read into `brand.md` and `brand.json`, and the film's world derived from it | `brand-kit` |
 | Stills: style, cast, shots, the hero object (any image model) | `keyframes` |
 | Animating stills into clips (MiniMax, Grok, Seedance, Veo, Kling, Wan, Runway, Luma, LTX) | `clip-prompts` |
 | Recording the real product at 60 fps and cutting it with a virtual camera | `ui-reel` |
-| One unbroken move, where every scene turns into the next | `one-take` |
-| An original soundtrack, recorded effects, a voiceover | `score` |
+| One unbroken move, where every scene or page turns into the next | `one-take` |
+| An original soundtrack, a score played from public-domain recordings, recorded effects, a voiceover | `score` |
 | Mastering, the cover frame, the phone copy, frame QA | `deliver` |
 
 ## Work with what they have
