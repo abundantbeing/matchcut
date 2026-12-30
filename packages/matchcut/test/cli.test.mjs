@@ -16,7 +16,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'ma
 test('help lists every command', () => {
   const r = cli('--help');
   assert.equal(r.status, 0);
-  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'board', 'joins', 'direct', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
+  for (const c of ['doctor', 'new', 'brand', 'check', 'cues', 'score', 'render', 'board', 'storyboard', 'facts', 'joins', 'direct', 'looks', 'sheet', 'qa', 'master']) assert.match(r.stdout, new RegExp(`\\n  ${c}\\b`));
 });
 
 test('an unknown command fails with a hint', () => {
@@ -52,6 +52,20 @@ test('new copies the starter and names the project after its folder', () => {
   assert.ok(pkg.dependencies.matchcut);
   assert.ok(existsSync(path.join(dir, 'film.mjs')) && existsSync(path.join(dir, 'film.json')) && existsSync(path.join(dir, 'brand.json')));
   assert.equal(cli('new', dir).status, 1);
+});
+
+test('new --paint starts a canvas film whose spec passes the check and points at this copy of matchcut', () => {
+  const dir = path.join(mkdtempSync(path.join(tmpdir(), 'mc-')), 'film');
+  const r = cli('new', dir, '--paint');
+  assert.equal(r.status, 0, r.stderr);
+  const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  assert.match(pkg.dependencies.matchcut, /^file:/);
+  assert.ok(pkg.scripts.storyboard);
+  assert.ok(!existsSync(path.join(dir, 'shots.mjs')));
+  const check = cli('check', path.join(dir, 'film.mjs'));
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+  assert.match(check.stdout, /The words alone: An everyday moment\./);
+  assert.equal(cli('new', path.join(dir, 'x'), '--paint', '--remotion').status, 1);
 });
 
 test('new --remotion layers the Remotion entry, pins its packages and ships the font', () => {

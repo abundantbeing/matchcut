@@ -1,0 +1,18 @@
+{
+  "name": "launch-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "matchcut check film.mjs",
+    "storyboard": "matchcut storyboard film.mjs --brand brand.json",
+    "frames": "matchcut frames film.mjs --beats --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4 --stills 30",
+    "sheet": "matchcut sheet out/film.mp4 --every 0.5",
+    "qa": "matchcut qa out/film.mp4 --brand brand.json",
+    "cues": "matchcut cues film.mjs --out out/cues.json",
+    "master": "matchcut master --video out/film.mp4 --cover out/frame-00030.png --out out/film-x.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

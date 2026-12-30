@@ -17,7 +17,8 @@ const HELP = `matchcut ${pkg.version}: launch, feature and brand films made in c
 Usage: matchcut <command> [options]
 
   doctor                     check node, ffmpeg and the canvas renderer
-  new <dir> [--remotion]     start a film project (a Node scene, or a Remotion project)
+  new <dir> [--paint | --remotion]  start a film project: a 3D light-field scene, a canvas you paint (flat, print,
+                             sticker, paper looks) or a Remotion project
   brand <folder|url>         read a brand from a repo or a site  [--out brand.json]
   check <film.json|.mjs>     check a film spec: hook, brand, reading time, bars, platform
   cues <film.mjs|.json>      write cues.json for real sound design: moves, hits, the lockup  [--out cues.json]
@@ -58,7 +59,7 @@ const opt = (name, fallback) => {
   return i >= 0 && rest[i + 1] !== undefined && !rest[i + 1].startsWith('--') ? rest[i + 1] : fallback;
 };
 const flag = (name) => rest.includes(`--${name}`);
-const SWITCHES = new Set(['--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats', '--raw', '--require-audio', '--all']);
+const SWITCHES = new Set(['--paint', '--remotion', '--json', '--force', '--no-phone', '--allow-temp-score', '--beats', '--raw', '--require-audio', '--all']);
 const positional = () => rest.find((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !SWITCHES.has(rest[i - 1])));
 const fail = (message) => {
   console.error(`matchcut: ${message}`);
@@ -120,7 +121,8 @@ const commands = {
     if (existsSync(dir) && readdirSync(dir).length && !flag('force')) fail(`${dir} is not empty (use --force to write into it)`);
     mkdirSync(dir, { recursive: true });
     const skip = (src) => !['node_modules', 'out', 'package.remotion.json'].includes(path.basename(src));
-    cpSync(path.join(root, 'starters', 'scene'), dir, { recursive: true, filter: skip });
+    if (flag('paint') && flag('remotion')) fail('pick one: --paint or --remotion');
+    cpSync(path.join(root, 'starters', flag('paint') ? 'paint' : 'scene'), dir, { recursive: true, filter: skip });
     const p = path.join(dir, 'package.json');
     const project = JSON.parse(readFileSync(p, 'utf8'));
     project.name = path.basename(path.resolve(dir)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'film';
@@ -137,7 +139,7 @@ const commands = {
       cpSync(path.join(root, 'fonts'), path.join(dir, 'public'), { recursive: true });
     }
     write(p, JSON.stringify(project, null, 2) + '\n');
-    console.log(`Made ${dir}${fromClone ? `, using the matchcut in ${root}` : ''}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
+    console.log(`Made ${dir}${fromClone ? `, using the matchcut in ${root}` : ''}. Next:\n  cd ${dir}\n  npm install\n  npx matchcut brand . --out brand.json\n  npm run check && ${flag('paint') ? 'npm run storyboard && ' : ''}npm run render${flag('remotion') ? '\n  npm run studio' : ''}`);
   },
 
   async brand() {
@@ -256,14 +258,14 @@ const commands = {
     const audio = opt('audio');
     const out = opt('out', 'storyboard');
     const words = ['npx matchcut storyboard', file, audio && `--audio ${audio}`, brandFile && `--brand ${brandFile}`, out !== 'storyboard' && `--out ${out}`].filter(Boolean);
-    const r = await node.buildStoryboard(scene, mod.spec, {
-      out,
     const folder = path.dirname(path.resolve(file));
     const code = createHash('sha256');
     for (const name of readdirSync(folder).filter((n) => /\.(mjs|js|ts|json|py|cpp|h|glsl)$/.test(n) && !/^package(-lock)?\.json$/.test(n)).sort()) code.update(name).update(readFileSync(path.join(folder, name)));
+    const r = await node.buildStoryboard(scene, mod.spec, {
+      out,
+      code: code.digest('hex').slice(0, 16),
       audio,
       colors: brand?.colors,
-      code: code.digest('hex').slice(0, 16),
       look: { displayFont: brand?.fonts?.display, bodyFont: brand?.fonts?.body, displayFile: opt('display-font'), bodyFile: opt('body-font') },
       only: only.length ? only : undefined,
       all: flag('all'),
