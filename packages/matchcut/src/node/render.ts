@@ -59,7 +59,7 @@ export const nodeCanvas = async (): Promise<Napi> => {
   }
 };
 
-export type RenderOptions = { out: string; from?: number; to?: number; crf?: number; stills?: number[]; stillDir?: string; onFrame?: (frame: number, total: number) => void };
+export type RenderOptions = { out: string; from?: number; to?: number; crf?: number; step?: number; size?: readonly [number, number]; preset?: string; stills?: number[]; stillDir?: string; onFrame?: (frame: number, total: number) => void };
 
 export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise<{ out: string; frames: number; ms: number }> => {
   const napi = await nodeCanvas();
@@ -69,6 +69,8 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   const fps = scene.fps ?? 30;
   const from = o.from ?? 0;
   const to = Math.min(o.to ?? scene.frames, scene.frames);
+  const step = Math.max(1, Math.round(o.step ?? 1));
+  const [outW, outH] = o.size ?? [width, height];
   mkdirSync(path.dirname(path.resolve(o.out)), { recursive: true });
   const canvas = napi.createCanvas(width, height);
   const ctx = canvas.getContext('2d');
@@ -87,9 +89,9 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   };
   const ff = spawn('ffmpeg', [
     '-y', '-hide_banner', '-v', 'error',
-    '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf ?? 14), '-pix_fmt', 'yuv420p', '-color_range', 'tv',
+    '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps / step), '-i', '-',
+    '-vf', `scale=${outW}:${outH}:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709`,
+    '-c:v', 'libx264', '-preset', o.preset ?? 'medium', '-crf', String(o.crf ?? 14), '-pix_fmt', 'yuv420p', '-color_range', 'tv',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', o.out,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise<void>((resolve, reject) => {
@@ -98,7 +100,7 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   });
   const stills = new Set(o.stills ?? []);
   const t0 = Date.now();
-  for (let frame = from; frame < to; frame += 1) {
+  for (let frame = from; frame < to; frame += step) {
     if (scene.paint) scene.paint(ctx, frame);
     else renderFrame(ctx, stageFor(frame), frame, scene.draw, postAt(frame));
     scene.overlay?.(ctx, frame);
@@ -112,5 +114,5 @@ export const renderScene = async (scene: SceneModule, o: RenderOptions): Promise
   }
   ff.stdin.end();
   await done;
-  return { out: o.out, frames: to - from, ms: Date.now() - t0 };
+  return { out: o.out, frames: Math.ceil((to - from) / step), ms: Date.now() - t0 };
 };
