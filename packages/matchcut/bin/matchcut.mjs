@@ -154,6 +154,8 @@ const commands = {
     const findings = mc.checkFilm(spec);
     console.log(`${spec.title}: ${mc.filmLength(spec).toFixed(1)} s, ${spec.beats.length} beats`);
     for (const f of findings) console.log(`${f.level === 'error' ? 'ERROR' : 'warn '}  ${f.rule.padEnd(16)} ${f.beat ? `[${f.beat}] ` : ''}${f.message}`);
+    const story = mc.storyLine(spec);
+    if (story.length) console.log(`The words alone: ${story.join(' / ')}`);
     if (!findings.length) console.log('All film checks pass.');
     process.exit(mc.passes(findings) ? 0 : 1);
   },
