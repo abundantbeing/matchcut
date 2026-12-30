@@ -108,7 +108,7 @@ export const master = (o: MasterOptions): MasterReport => {
     ...(audioMaster ? ['-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000'] : []),
     ...enc,
     '-preset', 'slow', '-crf', String(o.crf ?? 16), '-maxrate', o.maxrate ?? '12M', '-bufsize', '24M',
-    '-movflags', '+faststart', '-shortest', o.out,
+    '-movflags', '+faststart', '-t', String(+(v.duration + hold).toFixed(6)), o.out,
   ]);
   let phone: MasterReport['phone'] = null;
   const phoneFile = o.phone === false ? null : (o.phone ?? o.out.replace(/\.mp4$/i, '') + '-phone.mp4');
