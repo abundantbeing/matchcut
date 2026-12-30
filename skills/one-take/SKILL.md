@@ -86,7 +86,7 @@ is already looking at becomes the next page. A page is never shown as a floating
    - Small text leaves 0.2 s before the big thing moves, and the new page builds only where the old one has gone.
    - Something big and light coming at the viewer darkens or leaves the frame, or it reads as a flash.
 4. **Show what the product does,** in the order someone uses it: the question, the action, the result. One effect
-   standing in for a feature (a globe that spins for a security check) tells the viewer nothing. When a feature is
+   standing in for a feature (a turning logo for a backup service) tells the viewer nothing. When a feature is
    broad, show its breadth or name what it covers; a scene that shows one small part of it reads as the whole and
    misleads.
 
