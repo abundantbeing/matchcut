@@ -20,6 +20,7 @@ need a generated cold open to be a Match Cut film.
 | Recording the real product at 60 fps and cutting it with a virtual camera | `ui-reel` |
 | One unbroken move, where every scene or page turns into the next | `one-take` |
 | An original soundtrack, a score played from public-domain recordings, recorded effects, a voiceover | `score` |
+| A scene for one feature, from reading the product to the quick test | `motion` (`references/feature-scenes.md`) |
 | Mastering, the cover frame, the phone copy, frame QA | `deliver` |
 
 ## Work with what they have
@@ -42,10 +43,40 @@ need a generated cold open to be a Match Cut film.
 | **Matchcut film** | 45 to 90 s | a generated cold open, the match cut, the real product | `keyframes`, `clip-prompts`, `ui-reel`, `score` |
 | **Story short** | 10 to 30 s | generated shots only (a teaser, a mascot moment) | `keyframes`, `clip-prompts`, `score` |
 
-A brief with a clear subject is enough to start. Make a complete private first cut from it using the
-`editor` skill; state assumptions about format and length instead of making them approval gates. Ask
-only when a missing fact changes the work materially or requires permission. For a requested board-only
-pass, paid production, or publication, stop at the relevant approval.
+## Start from what they want
+
+The film can only be as good as what you know about it, so use everything they give you.
+
+1. **Read it all first:** the whole ask, the brand's files, the product itself. A rich brief says who the film is
+   for, the feeling, a picture they already see, camera moves, the moments that matter and what to avoid. List
+   every idea in it at the top of the board, and before handing over check that each one is on screen or say why
+   not.
+2. **A thin ask gets a few questions, all at once.** "Make a launch video for this" leaves the film to chance.
+   Ask, in one plain message, at most four questions that matter most for this film, each with your suggestion so
+   one word answers it: who it is for and where it will be posted; what it should make them feel or do; the
+   feature or moment to show; any look, sound or thing to avoid. If they say to just go, pick, say in a line each
+   what you picked, and start.
+3. **Offer the storyboard in one line:** "Want a storyboard first? You'd see every scene with its sound and could
+   change any of them before the full film is made, or I can go straight to the film." With a yes, the full render
+   waits until every scene is approved (`motion`, step 7). Without one, carry on.
+4. **Then make a complete first cut** with the `editor` skill. State assumptions about format and length instead of
+   making them approval gates, and stop only where a step needs permission: paid production or publishing.
+
+Ask in plain text in the chat; nothing here needs a special question tool, so it works the same in any agent.
+
+### A weak ask beside a strong one
+
+Weak: "Make a launch video for my notes app."
+
+Strong: "A 40 second launch film for Tidewater, a notes app that works offline, for people who write on trains
+and planes. Open on a phone in a dark train carriage, a list being typed as the tunnel lights pass. Then the same
+list on a laptop at home, someone adds a line, and the old way one copy would wipe out the other. Show the merge
+really happening: the two lists slide together line by line and the one real clash is shown, not hidden. End on
+the list whole and the phone going back in a pocket. Calm, warm, paper and ink like our site, no neon, no stock
+music. Our brand files are in /brand."
+
+The second one names the viewer, the feeling, the opening picture, the camera's path, the moment that proves it,
+the ending and what to avoid. Each of those becomes a decision the film no longer has to guess.
 
 ## The run
 
