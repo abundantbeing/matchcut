@@ -11,3 +11,4 @@ export * from './blender.js';
 export * from './plate.js';
 export * from './board.js';
 export * from './text.js';
+export * from './shares.js';
