@@ -221,12 +221,27 @@ test('brand scan ignores colours in tests, fixtures and examples', () => {
   assert.ok(!r.found.colors.some((c) => c.hex === '#ff7a1a'));
 });
 
-test('brand scan falls back to a dark ground when the site is light', () => {
+test('brand scan keeps a light site\'s own ground and reads a colour table in its brand notes', () => {
   const votes = new Map();
   node.vote(votes, '--background:#ffffff; --primary:#1a73e8; color:#202124');
   const c = node.pickColors(votes);
-  assert.ok(mc.luminance(mc.parseHex(c.bg)) < 0.08);
+  assert.equal(c.bg, '#ffffff');
+  assert.equal(c.ink, '#202124');
   assert.equal(c.primary, '#1a73e8');
+  const table = new Map();
+  node.vote(table, '| Name | Hex | Use |\n|---|---|---|\n| Bisque | #f3ece2 | the ground |\n| Iron | #2b211c | type and line work |\n| Ember | #c8562d | the one warm accent |\n| Moss | #4f7d74 | calm states |\n');
+  assert.deepEqual(node.pickColors(table), { bg: '#f3ece2', ink: '#2b211c', primary: '#c8562d', accent: '#4f7d74' });
+});
+
+test('brand scan finds the name and fonts in brand notes and font shorthand', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'mc-scan-'));
+  mkdirSync(path.join(root, 'brand'));
+  writeFileSync(path.join(root, 'brand', 'brand.md'), '# Ferrywise brand\n\n## Type\n- Display: Fraunces (OFL), 600.\n- Body: Inter, 400.\n');
+  writeFileSync(path.join(root, 'index.html'), '<title>Ferrywise: boats on time</title><style>body{font:17px/1.5 Inter,system-ui,sans-serif}</style>');
+  const r = node.scanRepo(root);
+  assert.equal(r.brand.name, 'Ferrywise');
+  assert.equal(r.brand.fonts.display, 'Fraunces');
+  assert.equal(r.brand.fonts.body, 'Inter');
 });
 
 test('sheet and still write into folders that do not exist yet', { skip: !hasFfmpeg }, () => {
