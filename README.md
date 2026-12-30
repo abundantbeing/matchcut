@@ -71,9 +71,14 @@ in `shots.mjs`. Add `--remotion` for a Remotion project instead. `matchcut brand
 mark from a repo or a site, `check` holds the film to the launch-film rules, `qa` checks every rendered frame, and
 `master` sets the delivery loudness. Use poster mode to attach cover art without delaying the first shot.
 
+matchcut is not on npm yet. Run it from a clone: `npx matchcut` works inside the clone and inside a project made
+from it, and not in an empty folder.
+
 ```bash
-npx matchcut new my-film
-cd my-film && npm install
+git clone https://github.com/abundantbeing/matchcut.git
+cd matchcut && npm ci && npm run build
+npx matchcut new ../my-film           # the project points back at this clone
+cd ../my-film && npm install
 npx matchcut brand ../my-app
 npm run check
 npm run render && npm run qa
@@ -238,7 +243,7 @@ full film is rendered once every scene is approved.
 | For | Needs |
 |---|---|
 | Prompting only (`keyframes`, `clip-prompts`) | Nothing. Your image and video models of choice |
-| Films made in code (`motion`, `deliver`) | Node 22+ and ffmpeg. `npm install matchcut` brings the canvas renderer |
+| Films made in code (`motion`, `deliver`) | Node 22+ and ffmpeg. `npm ci` in the clone brings the canvas renderer |
 | Product plates (`product-film`) | Blender 4.2+ on PATH, or Python with `pip install bpy`. Free; a GPU is faster but a CPU works |
 | Recording (`ui-reel`) | Node 22+, Chrome for Testing, Python 3.9+ with Pillow, ffmpeg |
 | The film | Remotion 4 (`npm install` in `templates/reel`) |
