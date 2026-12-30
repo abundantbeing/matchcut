@@ -1,6 +1,6 @@
 ---
 name: score
-description: Use when a launch, feature, product or brand film needs sound - real licensed music and recorded sound design cut to the film's cue sheet (`matchcut cues`), a produced song from any music generator (ElevenLabs Music, Suno, Udio, Stable Audio, Lyria...) written from the timeline and fitted to the cut, sound effects on moves, hits and the lockup, a clear mix at a known loudness, or a trailer voiceover laid over a finished video. Also use when music fights the picture, the soundtrack sounds cheap or synthetic, the mix is muddy, the level drops after a cut, or a voiceover has to be added fast with a limited ffmpeg.
+description: Use when a launch, feature, product or brand film needs sound - real licensed music and recorded sound design cut to the film's cue sheet (`matchcut cues`), a produced song from any music generator (ElevenLabs Music, Suno, Udio, Stable Audio, Lyria...) written from the timeline and fitted to the cut, sound effects on moves, hits and the lockup, a clear mix at a known loudness, or a trailer voiceover laid over a finished video. Also use to score a film from free public-domain recordings of real instruments and noises, placed in code on the picture's exact beats and cuts, with the band chosen from the brand's material, place and voice. Also use when music fights the picture, the soundtrack sounds cheap or synthetic, the mix is muddy, the level drops after a cut, or a voiceover has to be added fast with a limited ffmpeg.
 ---
 
 # score
@@ -8,7 +8,8 @@ description: Use when a launch, feature, product or brand film needs sound - rea
 Sound decides whether a film feels made or generated. A viewer forgives plain picture over a great track and never
 forgives the reverse. So the order is fixed:
 
-- **A. Real music and recorded sound.** The default for anything that ships.
+- **A. Real music and recorded sound.** The default for anything that ships: a licensed track, or a score played
+  from public-domain recordings of real instruments (D), placed on the picture in code.
 - **B. A produced song** from a music generator the person already has, fitted to the cut.
 - **C. The code band** (`score.py`): a temp track for timing the cut, never the soundtrack. Every file it writes
   carries a `.matchcut.json` sidecar marking it `temp`, and `matchcut master` refuses it unless you pass
