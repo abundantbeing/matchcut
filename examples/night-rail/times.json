@@ -1,0 +1,20 @@
+{
+  "bpm": 100,
+  "arrive": 1.5,
+  "book": 2.5,
+  "lampDrop": 3,
+  "depart": 3.5,
+  "points": 7.5,
+  "junction": 8,
+  "level": 9.3889,
+  "bedStop": 10.8889,
+  "asleep": 11.6944,
+  "windowStop": 14.25,
+  "flap": 16.5,
+  "morning": 17.25,
+  "punch": 19.25,
+  "sheet": 20,
+  "sheetStop": 20.8333,
+  "fullStop": 22.5,
+  "end": 25
+}
