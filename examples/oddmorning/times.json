@@ -1,0 +1,4 @@
+{
+  "bpm": 104,
+  "beats": {"box_land": 0.75, "sat_line": 1.4, "by_line": 1.8, "pop": 4, "egg_land": 5, "toast_land": 5.25, "tomato_land": 5.5, "lid_land": 5.75, "eggs_first": 5.3, "opinions": 6.4, "egg_rim": 8.75, "splat": 9.5, "shell_a": 10, "shell_b": 10.25, "thunk1": 10.25, "thunk2": 11, "sq_hop": 11.5, "sq_land": 12.5, "one_line": 13.2, "roll1": 13.5, "roll2": 14, "roll3": 14.5, "roll4": 17, "roll5": 17.5, "roll6": 18, "good_line": 16.5, "letters": 18.4, "hop1": 18.75, "hop2": 19.4, "sq_set": 20.5, "crack": 21.25, "tag": 22, "card": 22.75, "tomato_back": 24, "end": 26, "leap": 15.25, "leap_land": 16.25}
+}
