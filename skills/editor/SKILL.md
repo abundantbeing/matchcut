@@ -42,7 +42,9 @@ a few lines and ask only for what the work cannot go on without.
    to make that frame land.
 2. Write **three openings** in a line each: the first picture, what in it makes the viewer want the next shot, and
    why the payoff only works for this product. Make one of them a literal reading of a word in the brief.
-3. Pick one and give one reason. Lay it into the five acts of `product-film/references/film-structure.md`.
+3. Pick one and give one reason. Lay it into the five acts of `product-film/references/film-structure.md`. The
+   look, motion and sound come from the brand's own design system through the `brand-kit` world sheet, never from
+   the last film: an opening another brand could use unchanged is not an opening yet.
 4. Build each picture to read once, to the recipe in `references/cuts-that-read.md`: one made asset per named
    subject, screens that arrive on the beat and gather in depth, marks that explain themselves, and the name only
    in the opening and on the end card.
@@ -117,7 +119,9 @@ and excludes its end. Check a decoded frame too: an overlay can cover text after
 ## Notes rounds
 
 For each note write the time range in the last approved cut, the problem, the smallest fix and what stays locked.
-Look in the log and the unused plates before making anything new. When a note says something was already agreed,
+Look in the log and the unused plates before making anything new. When a scene is redone, show its new board
+next to the scenes around it before rendering the film, and send short moving clips of the hardest parts before
+the full render: people judge motion, not stills. When a note says something was already agreed,
 find the message and restore it exactly; answer every question a note asks. Apply the clear notes to the next cut, render
 the changed passage with a second either side (`render --from --to`), check it against the last cut and list
 exactly what moved. Never change an approved concept to solve an editing note; when two notes disagree, ask.
@@ -133,7 +137,8 @@ claiming to hear it.
 Watch the shipped master through, then the phone copy muted. Check the claim, the exact copy, the opening, the
 lockup, sync and loudness (`qa`). Hand over the master, the phone copy, the cover, the board and shot list, the
 cue sheet, the scene source, the decisions and the version log, with the last approved cut marked. Say plainly
-what could not be checked. Publishing is theirs.
+what could not be checked: which names, numbers and pages are invented, when the real ones were last checked, and
+that the sound was measured, not heard. Publishing is theirs.
 
 ## Other tools
 
