@@ -23,7 +23,7 @@ everything is a hero, nothing is.
 
 ## Cover photo (mandatory for every film)
 
-- **Hero poster & Frame-0 bloom.** Every video opens from a bespoke 1920 x 1080 `Cover` composition (`Cover.tsx`): brand mark, bold lockup, 3 to 4 crisp capability pills on the left, and a 3D-perspective fan of real high-res UI cards with a floating status badge on the right. Export it standalone (`cover-16x9.png`), embed it directly in every exported MP4 via `attached_pic` (`embed-cover.mjs`), and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming smoothly into the intro.
+- **Hero poster & Frame-0 bloom.** Every video opens from a bespoke 1920 x 1080 cover made for this brand: the mark, the name or the one line, and the film's own subject at its best moment. Draw it from the brand's world, not from a recipe: a software product can show a fan of its real screens with a few short capability lines (the reel template's `Cover.tsx` does this), a calm or physical brand is better served by the strongest frame of its own subject. Export it standalone (`cover-16x9.png`), embed it directly in every exported MP4 via `attached_pic` (`embed-cover.mjs`), and optionally hold it briefly on Frame 0 (`cover.hold: 0.28`) before blooming smoothly into the intro.
 
 ## Cold open
 
