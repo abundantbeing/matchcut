@@ -11,7 +11,7 @@ export const FORMATS: Record<FormatName, Format> = {
 
 export type Insets = { top: number; right: number; bottom: number; left: number };
 
-export type PlatformName = 'x' | 'linkedin' | 'youtube' | 'shorts' | 'reels' | 'tiktok' | 'producthunt' | 'site';
+export type PlatformName = 'x' | 'linkedin' | 'youtube' | 'shorts' | 'reels' | 'instagram' | 'tiktok' | 'producthunt' | 'site';
 
 export type Platform = {
   name: PlatformName;
@@ -32,6 +32,7 @@ export const PLATFORMS: Record<PlatformName, Platform> = {
   youtube: { name: 'youtube', label: 'YouTube', maxSeconds: 43200, ideal: [60, 180], formats: ['landscape'], safe: { landscape: { top: 0, right: 0, bottom: 0.1, left: 0 } }, autoplayMuted: false },
   shorts: { name: 'shorts', label: 'YouTube Shorts', maxSeconds: 180, ideal: [15, 45], formats: ['vertical'], safe: { vertical: { top: 0.1, right: 0.14, bottom: 0.22, left: 0.06 } }, autoplayMuted: false },
   reels: { name: 'reels', label: 'Instagram Reels', maxSeconds: 180, ideal: [15, 45], formats: ['vertical', 'portrait'], safe: { vertical: { top: 0.14, right: 0.12, bottom: 0.35, left: 0.06 }, portrait: { top: 0.05, right: 0.05, bottom: 0.1, left: 0.05 } }, autoplayMuted: true },
+  instagram: { name: 'instagram', label: 'Instagram feed', maxSeconds: 3600, ideal: [15, 60], formats: ['portrait', 'square', 'landscape'], safe: { portrait: none, square: none, landscape: none }, autoplayMuted: true },
   tiktok: { name: 'tiktok', label: 'TikTok', maxSeconds: 600, ideal: [15, 45], formats: ['vertical'], safe: { vertical: { top: 0.08, right: 0.16, bottom: 0.25, left: 0.06 } }, autoplayMuted: false },
   producthunt: { name: 'producthunt', label: 'Product Hunt', maxSeconds: 180, ideal: [30, 90], formats: ['landscape'], safe: { landscape: none }, autoplayMuted: true },
   site: { name: 'site', label: 'Website hero', maxSeconds: 600, ideal: [10, 60], formats: ['landscape', 'square', 'portrait', 'vertical'], safe: { landscape: none, square: none, portrait: none, vertical: none }, autoplayMuted: true },

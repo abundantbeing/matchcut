@@ -258,3 +258,9 @@ test('a line said twice is flagged on its second beat, and the words read in ord
   assert.equal(hit[0].beat, 'proof');
   assert.deepEqual(mc.storyLine(good()), ['Your launch, rendered.', 'Six looks. One camera.', 'npx matchcut new']);
 });
+
+test('an Instagram feed film can be landscape, square or portrait', () => {
+  const s = { ...good(), platforms: ['instagram'] };
+  assert.ok(!mc.checkFilm(s).some((f) => f.level === 'error'));
+  assert.ok(mc.checkFilm({ ...s, format: 'vertical' }).some((f) => f.rule === 'platform-format'));
+});
