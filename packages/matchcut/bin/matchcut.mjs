@@ -30,6 +30,7 @@ Usage: matchcut <command> [options]
   storyboard <film.mjs>      a page to direct the film before the full render: every beat as a draft clip with sound, notes, approve
                              [--audio score.wav --brand brand.json --only beat,beat --all --out storyboard --scale 0.5 --step 2]
                              [--display-font file.woff2 --body-font file.woff2]
+  facts <git range>          the real numbers of a release from git: commits, pull requests, people  [--repo . --out facts.json]
   joins <scene.mjs>          stills of every join and a reading of how hard each one lands  [--out joins.png --json]
   text <scene.mjs>           read every line of type: overlaps, text off the frame, too small for a phone  [--every 4 --out text.png --json]
   direct <concept.json>      plan shots, camera moves and joins from a concept; a new seed each run  [--seed N --out film.json]
@@ -266,6 +267,16 @@ const commands = {
       onScene: (id, k, n, action) => console.log(`${String(k + 1).padStart(2)}/${n}  ${action === 'render' ? 'draft' : 'kept '}  ${id}`),
     });
     console.log(`${r.page}: ${r.manifest.scenes.length} scenes, ${r.rendered.length ? `drafted ${r.rendered.join(', ')}` : 'nothing changed'}. Open it in a browser; notes come back as text or notes.md.`);
+  },
+  async facts() {
+    const range = positional();
+    if (!range) fail('give a git range: matchcut facts v0.4.0..v0.5.0 [--repo .] [--out facts.json]');
+    const node = await load('node/index.js');
+    const facts = node.releaseFacts(opt('repo', '.'), range);
+    const out = opt('out');
+    if (out) write(out, JSON.stringify(facts, null, 2) + '\n');
+    console.log(`${range}: ${facts.commits} commits, ${facts.pullRequests.length} pull requests, ${facts.authors.length} people${out ? `; wrote ${out}` : ''}`);
+    if (!out) console.log(JSON.stringify(facts, null, 2));
   },
   async board() {
     const file = positional();
