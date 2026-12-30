@@ -11,3 +11,5 @@ examples/demo/music/
 dist/
 # Blender plates are rendered by npm run plate in each product example
 plates/
+# sample libraries are fetched by each example's sound step
+examples/*/vcsl/
