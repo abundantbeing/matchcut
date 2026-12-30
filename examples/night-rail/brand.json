@@ -1,0 +1,6 @@
+{
+  "name": "Halsey Night Rail",
+  "colors": { "bg": "#efe9da", "ink": "#1d2a4d", "signal": "#e2442f", "fog": "#b9c4c9" },
+  "shares": { "bg": 65, "ink": 25, "signal": 6, "fog": 4 },
+  "fonts": { "display": "Barlow Condensed", "body": "Barlow" }
+}
