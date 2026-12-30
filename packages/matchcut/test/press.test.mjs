@@ -27,3 +27,15 @@ test('press darkens paper toward the ink where a plate is inked', () => {
   const [r, g, b] = at(40, 30);
   assert.ok(r < 0x40 && g < 0x50 && b < 0x70, `rail ink printed as ${r},${g},${b}`);
 });
+
+test('press multiplies overprinted inks, so two inks are darker than either', () => {
+  const rail = printed((pens) => pens.rail.fillRect(0, 0, W, H), { texture: 0 })(40, 30);
+  const both = printed((pens) => { pens.rail.fillRect(0, 0, W, H); pens.signal.fillRect(0, 0, W, H); }, { texture: 0 })(40, 30);
+  assert.ok(both.every((v, k) => v <= rail[k]));
+});
+
+test('press shifts each plate by its own offset, so the inks sit out of register', () => {
+  const at = printed((pens) => pens.signal.fillRect(20, 20, 10, 10), { texture: 0 });
+  assert.deepEqual(at(21, 21), [0xef, 0xe9, 0xda]);
+  assert.notDeepEqual(at(24, 18), [0xef, 0xe9, 0xda]);
+});
