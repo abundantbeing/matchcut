@@ -126,7 +126,9 @@ place every note and noise on its frame. The recordings come from the Versilian 
 
 2. **Fetch only what it plays.** `python assets/sampler.py fetch vcsl "Idiophones/Struck Idiophones/Marimba" ...`
    clones the library's index once and checks out the named folders. `git -C vcsl ls-tree -r --name-only HEAD`
-   lists every file. Keep `vcsl/` out of the repo.
+   lists every file. Most instruments keep a subfolder per playing style (`Pipe Organ/Quiet`, `Claves/Legacy`):
+   `python sampler.py list vcsl organ` names every folder that holds recordings, and a pattern names one of them.
+   Keep `vcsl/` out of the repo.
 3. **Write the score in code** with `Score` from `sampler.py`. It reads the times the picture reads (`times.json`,
    every moment named once, in beats), so both move together:
 
