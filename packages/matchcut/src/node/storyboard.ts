@@ -40,6 +40,7 @@ export type StoryboardManifest = {
   length: number;
   aspect: number;
   command?: string;
+  code?: string;
   draft: { scale: number; fps: number };
   hasSound: boolean;
   made: string;
@@ -55,6 +56,7 @@ export type StoryboardOptions = {
   only?: readonly string[];
   all?: boolean;
   command?: string;
+  code?: string;
   scale?: number;
   step?: number;
   now?: () => Date;
@@ -119,7 +121,7 @@ export const buildStoryboard = async (scene: SceneModule, spec: FilmSpec, o: Sto
     const old = before?.scenes.find((s) => s.id === b.id);
     const versions = old ? [...old.versions] : [];
     const last = versions.at(-1);
-    const stale = !last || last.key !== beatKey(b) || !existsSync(path.join(out, last.clip));
+    const stale = !last || last.key !== beatKey(b) || !existsSync(path.join(out, last.clip)) || (o.code !== undefined && before?.code !== undefined && before.code !== o.code);
     const asked = o.all || (o.only ? o.only.includes(b.id) : stale);
     if (asked) {
       o.onScene?.(b.id, index, beats.length, 'render');
@@ -168,6 +170,7 @@ export const buildStoryboard = async (scene: SceneModule, spec: FilmSpec, o: Sto
     length: beats.reduce((m, b) => Math.max(m, b.start + b.duration), 0),
     aspect: width / height,
     command: o.command ?? before?.command,
+    code: o.code ?? before?.code,
     draft: { scale, fps: fps / step },
     hasSound: Boolean(o.audio) || Boolean(before?.hasSound),
     made: stamp,

@@ -44,9 +44,12 @@ test('a storyboard drafts each beat with its sound, and a redo adds a version be
   const moved = spec();
   moved.beats[0].copy = 'Which *ferry*?';
   assert.deepEqual((await node.buildStoryboard(scene('#202020'), moved, { out, audio })).rendered, ['pier']);
+  assert.deepEqual((await node.buildStoryboard(scene('#202020'), moved, { out, audio, code: 'a' })).rendered, []);
+  assert.deepEqual((await node.buildStoryboard(scene('#202020'), moved, { out, audio, code: 'b' })).rendered, ['pier', 'answer']);
+  assert.deepEqual((await node.buildStoryboard(scene('#202020'), moved, { out, audio, code: 'c', only: ['pier'] })).rendered, ['pier']);
   const html = readFileSync(path.join(out, 'index.html'), 'utf8');
   assert.match(html, /"title":"Ferry times"/);
-  assert.match(html, /clips\/answer-v2\.mp4/);
+  assert.match(html, /clips\/answer-v3\.mp4/);
   assert.match(html, /--bg:#f4efe4/);
   assert.ok(!/<script[^>]+src=/.test(html));
 });

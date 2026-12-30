@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -257,8 +258,12 @@ const commands = {
     const words = ['npx matchcut storyboard', file, audio && `--audio ${audio}`, brandFile && `--brand ${brandFile}`, out !== 'storyboard' && `--out ${out}`].filter(Boolean);
     const r = await node.buildStoryboard(scene, mod.spec, {
       out,
+    const folder = path.dirname(path.resolve(file));
+    const code = createHash('sha256');
+    for (const name of readdirSync(folder).filter((n) => /\.(mjs|js|ts|json|py|cpp|h|glsl)$/.test(n) && !/^package(-lock)?\.json$/.test(n)).sort()) code.update(name).update(readFileSync(path.join(folder, name)));
       audio,
       colors: brand?.colors,
+      code: code.digest('hex').slice(0, 16),
       look: { displayFont: brand?.fonts?.display, bodyFont: brand?.fonts?.body, displayFile: opt('display-font'), bodyFile: opt('body-font') },
       only: only.length ? only : undefined,
       all: flag('all'),
