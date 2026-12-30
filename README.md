@@ -108,6 +108,17 @@ npx matchcut blender scene.py --out plates/hero       # the photoreal plate, fra
 npx matchcut render film.mjs --out out/film.mp4       # titles, grade and lockup over it
 ```
 
+A film is made of its brand, not about it. `brand-kit` reads a brand's whole design system into `brand.md` and
+derives the film's world from it, so two brands never get the same film in different colours. These two teasers
+were each made from a `DESIGN.md` alone, and share nothing:
+
+| [![Halsey Night Rail](examples/night-rail/poster.webp)](examples/night-rail/review.mp4?raw=true) | [![Oddmorning](examples/oddmorning/poster.webp)](examples/oddmorning/review.mp4?raw=true) |
+| --- | --- |
+| [**Halsey Night Rail**](examples/night-rail) · A sleeper train that prints everything it makes, so the film is two inks on paper (`press`), riding one horizon line from 21:40 to the sea. | [**Oddmorning**](examples/oddmorning) · A breakfast box in a low morning sun, so the film is one take along a table, drawn by its own small renderer in C++. |
+
+Both are scored from public-domain recordings with the `score` skill's sampler, and `matchcut qa --brand brand.json`
+measures each brand colour's share of the finished film.
+
 The package's own [README](packages/matchcut/README.md) has the engine, a scene in 20 lines and every command.
 
 ## Install the skills
