@@ -1,0 +1,6 @@
+{
+  "name": "Oddmorning",
+  "colors": { "bg": "#ffe3a3", "cream": "#fff6e3", "tomato": "#f0502b", "blue": "#a9d8ea", "crust": "#5a2e14", "yolk": "#ffb400" },
+  "shares": { "bg": 55, "cream": 20, "tomato": 10, "blue": 10 },
+  "fonts": { "display": "Fredoka" }
+}
