@@ -1,6 +1,6 @@
 ---
 name: brand-kit
-description: Use before making any film, cover, end card or visual for a product or company - to read its real brand (name, colours, fonts, logo files) from its repo or website into brand.json, check it, and fill the gaps honestly. Also use when a film looks off-brand, colours clash in ASCII or dither looks, or text is unreadable on the background.
+description: Use before making any film, cover, end card or visual for a product or company - to read its real brand (name, colours, fonts, logo files) from its repo or website into brand.json, read its whole design system (colour shares, type, shape, material, voice, motion, what it never does) and derive the film's world from it, so every film is made of its brand and two brands never get the same film in different colours. Also use when a film looks off-brand, generic, templated or like another brand's film, colours clash in ASCII or dither looks, or text is unreadable on the background.
 ---
 
 # brand-kit
@@ -30,6 +30,29 @@ most. It prints what it found and every issue `checkBrand` raises.
 
 Fonts that are not installed fall back to Space Mono in Node renders; register the brand's own font files in the
 scene's `fonts`.
+
+## Read the whole design system
+
+Colours and fonts are the start. A film is made of the brand, so read everything there is: a DESIGN.md, tokens,
+CSS, the site, the logo file, packaging, photos, the words they write. Write `brand.md`, one fact per row, each with
+where it was found:
+
+| Read | Look for |
+|---|---|
+| what it is | the thing itself, who uses it, where, at what hour, with which hands |
+| colour | exact values and the **share** each has on their own pages. Which colour is the ground? |
+| type | families, weights, case, spacing, and how big the biggest word gets |
+| shape | corner radius, line weight, the logo's own geometry, the grid |
+| material | paper, glass, ink, cloth, screen, photo, drawing: what it would feel like to touch |
+| voice | three real sentences they wrote: loud or quiet, long or short, funny or exact |
+| motion | any motion rules; if none, how the real product moves |
+| never | what they say they don't do |
+
+Where a fact is missing, say so and choose from the facts beside it. Where two disagree, write both, choose one
+reading and say which. Sizes in a design system are for a page: decide the scale once (a 1920 frame is often a page
+drawn at twice its size) and write it down. Put the colours and their shares in `brand.json` (`"shares"`, and
+`"ground"` when the ground is not `bg`) so `matchcut qa film.mp4 --brand brand.json` can measure the finished film
+against them.
 
 ## Rules
 
