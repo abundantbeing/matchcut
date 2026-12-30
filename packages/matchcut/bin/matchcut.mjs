@@ -43,7 +43,7 @@ Usage: matchcut <command> [options]
                              [--require-audio] fail for missing or near-silent playback audio in mono
   master --video v.mp4       -14 LUFS, H.264 and a phone copy, with an optional cover
          [--audio a.wav --cover c.png --cover-mode poster|preroll --out film-x.mp4]
-         [--hold 0.5 --fade 0.2 --phone-mb 28 --allow-temp-score]
+         [--hold 0.5 --fade 0.2 --phone-mb 28 --lufs -14 --allow-temp-score]
 
 Docs: ${pkg.homepage}`;
 
@@ -460,8 +460,11 @@ const commands = {
       if (!Number.isFinite(value) || value < 0) fail(`--${name} needs a nonnegative duration`);
       return value;
     };
+    const lufs = flag('lufs') ? Number(opt('lufs')) : undefined;
+    if (lufs !== undefined && !(lufs < -5 && lufs > -40)) fail('--lufs takes a loudness target such as -14 or -16');
     const r = node.master({
       video,
+      loudness: lufs === undefined ? undefined : { ...node.LAUNCH_LOUDNESS, I: lufs },
       audio: opt('audio'),
       cover: opt('cover'),
       coverMode,
