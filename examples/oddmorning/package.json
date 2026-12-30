@@ -1,0 +1,17 @@
+{
+  "name": "matchcut-oddmorning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prep": "node make.mjs prep",
+    "stills": "node make.mjs stills",
+    "sound": "node make.mjs sound",
+    "render": "node make.mjs film",
+    "master": "matchcut master --video out/film.mp4 --audio out/score.wav --out out/oddmorning.mp4",
+    "qa": "matchcut qa out/oddmorning.mp4 --brand brand.json --require-audio",
+    "film": "npm run sound && npm run render && npm run master && npm run qa"
+  },
+  "devDependencies": {
+    "@fontsource/fredoka": "5.3.1"
+  }
+}
