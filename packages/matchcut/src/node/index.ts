@@ -14,3 +14,4 @@ export * from './text.js';
 export * from './shares.js';
 export * from './storyboard.js';
 export * from './storyboard-page.js';
+export * from './facts.js';
