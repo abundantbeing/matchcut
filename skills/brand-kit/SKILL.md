@@ -54,6 +54,21 @@ drawn at twice its size) and write it down. Put the colours and their shares in 
 `"ground"` when the ground is not `bg`) so `matchcut qa film.mp4 --brand brand.json` can measure the finished film
 against them.
 
+## Derive the world, then draw it in its material
+
+`references/world-sheet.md` turns `brand.md` into the film's world: the material, light, space, camera, pace, joins
+and sound, each pointing at a fact. Write down the film you would make for any brand today and the film anyone
+would make for this trade first, and make neither. `references/renderers.md` picks how to draw that material: a
+printed brand is drawn with `press` (each ink its own plate over paper), a soft product in a ray-marched or
+Blender world, an app from its own screens. Repainting a renderer you already have is how films end up alike.
+
+Two tests decide whether it worked, on the storyboard and again on the finished film:
+
+- **The swap test.** Take the logo and the name off. Would someone who knows the brand still name it? Put another
+  brand's logo on. Does it now look wrong? If either answer is no, the film is a template: go back to the sheet.
+- **The sibling test.** Put it beside the last film you made. A shared background, a way that words arrive, a join
+  or a sound the brand didn't ask for is a habit. Change it.
+
 ## Rules
 
 - **Their files, their call.** Logos and fonts come from the person or their public repo or site. Keep them out
