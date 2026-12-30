@@ -30,9 +30,11 @@ npm run check && npm run render && npm run sheet && npm run qa
 1. **Know what changed.** One sentence: what the product does now that it did not before. That sentence is the
    `claim`. If it does not fit in nine words, the film is about two things; pick one.
 2. **Read the brand** (`brand-kit` skill). Never invent a logo or a colour the brand does not use.
-3. **Pick the style** from `references/looks.md`: what the product is, what the brand looks like, where the film
-   runs. One look carries the film; at most two others appear as a turn. State the choice in one line with the
-   reason.
+3. **Pick the style from the brand's world**, never from the last film. The `brand-kit` skill's world sheet names the
+   material, light, camera, pace and joins; draw that material. A brand made of light, signal or text can take a look
+   from `references/looks.md` (one carries the film, at most two others appear as a turn). A printed brand is drawn
+   with `press`, a soft product as lit 3D, an app from its real screens (`brand-kit/references/renderers.md`). State
+   the choice in one line with the fact it rests on, and run the swap test on the storyboard.
 4. **From a prompt, direct before you build.** When the ask is an idea ("a moon exploding") rather than a product
    walkthrough, follow `references/concept-to-film.md`: draw cards with `npx matchcut direct concept.json`, write
    beats as actions with a subject each, let the director plan the camera and the joins, and score every join with
@@ -87,6 +89,14 @@ npm run check && npm run render && npm run sheet && npm run qa
 - **Something moves every frame.** Camera drift at the least; no dead holds, no hard stops between beats.
 - **Copy reads.** Labels knock the light out behind themselves; keep that on. Keep copy inside `safeRect`.
 - **One idea per beat.** A beat that needs two lines of copy is two beats.
-- **The feature is real.** Show what the product actually does. No invented numbers, customers or quotes.
+- **The feature is real.** Show what the product actually does, step by step, not one effect standing in for it. No
+  invented numbers, customers or quotes, and no claim wider or narrower than the product backs: a scene that shows
+  one small part of a broad feature reads as all of it.
+- **Say a claim once.** A line repeated across two scenes reads as filler; the second scene shows what the first
+  claimed.
+- **Words read at once.** Settled for 1.2 s or more, whole in frame, never crossed by a line or another word, at a
+  size a phone can read. `matchcut text` checks the frames.
+- **One clock.** Every moment is named once, in beats, in a file both picture and sound read; every random number
+  comes from `hash` or `rng`, so any frame can be drawn alone and parts render in parallel.
 - **Free and open.** Everything here is MIT or OFL. Remotion is free for individuals and teams of up to three
   people; larger companies need its company licence, so the Node renderer is the default.
