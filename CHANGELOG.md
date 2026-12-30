@@ -97,9 +97,8 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   in, over a track, and writes the shot list beside it, so a film is timed to its music before motion is built.
   The `editor` skill runs a whole film around it: the brief, working back from the payoff, three openings,
   numbered cuts, a log of usable fragments, reading holds, note rounds and the handover.
-- **Product examples:** `examples/fragrance` (a 25 second launch for an invented perfume: glass, amber and gold),
-  `examples/chip` (a 27 second launch for an invented chip whose lid lifts away as its cores light up) and
-  `examples/autoplan` (a 25 second feature film for an invented calendar app, drawn in code on a light ground).
+- **Product example:** `examples/chip`, a 27 second launch for an invented chip whose lid lifts away as its cores
+  light up.
 - **Accent words:** a word between stars in a caption is set in the accent colour; `checkFilm` warns on a line
   with more than one (`one-accent`).
 - **Proof that builds:** `counter` groups thousands, and `tracePath` draws a route or a graph line as far as `t`.
