@@ -40,9 +40,16 @@ class Score:
         return self.cache[path]
 
     def instrument(self, pattern, octave=0, pitch=r'_([A-G]#?-?\d)(?=[_.])'):
-        found = {midi(re.search(pitch, f)[1]) + 12 * octave: f for f in sorted(glob.glob(pattern, recursive=True)) if re.search(pitch, f)}
+        files = sorted(glob.glob(pattern, recursive=True))
+        if not files and '**' not in pattern:
+            files = sorted(glob.glob(os.path.join(os.path.dirname(pattern), '**', os.path.basename(pattern)), recursive=True))
+            places = sorted({os.path.dirname(f) for f in files})
+            if len(places) > 1:
+                raise SystemExit(f'{pattern} matches recordings in {len(places)} folders; name one: ' + ', '.join(os.path.relpath(d, os.path.dirname(pattern)) for d in places))
+        found = {midi(re.search(pitch, f)[1]) + 12 * octave: f for f in files if re.search(pitch, f)}
         if not found:
-            raise SystemExit(f'no notes found for {pattern}')
+            near = folders_with_sound(os.path.dirname(pattern.split('*')[0].rstrip('/')) or '.')
+            raise SystemExit(f'no notes found for {pattern}' + (f'; folders with recordings near it: {", ".join(near[:12])}' if near else ''))
         return found
 
     def tune(self, notes):
@@ -100,6 +107,11 @@ class Score:
             json.dump({'source': 'cc0-recordings', 'use': 'final'}, f)
 
 
+def folders_with_sound(root, word=''):
+    out = sorted({os.path.relpath(os.path.dirname(f), root) for f in glob.glob(os.path.join(root, '**', '*.wav'), recursive=True)})
+    return [d for d in out if word.lower() in d.lower()]
+
+
 def fetch(dest, folders):
     if not os.path.isdir(os.path.join(dest, '.git')):
         subprocess.run(['git', 'clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout', VCSL, dest], check=True)
@@ -109,6 +121,9 @@ def fetch(dest, folders):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 3 or sys.argv[1] != 'fetch':
-        raise SystemExit('usage: sampler.py fetch <folder for VCSL> [VCSL folder ...]')
-    fetch(sys.argv[2], sys.argv[3:])
+    if len(sys.argv) >= 3 and sys.argv[1] == 'fetch':
+        fetch(sys.argv[2], sys.argv[3:])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'list':
+        print('\n'.join(folders_with_sound(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else '')))
+    else:
+        raise SystemExit('usage: sampler.py fetch <folder for VCSL> [VCSL folder ...] | sampler.py list <folder for VCSL> [word]')
