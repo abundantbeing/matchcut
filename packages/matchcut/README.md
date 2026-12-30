@@ -36,7 +36,7 @@ thousands grouped, and `tracePath(field, points, t)` draws a route or a graph li
 head, so proof can build on screen. On a light paper shot, draw line art in the shot's `overlay` with
 `inkPath(ctx, points, t, { color, width })` instead: it strokes a crisp vector line, where a field line breaks into
 the grain of the look.
-For film titles over a photographed or rendered product, `title(ctx, frame, 'Ambre', { at, size, entrance })` sets
+For film titles over a photographed or rendered product, `title(ctx, frame, 'Arca', { at, size, entrance })` sets
 crisp type in the overlay that comes into focus letter by letter (`focus`), tracks in (`track`), rises (`rise`) or
 fades, holds sharp and leaves with a blur.
 
