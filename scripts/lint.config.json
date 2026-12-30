@@ -256,5 +256,22 @@
       "examples/**/*.mjs"
     ],
     "exclude": []
+  },
+  "frames-repeat": {
+    "include": [
+      "examples/**/*.mjs",
+      "examples/**/*.js",
+      "examples/**/*.ts",
+      "examples/**/*.tsx",
+      "templates/**/*.ts",
+      "templates/**/*.tsx",
+      "packages/matchcut/starters/**/*.mjs",
+      "packages/matchcut/starters/**/*.ts",
+      "packages/matchcut/starters/**/*.tsx",
+      "skills/**/*.mjs"
+    ],
+    "exclude": [
+      "**/node_modules/**"
+    ]
   }
 }
