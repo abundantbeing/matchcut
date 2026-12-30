@@ -25,6 +25,8 @@ const withinBeat = (range: unknown, frames: number): boolean =>
   Array.isArray(range) && range.length === 2 && Number.isSafeInteger(range[0]) && Number.isSafeInteger(range[1]) &&
   0 <= range[0] && range[0] < range[1] && range[1] <= frames;
 
+const plain = (copy: string): string => accented(copy).text;
+
 const sorted = (beats: readonly Beat[]): Beat[] => [...beats].sort((a, b) => a.start - b.start);
 
 export type Rule = (spec: FilmSpec) => Finding[];
@@ -110,6 +112,10 @@ export const RULES: Record<string, Rule> = {
         ? [{ rule: 'one-accent', level: 'warn' as const, message: `${n} accent words in one line. Mark the one word the line turns on; two accents cancel each other out.`, beat: b.id }]
         : [];
     }),
+  'number-source': (s) =>
+    s.beats
+      .filter((b) => b.copy && b.kind !== 'cta' && b.kind !== 'end' && /\d/.test(plain(b.copy).replace(/\S*[./$]\S*/g, '')) && !b.source?.trim())
+      .map((b) => ({ rule: 'number-source', level: 'warn' as const, message: `"${plain(b.copy ?? '')}" puts a number on screen. Name the run, file or page it came from in the beat's source.`, beat: b.id })),
   'still-hold': (s) =>
     s.beats
       .filter((b) => b.still && b.kind !== 'end' && b.kind !== 'cover' && b.duration > MAX_STILL)

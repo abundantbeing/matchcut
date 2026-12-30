@@ -237,3 +237,15 @@ test('JSON beats must have a role with a defined score energy', () => {
     assert.match(issues[0].message, /Unknown beat kind.*reveal.*proof/);
   }
 });
+
+test('a number on screen needs the run it came from, and a command or URL is not a number', () => {
+  const s = good();
+  s.beats[3].copy = 'Merged *41* lines.';
+  const hit = mc.checkFilm(s).filter((f) => f.rule === 'number-source');
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].beat, 'proof');
+  s.beats[3].source = 'node feature.mjs on notes/list.md';
+  assert.ok(!rules(mc.checkFilm(s)).includes('number-source'));
+  s.beats[1].copy = 'Open example.com/v2 now.';
+  assert.ok(!rules(mc.checkFilm(s)).includes('number-source'));
+});
