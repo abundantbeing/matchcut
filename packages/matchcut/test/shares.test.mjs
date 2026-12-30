@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import * as node from '../dist/node/index.js';
+
+const clip = (() => {
+  const out = path.join(mkdtempSync(path.join(tmpdir(), 'mc-shares-')), 'paper.mp4');
+  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0xefe9da:s=320x180:r=24:d=2', '-vf', 'drawbox=x=0:y=0:w=80:h=180:color=0x1d2a4d:t=fill', '-pix_fmt', 'yuv420p', out]);
+  assert.equal(r.status, 0, String(r.stderr));
+  return out;
+})();
+
+const colors = { bg: '#efe9da', ink: '#1d2a4d', signal: '#e2442f' };
+
+test('colourShares gives each brand colour its share of the film', () => {
+  const r = node.colourShares(clip, { colors });
+  assert.ok(Math.abs(r.shares.bg - 75) < 3, `bg ${r.shares.bg}`);
+  assert.ok(Math.abs(r.shares.ink - 25) < 3, `ink ${r.shares.ink}`);
+  assert.equal(r.findings.length, 0);
+});
