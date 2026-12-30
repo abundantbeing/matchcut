@@ -31,3 +31,17 @@ test('colourShares warns when a colour strays far from the share the brand gives
   const r = node.colourShares(clip, { colors, shares: { bg: 65, ink: 25, signal: 25 } });
   assert.deepEqual(r.findings.map((f) => f.detail.split(' ')[0]), ['signal']);
 });
+
+test('colourShares refuses a ground or a share for a colour the palette lacks', () => {
+  assert.throws(() => node.colourShares(clip, { colors, ground: 'paper' }), /not one of the palette/);
+  assert.throws(() => node.colourShares(clip, { colors, shares: { gold: 5 } }), /not one of the palette/);
+});
+
+test('qa reports the palette check and the shares when a palette is given', () => {
+  const r = node.qa({ file: clip, palette: { colors, ground: 'ink' } });
+  const check = r.checks.find((c) => c.name === 'palette');
+  assert.ok(check?.pass);
+  assert.match(check.detail, /ground/);
+  assert.ok(r.shares.bg > 70);
+  assert.equal(node.qa({ file: clip }).checks.some((c) => c.name === 'palette'), false);
+});
