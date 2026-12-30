@@ -14,6 +14,7 @@ product.
 ```sh
 npx matchcut new my-film            # a Node project: renders straight to H.264, no browser
 npx matchcut new my-film --remotion # the same shots, plus a Remotion studio
+npx matchcut new my-film --paint    # a canvas you paint frame by frame: flat, print, paper, sticker looks
 cd my-film && npm install
 npx matchcut brand <repo or site> --out brand.json
 npm run check && npm run render && npm run sheet && npm run qa
