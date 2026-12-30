@@ -18,6 +18,8 @@
       "examples/**/*.mjs",
       "examples/**/*.js",
       "examples/**/*.py",
+      "examples/**/*.h",
+      "examples/**/*.cpp",
       "skills/**/*.mjs",
       "skills/**/*.js",
       "skills/**/*.py",
