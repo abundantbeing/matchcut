@@ -253,6 +253,15 @@ const rules = {
       if (!lines.slice(Math.max(0, k - 3), k + 1).some((l) => /\bmkdirSync\(/.test(l))) report('write-makes-folder', file, k + 1, 'make the folder first (mkdirSync with recursive) or use the write helper, or a new output path fails');
     });
   },
+  'skill-spec': (file, text) => {
+    const folder = path.basename(path.dirname(file));
+    const head = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
+    const name = /^name:\s*(.+)$/m.exec(head)?.[1]?.trim();
+    const description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim() ?? '';
+    if (name !== folder) report('skill-spec', file, 1, `the skill's name must be its folder's name, ${folder}: several agents refuse a skill whose name differs`);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '') || (name ?? '').length > 64) report('skill-spec', file, 1, 'a skill name is 1 to 64 lower-case letters, digits and single hyphens');
+    if (!description || description.length > 1024) report('skill-spec', file, 1, `a description is 1 to 1024 characters (this one is ${description.length})`);
+  },
   'readme-skills': (file, text) => {
     const present = readdirSync(path.join(root, 'skills')).filter((d) => existsSync(path.join(root, 'skills', d, 'SKILL.md')));
     const linked = [...text.matchAll(/\(skills\/([^/)]+)\/SKILL\.md\)/g)].map((m) => m[1]);

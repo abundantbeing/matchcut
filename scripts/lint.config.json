@@ -316,5 +316,11 @@
       "**/dist/**",
       "scripts/lint.mjs"
     ]
+  },
+  "skill-spec": {
+    "include": [
+      "skills/*/SKILL.md"
+    ],
+    "exclude": []
   }
 }
