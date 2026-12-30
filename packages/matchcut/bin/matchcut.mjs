@@ -283,8 +283,14 @@ const commands = {
     const file = positional();
     if (!file) fail('give a scene module: matchcut board film.mjs');
     const node = await load('node/index.js');
-    const scene = (await loadUser(file)).default;
-    if (!scene?.starts) fail(`${file} has no edit: export an edit() or filmEdit() as the default`);
+    const mod = await loadUser(file);
+    let scene = mod.default;
+    if (!scene?.starts && typeof scene?.paint === 'function' && mod.spec?.beats?.length) {
+      const fps = scene.fps ?? mod.spec.fps;
+      const paint = scene.paint;
+      scene = { width: scene.width ?? 1920, height: scene.height ?? 1080, fps, frames: scene.frames, starts: Object.fromEntries(mod.spec.beats.map((b) => [b.id, Math.round(b.start * fps)])), raw: (ctx, f) => paint(ctx, f) };
+    }
+    if (!scene?.starts) fail(`${file} has no edit: export an edit() or filmEdit() as the default, or a paint() scene with a spec of beats`);
     const keys = Object.fromEntries((opt('keys') ?? '').split(',').filter(Boolean).map((p) => p.split(':')).map(([id, n]) => [id, Number(n)]));
     if (Object.values(keys).some((n) => !Number.isInteger(n))) fail('--keys takes shot:frame pairs such as hero:40,core:12');
     const key = Number(opt('key', 0.5));
