@@ -125,6 +125,13 @@ export const RULES: Record<string, Rule> = {
         return off > tolerance ? [{ rule: 'heroes-on-bars', level: 'warn' as const, message: `Hero beat is ${(off * 1000).toFixed(0)} ms off the bar line at ${s.bpm} bpm.`, beat: b.id }] : [];
       });
   },
+  'beat-frames': (s) => {
+    if (!s.bpm) return [];
+    const per = (60 * s.fps) / s.bpm;
+    if (Math.abs(per - Math.round(per)) < 0.01) return [];
+    const near = [Math.floor(per), Math.ceil(per)].map((k) => `${+((60 * s.fps) / k).toFixed(2)} (${k} frames)`);
+    return [{ rule: 'beat-frames', level: 'warn' as const, message: `A beat is ${per.toFixed(2)} frames at ${s.bpm} bpm and ${s.fps} fps, so cuts and hits fall between frames; try ${near.join(' or ')}.` }];
+  },
   'platform-length': (s) => {
     const len = filmLength(s);
     return s.platforms.flatMap((p): Finding[] => {
