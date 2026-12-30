@@ -198,6 +198,8 @@ scene shows, its words, its sound and the fact behind it, approve it or ask for 
 to your agent as text or `notes.md`. A scene that is redone shows its new version beside the one before, and the
 full film is rendered once every scene is approved.
 
+<p align="center"><img src="docs/media/storyboard.webp" width="760" alt="A storyboard page in an invented kitchen app's colours: a scene's draft clip of sulking food with red countdown tags beside its name, its line with the accent words in the brand's green, what it shows, its sound, and Approve and Ask for a change with a note typed in"></p>
+
 ## The skills
 
 | Skill | What it does |
