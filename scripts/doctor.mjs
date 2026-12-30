@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 const rows = [];
 const ok = (name, detail) => rows.push(['ok  ', name, detail]);
@@ -53,6 +54,10 @@ ff
       'encodes the 60 fps take (frames2cfr.py), embeds cover photos and muxes voiceover',
       'install ffmpeg (a full build: the one bundled with Remotion lacks image and filter support)'
     );
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const canvas = [process.cwd(), path.join(here, '..'), path.join(here, '..', 'packages', 'matchcut')].some((d) => fs.existsSync(path.join(d, 'node_modules', '@napi-rs', 'canvas')));
+canvas ? ok('Canvas renderer', '@napi-rs/canvas found') : miss('Canvas renderer', 'draws every frame of a film made in code', 'run npm ci in this folder, or npm i -D @napi-rs/canvas in the film project');
 
 const chrome = process.env.CHROME;
 if (chrome && fs.existsSync(chrome)) ok('Chrome for Testing', chrome);
