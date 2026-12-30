@@ -89,6 +89,7 @@ figcaption b{color:var(--ink);font-weight:600}
 .scene .text{display:grid;gap:14px;align-content:start}
 .scene .when{display:flex;gap:14px;color:var(--muted)}
 .say{font:700 clamp(19px,2vw,23px)/1.3 var(--display);letter-spacing:-.01em}
+.say em{font-style:normal;color:var(--accent)}
 dl{margin:0;display:grid;gap:10px}
 dl div{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:12px}
 dt{color:var(--muted);font-size:15px}
@@ -227,7 +228,11 @@ m.scenes.forEach((s, i) => {
     el('p', { className: 'when num' }, [el('span', { textContent: String(i + 1).padStart(2, '0') }), el('span', { textContent: time(s.start) + ' to ' + time(s.start + s.duration) }), el('span', { textContent: 'version ' + v.n })]),
     el('h2', { textContent: s.name }),
   ]);
-  if (s.copy) text.append(el('p', { className: 'say', textContent: s.copy }));
+  if (s.copy) {
+    const say = el('p', { className: 'say' });
+    s.copy.split(/([*][^*]+[*])/).filter(Boolean).forEach((part) => say.append(/^[*][^*]+[*]$/.test(part) ? el('em', { textContent: part.slice(1, -1) }) : part));
+    text.append(say);
+  }
   text.append(dl, el('div', { className: 'ask' }, [yes, no]), box);
   main.append(el('section', { className: 'scene', id: 'scene-' + s.id }, [clips, text]));
   sync();

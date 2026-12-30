@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrandColors } from '../brand/brand.js';
-import { accented } from '../ui/caption.js';
 import type { Beat, FilmSpec } from '../spec/film.js';
 import { renderScene, type SceneModule } from './render.js';
 import { storyboardPage } from './storyboard-page.js';
@@ -147,7 +146,7 @@ export const buildStoryboard = async (scene: SceneModule, spec: FilmSpec, o: Sto
       kind: b.kind,
       start: b.start,
       duration: b.duration,
-      copy: b.copy ? accented(b.copy).text : undefined,
+      copy: b.copy?.trim() || undefined,
       shows: b.shows ?? b.action,
       sound: b.sound,
       why: b.notes,

@@ -52,6 +52,10 @@ test('a storyboard drafts each beat with its sound, and a redo adds a version be
   assert.match(html, /clips\/answer-v3\.mp4/);
   assert.match(html, /--bg:#f4efe4/);
   assert.ok(!/<script[^>]+src=/.test(html));
+  assert.match(html, /"copy":"Which \*ferry\*\?"/);
+  assert.match(html, /\.say em\{/);
+  const script = html.split('<script>')[1].split('</script>')[0];
+  assert.doesNotThrow(() => new Function(script), 'the page script parses');
 });
 
 test('a storyboard refuses a beat that is not in the film', { skip: !tools }, async () => {
