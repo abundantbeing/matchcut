@@ -106,7 +106,7 @@ npm run check && npm run render && npm run sheet && npm run qa
 - **Every number comes from a run.** A count, score or time on screen is the one the product gave when you ran it,
   named in the beat's `source`. `check` warns when one has none.
 - **Pass the quick test** in `references/feature-scenes.md` on the storyboard and on the finished film: cover the
-  logo, mute it, read only the big words, count the claims, trace the numbers.
+  logo, mute it, look at the turn at phone width, read only the big words, count the claims, trace the numbers.
 - **Words read at once.** Settled for 1.2 s or more, whole in frame, never crossed by a line or another word, at a
   size a phone can read. `matchcut text` checks the frames.
 - **One clock.** Every moment is named once, in beats, in a file both picture and sound read; every random number

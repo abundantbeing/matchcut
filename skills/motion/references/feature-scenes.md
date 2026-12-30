@@ -33,7 +33,9 @@ the people who made them. A closing credits beat built from those is true and co
 Strong feature scenes use the same four moves, in different clothes:
 
 1. **A moment the viewer knows.** An everyday act in the first second, with no feature name yet.
-2. **The loss.** What quietly goes wrong for them. Show it happening; never describe it.
+2. **The loss.** What quietly goes wrong for them. Show it happening; never describe it. It is the turn of the
+   scene, so it is the biggest, clearest picture in it: large in frame, against a ground it stands out from, held
+   for a beat. A hairline flaw on a dark object in a dark room is lost on a phone.
 3. **The product at work.** The real steps one after another, each with its own picture.
 4. **The opening picture again, now fixed.** The threat comes back and fails, or the gap is filled. The feature's
    line is said here, once, and nowhere else.
@@ -57,6 +59,10 @@ Two shapes that carry the four moves well (they sit beside the others in `story-
   how much there is.
 - Close on the count in the fewest words: "12 checks. One run."
 
+A chart is evidence, not a scene. When the mechanism is a curve or a number, let something in the world draw it
+(the light of the thing, a shadow, a tide line), and give the moment that matters its own picture and its own
+sound, bigger than the line. Labels the story needs are copy: large enough for a phone, or cut.
+
 ## 4. Let the words be the props
 
 - Make the thing happen to the word. UNSENT drops its first two letters and reads SENT. A crossed-out draft sheds
@@ -73,7 +79,8 @@ Two shapes that carry the four moves well (they sit beside the others in `story-
 - Motion says what the words say. Closed things shut, refused things bounce back, filled things fill. Real numbers drive the
   graphics: a part that scored two thirds stops its ring at two thirds.
 - Fast in, soft stop, then a small drift so nothing freezes. Mostly quiet and dark (or quiet and pale), so the two
-  or three bright moments count; check the brightness in numbers, not by feel.
+  or three bright moments count; check the brightness in numbers, not by feel. Light or colour changes with each
+  move of the story: several seconds at one dim level read as a wait, however much is moving.
 - If the story needs a few more seconds, take them. Two scenes that earn their time beat a shorter film.
 
 ## 6. Sound
@@ -104,6 +111,8 @@ Ask it of the storyboard, and again of the finished film.
 
 1. Cover the logo. Could it be a rival's scene? Start again.
 2. Mute it. Do you still know what went wrong and what fixed it?
-3. Read only the big words in order (`matchcut check` prints them). Do they tell the story?
-4. Is the feature's line said once? (`check` warns when a line comes twice.)
-5. Can every number on screen be traced to a real run? (`check` warns when one has no source.)
+3. Look at the loss and the fix as stills 390 pixels wide, the width of a phone. Can a stranger see in a second what
+   went wrong, and what changed?
+4. Read only the big words in order (`matchcut check` prints them). Do they tell the story?
+5. Is the feature's line said once? (`check` warns when a line comes twice.)
+6. Can every number on screen be traced to a real run? (`check` warns when one has no source.)
