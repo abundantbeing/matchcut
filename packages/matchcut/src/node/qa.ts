@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { EDGE_MARGIN } from '../spec/platforms.js';
 import { loudness, videoInfo } from './ffmpeg.js';
 import type { Check } from './master.js';
+import { colourShares, type Palette } from './shares.js';
 
 export type QaOptions = {
   file: string;
@@ -16,11 +17,12 @@ export type QaOptions = {
   width?: number;
   aspect?: string;
   frames?: number;
+  palette?: Palette;
 };
 
 export type QaFinding = { check: string; level: 'error' | 'warn'; at?: number; detail: string };
 
-export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[] };
+export type QaReport = { file: string; duration: number; fps: number; checks: Check[]; findings: QaFinding[]; shares?: Record<string, number> };
 
 const MIN_MONO_PEAK = -40;
 
@@ -288,12 +290,15 @@ export const qa = (o: QaOptions): QaReport => {
     if (l.TP > -1) findings.push({ check: 'true-peak', level: 'error', detail: `${l.TP.toFixed(1)} dBTP; keep it at -1 or below` });
   }
 
-  const names = ['cover-first', 'black', 'still', 'pans', 'odd-frames', 'flashes', 'washes', 'edges', 'walls', ...(o.requireAudio ? ['audio'] : []), ...(info.audio ? ['loudness', 'true-peak'] : [])];
+  const palette = o.palette ? colourShares(o.file, o.palette) : undefined;
+  if (palette) findings.push(...palette.findings);
+
+  const names = ['cover-first', 'black', 'still', 'pans', 'odd-frames', 'flashes', 'washes', 'edges', 'walls', ...(o.requireAudio ? ['audio'] : []), ...(info.audio ? ['loudness', 'true-peak'] : []), ...(palette ? ['palette'] : [])];
   const checks: Check[] = names.map((name) => {
     const hit = findings.filter((f) => f.check === name);
     return { name, pass: hit.every((f) => f.level !== 'error'), detail: hit.length ? hit.map((f) => (f.at !== undefined ? `${f.at}s ${f.detail}` : f.detail)).join('; ') : 'ok' };
   });
   if (aspect) checks.unshift(aspect);
   if (count) checks.unshift(count);
-  return { file: o.file, duration: info.duration, fps, checks, findings };
+  return { file: o.file, duration: info.duration, fps, checks, findings, ...(palette ? { shares: palette.shares } : {}) };
 };
