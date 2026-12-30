@@ -273,5 +273,19 @@
     "exclude": [
       "**/node_modules/**"
     ]
+  },
+  "no-shortest-with-graph": {
+    "include": [
+      "**/*.ts",
+      "**/*.mjs",
+      "**/*.js",
+      "**/*.py",
+      "**/*.sh"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "scripts/lint.mjs"
+    ]
   }
 }

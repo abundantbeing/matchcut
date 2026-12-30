@@ -207,6 +207,11 @@ const rules = {
     if (at >= 0 && !/\bapad\b/.test(text))
       report('picture-sets-duration', file, lineOf(text, at), 'pad the soundtrack with apad before -shortest or a short cue cuts off the picture');
   },
+  'no-shortest-with-graph': (file, text) => {
+    const at = text.indexOf('-shortest');
+    if (at >= 0 && /filter_complex/.test(text))
+      report('no-shortest-with-graph', file, lineOf(text, at), 'ffmpeg 6 stops with "No space left on device" when -shortest meets apad in a filter graph: end the output with -t and the picture length');
+  },
   'no-untagged-rgb-encode': (file, text) => {
     if (!/rawvideo/.test(text) || !/libx264/.test(text)) return;
     if (!/out_color_matrix=bt709/.test(text)) report('no-untagged-rgb-encode', file, lineOf(text, text.search(/libx264/)), 'RGB frames encoded to yuv420p need scale=out_color_matrix=bt709:out_range=tv, or colours shift on playback');
