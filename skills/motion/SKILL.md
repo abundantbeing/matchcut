@@ -27,8 +27,10 @@ npm run check && npm run render && npm run sheet && npm run qa
 
 ## The run
 
-1. **Know what changed.** One sentence: what the product does now that it did not before. That sentence is the
-   `claim`. If it does not fit in nine words, the film is about two things; pick one.
+1. **Know what changed, from the product itself.** Read the code, docs or screen of each feature the film shows,
+   run it once and keep the real result (`references/feature-scenes.md`, step 1). Then one sentence: what the
+   product does now that it did not before. That sentence is the `claim`. If it does not fit in nine words, the
+   film is about two things; pick one.
 2. **Read the brand** (`brand-kit` skill). Never invent a logo or a colour the brand does not use.
 3. **Pick the style from the brand's world**, never from the last film. The `brand-kit` skill's world sheet names the
    material, light, camera, pace and joins; draw that material. A brand made of light, signal or text can take a look
@@ -63,9 +65,16 @@ npm run check && npm run render && npm run sheet && npm run qa
 
    Shape the story and the copy with `references/story-and-type.md`: a question and its answer, one true number,
    one sentence across the shots, one accent word per line (`*word*`), and the pace measured across current
-   launch films.
+   launch films. Every feature scene follows `references/feature-scenes.md`: a moment the viewer knows, the loss,
+   the real steps, the opening picture fixed. Give each beat a `name`, what it `shows`, its `sound`, its reason in
+   `notes` and the `source` of any number, so the storyboard and the check can read them.
 
-7. **Look before rendering it all.** `npx matchcut frames film.mjs --beats` writes a still of every beat without
+7. **Look before rendering it all.** If the person chose a storyboard, build it now:
+   `npx matchcut storyboard film.mjs --audio out/score.wav --brand brand.json` drafts every beat at half size with
+   its sound into `storyboard/index.html`, a page they open from disk to play the film, approve a scene or ask for
+   a change, and hand the notes back as text or `notes.md`. Redo only the scenes they marked
+   (`--only id,id` keeps the old version beside the new one) and render the full film only once every scene is
+   approved. `npx matchcut frames film.mjs --beats` writes a still of every beat without
    rendering video (`--raw` shows a shot with no join over it). `npx matchcut looks film.mjs --frame N` shows one frame in every look;
    `npm run render` with `--stills` writes full-size frames of each beat. Read them at full size. Verify each
    `copyWindow` with joins on: add the beat's start frame to each boundary. For a beat starting at frame 90,
@@ -93,7 +102,11 @@ npm run check && npm run render && npm run sheet && npm run qa
   invented numbers, customers or quotes, and no claim wider or narrower than the product backs: a scene that shows
   one small part of a broad feature reads as all of it.
 - **Say a claim once.** A line repeated across two scenes reads as filler; the second scene shows what the first
-  claimed.
+  claimed. `check` warns when a line comes twice.
+- **Every number comes from a run.** A count, score or time on screen is the one the product gave when you ran it,
+  named in the beat's `source`. `check` warns when one has none.
+- **Pass the quick test** in `references/feature-scenes.md` on the storyboard and on the finished film: cover the
+  logo, mute it, read only the big words, count the claims, trace the numbers.
 - **Words read at once.** Settled for 1.2 s or more, whole in frame, never crossed by a line or another word, at a
   size a phone can read. `matchcut text` checks the frames.
 - **One clock.** Every moment is named once, in beats, in a file both picture and sound read; every random number
