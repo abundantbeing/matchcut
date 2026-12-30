@@ -97,7 +97,7 @@ export const master = (o: MasterOptions): MasterReport => {
   if (audioMaster) inputs.push('-i', audioMaster);
   const vi = preroll ? 1 : 0;
   const ai = vi + 1;
-  const norm = `setsar=1,fps=${fps},format=yuv420p,settb=AVTB`;
+  const norm = `scale=out_color_matrix=bt709:out_range=tv,setsar=1,fps=${fps},format=yuv420p,settb=AVTB`;
   let graph = preroll
     ? `[0:v]scale=${v.width}:${v.height}:force_original_aspect_ratio=increase,crop=${v.width}:${v.height},${norm}[c];[1:V:0]${norm}[f];[c][f]xfade=transition=fade:duration=${fade}:offset=${hold}[v]`
     : `[0:V:0]${norm}[v]`;
