@@ -1,0 +1,17 @@
+{
+  "name": "matchcut-night-rail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "frames": "matchcut frames film.mjs --at 50,130,330,520,620,700,760,850 --columns 4 --out out/frames.png",
+    "render": "matchcut render film.mjs --out out/film.mp4",
+    "sound": "node sound.mjs",
+    "master": "matchcut master --video out/film.mp4 --audio out/score.wav --out out/night-rail.mp4",
+    "qa": "matchcut qa out/night-rail.mp4 --brand brand.json --require-audio",
+    "film": "npm run sound && npm run render && npm run master && npm run qa"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/barlow-condensed": "5.3.1"
+  }
+}
