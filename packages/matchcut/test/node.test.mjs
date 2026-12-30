@@ -57,6 +57,16 @@ test('master puts the cover first, holds loudness and keeps sound in sync', { sk
   assert.ok(phone.height <= 360 && phone.width <= 640, `phone copy ${phone.width}x${phone.height} must not upscale`);
 });
 
+test('master keeps sharp clicks under the true-peak ceiling after AAC', { skip: !hasFfmpeg }, () => {
+  const video = path.join(dir, 'clicks.mp4');
+  const audio = path.join(dir, 'clicks.wav');
+  assert.equal(ff('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=4', '-pix_fmt', 'yuv420p', video).status, 0);
+  assert.equal(ff('-f', 'lavfi', '-i', "aevalsrc='if(lt(mod(t,0.5),0.003),random(0)*2-1,0)+0.08*sin(2*PI*220*t)':s=48000:d=4", '-ac', '2', audio).status, 0);
+  const r = node.master({ video, audio, out: path.join(dir, 'clicks-master.mp4'), phone: false });
+  const peak = r.checks.find((c) => c.name === 'true peak');
+  assert.ok(peak?.pass, peak?.detail);
+});
+
 test('master keeps the full picture with a shorter soundtrack', { skip: !hasFfmpeg }, () => {
   const video = path.join(dir, 'long-picture.mp4');
   const audio = path.join(dir, 'short-sound.wav');
