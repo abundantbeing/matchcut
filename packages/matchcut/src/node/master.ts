@@ -86,7 +86,8 @@ export const master = (o: MasterOptions): MasterReport => {
   let audioMaster: string | null = null;
   if (audioSrc) {
     audioMaster = path.join(work, `${path.basename(o.out, path.extname(o.out))}-audio.wav`);
-    const filter = `${loudnormFilter(audioSrc, target)},aresample=48000`;
+    const ceiling = (10 ** ((target.TP - 1) / 20)).toFixed(4);
+    const filter = `${loudnormFilter(audioSrc, target)},aresample=192000,alimiter=limit=${ceiling}:attack=1:release=60:level=0,aresample=48000`;
     ffmpeg(['-i', audioSrc, '-vn', '-af', filter, '-c:a', 'pcm_s24le', audioMaster]);
   }
   const enc = ['-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-r', String(fps), '-g', String(Math.round(fps * 2))];
