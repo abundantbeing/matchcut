@@ -13,3 +13,4 @@ dist/
 plates/
 # sample libraries are fetched by each example's sound step
 examples/*/vcsl/
+examples/oddmorning/gen/
