@@ -93,6 +93,20 @@ brand calls for, with or without recorded footage or generated media. Nothing in
   them land. `matchcut blender --shot` renders one named shot of a scene into `plates/<shot>`, `wave()` is a
   material whose rings of light travel out from a centre, and a shot with `local: true` counts frames from its own
   start, so a film can cut between plates.
+- **Films made of their brand:** `brand-kit` reads a whole design system into `brand.md` (colour shares, type, shape,
+  material, voice, motion, what the brand never does) and derives the film's world from it, with the swap and sibling
+  tests and a guide to drawing each material. `qa --brand brand.json` measures each brand colour's share of the
+  finished film and warns when the ground is lost. `press` draws a printed brand in inks out of register over paper.
+  `examples/night-rail` (two-ink print) and `examples/oddmorning` (soft 3D on a breakfast table, its own renderer in
+  C++) are two teasers built this way, from their design systems alone, and share nothing.
+- **Scores from public-domain recordings:** `skills/score/assets/sampler.py` plays CC0 recordings of real instruments
+  and noises on a film's beats, fetches only the instruments it needs and corrects the octaves that sample names get
+  wrong; the `score` skill chooses the band from the brand.
+- **Page tours in one take:** `one-take` finds the joins inside a site's or app's own pages, holds the menu bar and
+  page name still, and shows what a feature does rather than one effect standing in for it.
+- **More checks:** `check` warns when a tempo's beat is not a whole number of frames, lint fails `Math.random` in a
+  scene (`frames-repeat`) and `-shortest` beside a filter graph (`no-shortest-with-graph`), and `master` ends at the
+  picture's length so it runs on ffmpeg 6.
 - **The timed board:** `matchcut board` holds one still per shot for its length, with its name and timecode burned
   in, over a track, and writes the shot list beside it, so a film is timed to its music before motion is built.
   The `editor` skill runs a whole film around it: the brief, working back from the payoff, three openings,
